@@ -142,6 +142,58 @@
     }
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   };
+  /* Vorspann: Erst liegt alles unter der Finsternis, darüber leuchtet nur, was brennt: der Jäger, seine Schüsse, der getroffene und dann wache Riese */
+  T.vorspann = function (c, b, t) {
+    if (oben < 0) { gfx.drawEnemy(c, b.e, t); return; }
+    const e = b.e, k = SP.fx.blitzK(), ruhig = k < 1; oben = Math.max(e.wut, 0.75 * b.blitz, 0.15 * Math.pow(Math.max(0, Math.sin(t * 1.1 + e.ph)), 10)); blick = e.wut;
+    if (oben > 0.02) gfx.drawEnemy(c, e, t); oben = 1; blick = 0;
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.strokeStyle = '#ffd08a';
+    for (const s of b.schuss) { c.globalAlpha = 0.95; c.lineWidth = 2.6; c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x - s.vx * 0.022, s.y - s.vy * 0.022); c.stroke(); glow(c, s.x, s.y, 9, '#ffb84d', 0.5); }
+    if (!b.tot) {
+      const mz = b.n && (ruhig ? 0.4 : b.n % 2 ? 1 : 0.55); c.globalAlpha = 1; glow(c, b.x, b.y - 4, 62, '#ffb84d', 0.16 + 0.12 * mz); if (mz) glow(c, b.x + (b.n % 2 ? -7 : 7), b.y - 18, 13, '#ffe0a0', 0.8 * mz);
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; gfx.drawShip(c, b.schiff, b.x, b.y, 1.15, t, b.bank);
+    }
+    if (b.krallen > 0) {   // drei Hiebe aus dem Leib des Riesen, die sich im Jäger treffen
+      const f = b.krallen / 0.4; c.globalCompositeOperation = 'lighter';
+      for (let i = -1; i <= 1; i++) { const dx = b.x - e.x, dy = b.y - e.y, l = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / l * i * 46, ny = dx / l * i * 46, zug = function () { c.beginPath(); c.moveTo(e.x + dx / l * e.r + nx * 0.6, e.y + dy / l * e.r + ny * 0.6); c.quadraticCurveTo((e.x + b.x) / 2 + nx * 1.6, (e.y + b.y) / 2 + ny * 1.6, b.x + dx / l * 26 - nx * 0.4, b.y + dy / l * 26 - ny * 0.4); c.stroke(); };
+        c.strokeStyle = F.wach; c.globalAlpha = 0.35 * f; c.lineWidth = 15 * f; zug(); c.globalAlpha = f; c.lineWidth = 5 * f; zug(); c.strokeStyle = '#ffffff'; c.lineWidth = 1.8 * f; zug(); }
+    }
+    const P = gfx.SHAPES[b.schiff], n = P.length / 2;
+    for (const s of b.teile) {   // Stücke des Rumpfs: glühen erst und verlöschen dann
+      const glut = cap(1 - s.t / 1.7, 0, 1), i = Math.floor(s.i * n / 6) * 2, j = (i + 2) % P.length, h = (i + 4) % P.length, mx = (P[i] + P[j] + P[h]) / 4, my = (P[i + 1] + P[j + 1] + P[h + 1]) / 4; if (glut <= 0) continue;
+      c.globalCompositeOperation = 'source-over'; c.save(); c.translate(s.x, s.y); c.rotate(s.rot); c.scale(1.2, 1.2); c.globalAlpha = Math.min(1, glut * 1.6);
+      c.beginPath(); c.moveTo(-mx, -my); c.lineTo(P[i] - mx, P[i + 1] - my); c.lineTo(P[j] - mx, P[j + 1] - my); c.lineTo(P[h] - mx, P[h + 1] - my); c.closePath(); c.fillStyle = art.mix('#10141f', '#ff7a2e', Math.round(glut * 8) / 10); c.fill(); c.strokeStyle = art.mix('#5b6072', '#ffd08a', Math.round(glut * 8) / 8); c.lineWidth = 1.4; c.stroke();
+      c.restore(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1; glow(c, s.x, s.y, 15, '#ff7a2e', 0.55 * glut);
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.lineCap = 'butt';
+  };
+  /* Mauer aus Fels (js/game/mech-mauer.js, look 'fels'): gezackte Blöcke mit denselben Adern wie die Wände der Welt. In den Adern laufen Lichtpunkte zur
+     Öffnung hin, und an ihrem Rand sitzen Kristalle, die auch im Dunkeln schwach glimmen. */
+  const ADER = '#4fe0d0';
+  [0, 1, 2].forEach(function (v) {
+    art.part('fels-' + v, 46, 25, function (c) {
+      const o = [], u = [], z = function (i, k) { return ((Math.sin(i * 12.9898 + v * 78.233 + k * 37.7) * 43758.5453) % 1 + 1) % 1; };
+      for (let i = 0; i <= 8; i++) { const x = -42 + i * 10.5, rand = i === 0 || i === 8; o.push(x, rand ? -15 : -13 - 9 * z(i, 1)); u.unshift(x, rand ? 15 : 13 + 9 * z(i, 2)); }
+      const p = []; for (let i = 0; i < o.length; i += 2) p.push(o[i], o[i + 1]); for (let i = 0; i < u.length; i += 2) p.push(u[i], u[i + 1]);
+      art.path(c, p); c.fillStyle = '#141b30'; c.fill();
+      c.save(); art.path(c, p); c.clip();
+      for (let i = 0; i < 8; i++) { const x = -42 + i * 10.5; c.fillStyle = art.mix('#0b1020', '#4a5a8c', 0.15 + 0.6 * z(i, 3)); c.beginPath(); c.moveTo(x, -26); c.lineTo(x + 13, -26); c.lineTo(x + 7 + 6 * z(i, 4), -3 + 5 * z(i, 5)); c.lineTo(x + 2, -5); c.closePath(); c.fill(); }
+      c.restore();
+      c.strokeStyle = ADER; c.lineJoin = 'round'; [[4, 0.22], [1.4, 0.8]].forEach(function (q) { c.lineWidth = q[0]; c.globalAlpha = q[1]; c.beginPath(); for (let i = 0; i <= 8; i++) { const x = -42 + i * 10.5, y = i % 8 ? (z(i, 6) - 0.5) * 12 : 0; if (i) c.lineTo(x, y); else c.moveTo(x, y); if (i % 3 === 1) { c.lineTo(x + 5, y + (z(i, 7) - 0.5) * 24); c.moveTo(x, y); } } c.stroke(); });
+      c.globalAlpha = 1; c.strokeStyle = '#aab6d6'; c.lineWidth = 1.8; c.beginPath(); for (let i = 0; i < o.length; i += 2) c.lineTo(o[i], o[i + 1]); c.stroke(); c.beginPath(); for (let i = 0; i < u.length; i += 2) c.lineTo(u[i], u[i + 1]); c.stroke();
+    });
+  });
+  art.enemy.platte_fels = function (c, e, t, fl) {
+    const a = hell(), offen = e.host.w.offen || [], n = e.host.pl.length; let ziel = 0, nah = 99; offen.forEach(function (o) { if (Math.abs(o - e.nr) < nah) { nah = Math.abs(o - e.nr); ziel = Math.sign(o - e.nr); } });
+    c.globalAlpha = oben >= 0 ? a * 0.6 : 1; if (oben < 0 || a > 0.1) art.put(c, 'fels-' + e.nr % 3, 0, 0, 0, e.nr % 2 ? -1 : 1, 1, fl);
+    c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 2; i++) { const f = (t * 0.55 + i * 0.5 + (n - nah) * 0.31) % 1, x = ziel * (f * 80 - 40), k = Math.sin(f * Math.PI); c.globalAlpha = 1; glow(c, x, 0, 13, ADER, 0.6 * k * a); c.globalAlpha = 0.9 * k * a; c.fillStyle = '#e8fffb'; c.beginPath(); c.arc(x, 0, 1.7, 0, TAU); c.fill(); }
+    if (nah === 1) {   // Kristalle am Rand der Öffnung
+      const k = Math.max(a, 0.3 + 0.12 * Math.sin(t * 1.7)); c.globalAlpha = 1; glow(c, ziel * 41, 0, 24, ADER, 0.5 * k);
+      c.globalCompositeOperation = 'source-over'; c.fillStyle = '#b8fff4'; c.globalAlpha = k; for (let i = -1; i <= 1; i++) { const y = i * 9, l = i ? 9 : 14; c.beginPath(); c.moveTo(ziel * 38, y - 3.5); c.lineTo(ziel * (38 + l), y + i * 3); c.lineTo(ziel * 38, y + 3.5); c.closePath(); c.fill(); }
+    }
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  };
   T.nadel = function (c, b) {   // scharfkantiger Fels
     const a = hell(), p = []; for (let i = 0; i < 9; i++) { const w = i / 9 * TAU + b.v, r = b.r * (i % 2 ? 0.86 : 1.06 - 0.04 * (i % 4)); p.push(b.x + Math.cos(w) * r, b.y + Math.sin(w) * r); }
     art.path(c, p); c.fillStyle = '#0c1220'; c.globalAlpha = oben >= 0 ? a : 1; c.fill(); c.strokeStyle = '#aab6d6'; c.lineJoin = 'round'; c.globalAlpha = a; c.lineWidth = 2; c.stroke();
@@ -187,6 +239,7 @@
       oben = sichtbar(S, e, t) * rest; blick = e.reiz > 0.12 && !e.wach ? (0.4 + 0.6 * Math.min(1, e.reiz)) * rest : 0;
       if (oben > 0.02 || blick) gfx.drawEnemy(c, e, t);
     }
+    if (rest > 0) for (const e of S.enemies) if (e.look === 'platte_fels' && !e.dead) { oben = rest * Math.max(0.01, lampe(S, e.x, e.y, 40)); gfx.drawEnemy(c, e, t); }
     oben = -1; blick = 0; c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   };
   gfx.dunkelheit.sichtbar = sichtbar; gfx.dunkelheit.maske = male;

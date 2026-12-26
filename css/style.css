@@ -593,6 +593,13 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 #hud-ausfall[hidden] { display: none; } #hud-ausfall span { white-space: nowrap; padding: 2px 10px; border-radius: 9px; background: rgba(8,12,22,.72); }
 #hud-ausfall .bar { display: none; } #hud-ausfall.tot { font-size: 17px; letter-spacing: .08em; color: #ff8a9c; }
 #hud-ausfall.tot .bar { display: block; height: 6px; margin: 5px 10px 0; } #hud-ausfall .bar i { width: 0; background: var(--c-energy); }
+/* Vorwarnung im Blickfeld (js/ui/hud.js): Zeichen und Wort ohne Fläche dahinter, damit Geschosse sichtbar bleiben; oberhalb der Mitte, weit weg vom Daumen */
+#hud-warn { position: absolute; left: 0; right: 0; top: 33%; display: flex; justify-content: center; gap: 12px; }
+.hw { width: 104px; display: grid; justify-items: center; gap: 2px; opacity: 0; transition: opacity .25s; color: #ffd9a0; }
+.hw .zei { width: 34px; height: 34px; filter: drop-shadow(0 0 2px #000); } .hw b { font-size: 12px; line-height: 1; letter-spacing: .04em; white-space: nowrap; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000; }
+.hw.an { opacity: .38; } .hw.an.blinkt { opacity: .7; animation: hwblink .5s ease-in-out infinite alternate; } .hw.dringend, .hw.dringend .zei { color: #ff8a9c; } .hw.an.leer { opacity: .9; animation: none; }
+@keyframes hwblink { from { opacity: .75; } to { opacity: .2; } }
+body.blitze-aus .hw.an.blinkt { animation: none; } @media (prefers-reduced-motion: reduce) { .hw.an.blinkt { animation: none; } }
 #hud-block.aus { opacity: .35; filter: grayscale(1); } #hud-skill.kraftlos { border: 2px dashed var(--c-energy); opacity: .55; }
 @keyframes hbwarn { to { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .hb.warn { height: 12px; animation: none; } }
@@ -630,25 +637,28 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 .top-right .btn::before { content: ''; position: absolute; inset: -10px; }   /* Trefferfläche mindestens 44 Pixel */
 
 /* Alle Knöpfe im Flug sind ein Block in einer unteren Ecke: links, wenn man mit rechts steuert, sonst rechts (.hand-links).
-   Plätze im Raster setzt js/ui/hud.js. */
-#hud-block { position: absolute; left: max(8px, env(safe-area-inset-left)); bottom: max(10px, env(safe-area-inset-bottom)); display: grid; gap: calc(var(--wb, 58px) * .09); place-items: center; pointer-events: auto; transition: opacity .15s; }
-#stage.hand-links #hud-block { left: auto; right: max(8px, env(safe-area-inset-right)); }
-#hud-block.drunter { opacity: .5; }
+   Plätze im Raster und Größen (--wb großer Knopf, --d dieser Knopf, --z und --zh Breite und Höhe seiner Zelle) setzt js/ui/hud.js. */
+#hud-block { position: absolute; left: max(6px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(var(--sp, 3), var(--z, 60px)); place-items: center; pointer-events: auto; transition: opacity .15s; }
+#stage.hand-links #hud-block { left: auto; right: max(6px, env(safe-area-inset-right)); }
+#hud-block::before { content: ''; position: absolute; inset: 0 0 -8px -6px; } #stage.hand-links #hud-block::before { inset: 0 -6px -8px 0; }   /* bis zum Bildrand: Auch dort steuert ein Finger nicht */
+#hud-block.drunter { opacity: .4; }
+/* Trefferfläche: die ganze Zelle des Rasters. Die Zellen stoßen aneinander, dazwischen geht kein Tipp verloren. */
+.wb::before { content: ''; position: absolute; left: 50%; top: 50%; width: var(--z, 60px); height: var(--zh, 60px); transform: translate(-50%, -50%); }
 #hud-weapons { display: contents; } .wb, #hud-skill { grid-row: var(--r); grid-column: var(--cl); } #stage.hand-links .wb, #stage.hand-links #hud-skill { grid-column: var(--cr); }
-/* Waffenknöpfe: runde Knöpfe (Größe --wb setzt die Engine nach der Bühnenbreite). Normale Waffe:
+/* Waffenknöpfe: runde Knöpfe, leicht durchsichtig, damit Schiff und Geschosse darunter zu sehen bleiben. Normale Waffe:
    an/aus (aus = abgedunkelt und durchgestrichen). Aufladende Waffe: Ring zeigt den Ladestand (--k), voll = pulsiert. */
-.wb { --tint: var(--c-main); --k: 1; position: relative; width: var(--wb, 58px); height: var(--wb, 58px); border-radius: 50%; padding: 0; cursor: pointer; transition: filter .18s;
-  font-family: inherit; color: var(--c-text-hi); border: 2px solid rgba(var(--c-line-rgb),.35); background: rgba(var(--c-bg-rgb),.72); opacity: .5; }
+.wb { --tint: var(--c-main); --k: 1; position: relative; width: var(--d, 58px); height: var(--d, 58px); border-radius: 50%; padding: 0; cursor: pointer; transition: filter .18s;
+  font-family: inherit; color: var(--c-text-hi); border: 2px solid rgba(var(--c-line-rgb),.35); background: rgba(var(--c-bg-rgb),.55); opacity: .5; }
 .wb canvas { width: 76%; height: 76%; display: block; margin: auto; pointer-events: none; }
 .wb b { position: absolute; left: 0; top: -3px; min-width: 15px; font-size: 11px; line-height: 15px; border-radius: 50%; background: rgba(var(--c-bg-rgb),.85); pointer-events: none; }
 .wb.on { opacity: 1; border-color: var(--tint); box-shadow: 0 0 10px -3px var(--tint); }
 .wb:not(.on):not(.charge)::after { content: ''; position: absolute; left: 10%; right: 10%; top: calc(50% - 1px); border-top: 2px solid var(--c-text-hi); transform: rotate(-45deg); }
-.wb.charge { opacity: 1; border-color: transparent;
+.wb.charge { opacity: .86; border-color: transparent;
   background: radial-gradient(closest-side, rgba(var(--c-bg-rgb),.92) 80%, transparent 83%), conic-gradient(var(--tint) calc(var(--k) * 360deg), rgba(var(--c-line-rgb),.25) 0); }
 .wb.charge canvas { opacity: .55; }
-.wb.charge.ready { box-shadow: 0 0 16px var(--tint), inset 0 0 10px var(--tint); animation: wbready .45s ease-in-out infinite alternate; }
+.wb.charge.ready { opacity: 1; box-shadow: 0 0 16px var(--tint), inset 0 0 10px var(--tint); animation: wbready .45s ease-in-out infinite alternate; }
 .wb.charge.ready canvas { opacity: 1; }
-.wb.co { width: max(44px, calc(var(--wb, 58px) * .84)); height: max(44px, calc(var(--wb, 58px) * .84)); }
+.wb.co { width: max(44px, calc(var(--d, 58px) * .84)); height: max(44px, calc(var(--d, 58px) * .84)); }
 /* Richtungsmarke am Rand des Knopfs: wohin der Waffenplatz feuert (--a in Grad, 0 = nach vorn/oben, 180 = Heckstand nach unten); Kanzel: Kreispfeil */
 .wb .dir { position: absolute; inset: -7px; pointer-events: none; transform: rotate(var(--a, 0deg)); }
 .wb .dir::before { content: ''; position: absolute; left: calc(50% - 6px); top: 0; border: 6px solid transparent; border-top: 0; border-bottom: 8px solid var(--tint); filter: drop-shadow(0 0 2px #000); }
@@ -669,10 +679,12 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 @keyframes wbready { from { transform: scale(1); } to { transform: scale(1.08); } }
 
 /* Fähigkeit. Auch hier war „font: 700 10px/1.15 inherit" ungültig und hat nie gewirkt. */
-#hud-skill { --cd: 0; width: calc(var(--wb, 58px) * 1.18); height: calc(var(--wb, 58px) * 1.18); font-size: calc(var(--wb, 58px) * .14); line-height: 1.1; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; border-radius: 50%; pointer-events: auto; cursor: pointer;
+#hud-skill { --cd: 0; position: relative; width: calc(var(--z, 60px) + 4px); height: calc(var(--z, 60px) + 4px); font-size: calc(var(--wb, 58px) * .16); line-height: 1.1; overflow-wrap: anywhere; hyphens: auto; border-radius: 50%; pointer-events: auto; cursor: pointer;
   font-family: inherit; letter-spacing: .04em; text-transform: uppercase; color: #9bb; padding: 2px;
   border: 2px solid rgba(var(--c-main-rgb),.35); transition: filter .18s;
   background: conic-gradient(rgba(var(--c-bg-rgb),.85) calc(var(--cd) * 360deg), rgba(var(--c-main-rgb),.3) 0); }
+/* Der größte Knopf: Er füllt seine Zelle und ragt ein Stück in den Bildrand der Ecke. */
+#hud-skill { place-self: end start; margin: 0 0 -4px -4px; } #stage.hand-links #hud-skill { place-self: end; margin: 0 -4px -4px 0; } #hud-skill::before { content: ''; position: absolute; inset: 0; }
 #hud-skill.ready { color: var(--c-text-hi); border-color: var(--c-main); box-shadow: 0 0 18px var(--c-main), inset 0 0 14px rgba(var(--c-main-rgb),.5); }
 
 /* Gedrückt: .press setzt shell.js je Finger (:active gilt nur für den ersten) */

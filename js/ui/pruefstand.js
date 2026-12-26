@@ -17,12 +17,12 @@
   /* Hitze gegen Kühlung, Energie, Schaden */
   function anzeige() {
     const st = SP.shipStats(SP.save.ship), ws = SP.shipLoadout(st), h = SP.heatInfo(ws, st), dps = ws.reduce(function (n, w) { return n + w.dps; }, 0), anteil = h.gen > 0 ? Math.min(1, h.cool / h.gen) : 1;
-    const e = SP.energieBilanz(st, ws), d = SP.dauerStrom(st, ws);
+    const e = SP.energieBilanz(st, ws), d = SP.kampfStrom(st, ws);
     const zeile = function (cls, titel, a, b, text, note) {
       return '<div class="ps-m ' + cls + '"><b>' + titel + '</b><span class="ps-bar"><i style="width:' + Math.min(100, 100 * a / Math.max(a, b, 0.01)) + '%"></i><u style="left:' + Math.min(100, 100 * b / Math.max(a, b, 0.01)) + '%"></u></span><span class="' + note + '">' + text + '</span></div>';
     };
     return zeile('heiss', 'Heat', h.gen, h.cool, num(h.gen, 1) + ' vs. ' + num(h.cool, 1) + '/s · ' + (h.secs === Infinity ? 'sustained fire' : 'overheats ' + H.warnMarke('heat', h.secs)), h.secs === Infinity ? 'ok' : '') +
-      zeile('ps-strom', 'Energy', e.hoechst, e.ertrag, num(e.hoechst, 1) + ' vs. ' + num(e.ertrag, 1) + '/s · ' + (d.reicht ? 'sustained fire' : 'empty ' + H.warnMarke('energy', d.leerNach)), d.reicht ? 'ok' : '') +
+      zeile('ps-strom', 'Energy', e.hoechst, e.ertrag, num(e.hoechst, 1) + ' vs. ' + num(e.ertrag, 1) + '/s · ' + (d.knapp ? 'just enough' : d.reicht ? 'sustained fire' : 'empty ' + H.warnMarke('energy', d.leerNach)), d.reicht ? 'ok' : '') +
       '<p class="ps-z">Damage/s <b>' + num(dps) + '</b>' + (anteil < 1 ? ' (with heat ' + num(dps * anteil) + ')' : '') + ' · Hull <b>' + num(st.hull) + '</b> · Shield <b>' + num(st.shield) + '</b> · Speed <b>' + num(st.speed) + '</b></p>';
   }
   function kacheln(c) {

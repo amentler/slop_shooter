@@ -11,12 +11,12 @@
      eine Etappe. Eine Etappe hat eigene waves und terrain oder schneidet sie aus denen der Mission: alles ab der Zeit von
      bis zur nächsten Etappe, verschoben um ab (ohne Angabe von − 2: zwei Sekunden Ruhe); dazu = weitere Wellen, einfluege = Gruppen von oben, der Seite und hinten (js/data/einfluege.js), Zeiten immer ab Etappenbeginn. */
   SP.stagesOf = function (L) {
-    if (!L.stages) return [{ name: L.name, welt: 0, waves: L.waves, terrain: L.terrain || [], einfluege: L.einfluege || [], hp: 1, dmg: 1 }];
+    if (!L.stages) return [{ name: L.name, welt: 0, waves: L.waves, terrain: L.terrain || [], einfluege: L.einfluege || [], feuer: L.feuer, hp: 1, dmg: 1 }];
     return L.stages.map(function (s, i) {
       const from = s.von || 0, to = L.stages[i + 1] ? L.stages[i + 1].von : 1e9, off = s.ab !== undefined ? s.ab : from ? from - 2 : 0;
       const at = function (t) { return Math.round((t - off) * 100) / 100; };
       return {
-        name: s.name, guard: s.guard || null, einfluege: s.einfluege || [], hp: s.hp || R.hp[i], dmg: s.dmg || 1, druck: s.druck || L.druck, welt: s.welt !== undefined ? s.welt : i,
+        name: s.name, guard: s.guard || null, einfluege: s.einfluege || [], feuer: s.feuer || L.feuer, hp: s.hp || R.hp[i], dmg: s.dmg || 1, druck: s.druck || L.druck, welt: s.welt !== undefined ? s.welt : i,
         waves: s.waves || L.waves.filter(function (w) { return w[0] >= from && w[0] < to; }).map(function (w) { return [at(w[0])].concat(w.slice(1)); }).concat(s.dazu || []),
         terrain: s.terrain || (L.terrain || []).filter(function (d) { return d.t >= from && d.t < to; }).map(function (d) { return Object.assign({}, d, { t: at(d.t) }); })
       };
@@ -26,7 +26,7 @@
   SP.stageLevel = function (L, st) {
     const all = SP.stagesOf(L), s = all[st];
     if (all.length < 2) return L;
-    return Object.assign({}, L, { waves: s.waves, terrain: s.terrain, einfluege: s.einfluege, hpMul: L.hpMul * s.hp, dmgMul: L.dmgMul * s.dmg, guard: s.guard, druck: s.druck, stageName: s.name, welt: s.welt, boss: st === all.length - 1 ? L.boss : undefined });
+    return Object.assign({}, L, { waves: s.waves, terrain: s.terrain, einfluege: s.einfluege, feuer: s.feuer, hpMul: L.hpMul * s.hp, dmgMul: L.dmgMul * s.dmg, guard: s.guard, druck: s.druck, stageName: s.name, welt: s.welt, boss: st === all.length - 1 ? L.boss : undefined });
   };
 
   /* ---------- Wegpunkte ---------- */

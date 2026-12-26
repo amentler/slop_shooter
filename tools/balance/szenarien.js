@@ -6,6 +6,7 @@
      ?m=szpilot    dieselben Flüge, Ausgabe: die Werte des Flugberichts (js/model/flugblatt.js) im Mittel je Szenario als JSON; so entsteht
                     szenarien-pilot.json, der Vergleich für tools\bericht.ps1: szenarien.ps1 -query "?m=szpilot" -ziel tools\balance\szenarien-pilot.json
                     (&text=1: statt der Mittel jeden Durchgang als kopierbaren Bericht)
+     ?m=szverlauf   Verbraucher und Vorwarnzeit im Bosskampf (Kopf des Modus)
      ?m=sztempo     Tempo, Wendigkeit und Flugzeit je Schiff
      ?m=wendig      Nutzen gekaufter Wendigkeit bei verschiedenen Grenzen SP.ZIEHEN (&grenzen=2.5,2,1.8)
      ?m=zug         Wischer eines Daumens (ruckfrei beschleunigt) bei verschiedenen Grenzen: Spitze des Schiffs, größter Rückstand auf den Finger, Nachlauf; &grenzen=2.5,2,1.8 (SP.ZIEHEN) &finger=1.25,1 (SP.FINGER)
@@ -63,6 +64,51 @@
     wahl(T).forEach(function (s) { zeile(s.id + ' ' + SP.SHIPS[s.schiff].name, function (voll) { if (voll) P.setze(SP.szenario.bau(s), true); else SP.szenario.laden(s); }); });
     Object.keys(SP.SHIPS).forEach(function (id) { zeile('voll ' + SP.SHIPS[id].name, function () { P.setze(P.schnell(P.norm({ schiff: id }), 'voll'), true); }); });
     tabelle(T, z); return 'szstrom';
+  };
+
+  /* ?m=szverlauf: Wohin fließt die Energie im Bosskampf? Beginnt beim Endgegner der letzten Etappe von &mis=4 (Hülle endet nie, Etappe höchstens &sek=90) und
+     zeigt je Zeile die Mittel des Kampfs (Verbraucher je Sekunde, Anteil der Zeit in Bewegung und mit ladendem Schild), die Ausfälle mit der Zeit davor ab 25 %
+     und ab der Warnung im Balken (p.warn 1 und 2) und mit &zeilen=1 die letzten 12 s vor dem ersten Ausfall. Ausrüstung: &nur=m4-knapp,…, dazu eine eigene mit
+     &schiff=vanguard&waffe=kanone:3:4:10,…&kuehl=4,4&geraete=schub:4,kapgen:4 (Attribute voll oder &punkte=…). Pilot wie Güteklasse 6, unruhiger Daumen mit &react=0.15&wob=70, &hieb=12: alle 12 s kostet ein Treffer den halben Schild (danach lädt er), sonst trifft nichts, &seeds=1,2 */
+  M.szverlauf = function (T) {
+    const SP = T.SP, q = T.q, P = SP.pruefstand, sys = SP.game.sys, G = SP.game, mis = +(q.get('mis') || 4) - 1, bis = +(q.get('sek') || 90), dt = 1 / 60, LV = SP.LEVELS[mis];
+    oeffnen(SP); const bau = [];
+    T.list('nur', '').forEach(function (id) { const s = SP.SZENARIEN.filter(function (x) { return x.id === id; })[0]; bau.push([id, SP.szenario.bau(s), s]); });
+    if (q.get('schiff')) {
+      const id = q.get('schiff'), g = {}; T.list('geraete', '').forEach(function (k) { const a = SP.ITEMS[k.split(':')[0]].art; (g[a] = g[a] || []).push(k); });
+      const pkt = T.list('punkte', ''); bau.push([id, { schiff: id, waffen: T.list('waffe', ''), kuehler: T.list('kuehl', '').map(Number), geraete: g, punkte: SP.ATTRS.map(function (a, i) { return (pkt.length ? +pkt[i] : SP.attrMax(id, a.id)) * SP.ATTR_PTS; }) }]);
+    }
+    if (q.get('voll')) T.list('voll', '').forEach(function (id) { bau.push(['voll ' + id, P.schnell(P.norm({ schiff: id }), 'voll')]); });
+    const z = [['Schiff', 'Reihe', 'Kampf s', 'Ertrag', 'Antrieb', 'Schild', 'Kühlung', 'Waffen', 'Saldo', 'bewegt %', 'lädt %', 'Energie Mittel %', 'unter 25 %', 'Ausfälle', 'erster bei s', 'ab 25 % s', 'ab Warnung s', 'ab dringend s', 'Werkstatt sagt']], ende = [];
+    bau.forEach(function (b) {
+      T.list('seeds', '1,2').map(Number).forEach(function (seed) {
+        if (b[2] && q.get('ungedrosselt') !== '1') SP.szenario.laden(b[2]); else P.setze(b[1], true);
+        T.seedRandom(seed * 1000 + 7);
+        const set = { react: +(q.get('react') || 0.3), look: 0.7, sight: 240, margin: 5, aimErr: +(q.get('ziel') || 100), pick: 0.8, skill: 0.1, miss: 0.12, emiss: 0.05, wob: +(q.get('wob') || 14), acht: +(q.get('acht') || 0) };
+        G.pilotSet(2, set); G.pilot(2); G.start(mis, SP.stagesOf(LV).length - 1); const S = G.dev().S, p = S.p, cap = S.st.energyCap, orig = sys.stromSchritt; P.zumBoss(S);
+        const A = { n: 0, an: 0, ne: 0, ku: 0, wa: 0, be: 0, la: 0, e: 0, tief: 0 }, reihe = [], aus = []; const hieb = +(q.get('hieb') || 0); let naechst = hieb, ab25 = -1, w1 = -1, w2 = -1, war = false, sch = 0;
+        sys.stromSchritt = function (d, an, ne, ku) {
+          const vor = p.energy, k = orig(d, an, ne, ku); if (!S.boss || S.over || !S.enemies.length) return k;
+          const w = p.overheat || p.stunT > 0 || sys.wirkt('jam') ? 0 : S.weapons.reduce(function (n, x) { return n + (x.on ? x.draw : 0); }, 0), qe = p.energy / cap;
+          A.n++; A.an += an; A.ne += ne; A.ku += ku; A.wa += w; A.e += qe; if (qe < 0.25) A.tief++; if (an > S.st.drawBoost * 0.3) A.be++; if (ne > 0) A.la++;
+          if (qe > 0.27) ab25 = -1; else if (ab25 < 0 && qe <= 0.25) ab25 = S.t; if (p.warn < 1) w1 = -1; else if (w1 < 0) w1 = S.t; if (p.warn < 2) w2 = -1; else if (w2 < 0) w2 = S.t;
+          reihe.push([S.t, qe, an, ne, ku, w, (p.energy - vor) / d]);
+          if (p.aus > 0 && !war) { aus.push([S.t, S.t - ab25, S.t - w1, S.t - w2]); if (aus.length === 1) sch = reihe.length; }
+          war = p.aus > 0; if (!war && p.aus <= 0) war = false; return k;
+        };
+        try { let t = 0; for (; t < 400 && A.n * dt < bis && !S.over && !S.ended; t += dt) { p.hull = Math.max(p.hull, S.st.hull * 0.6); if (!(p.aus > 0)) war = false; if (hieb) p.inv = 1; if (hieb && t > naechst && !(p.aus > 0)) { naechst += hieb; p.shield *= 0.5; p.sDelay = S.st.sDelay; } G.dev().update(dt); } } finally { sys.stromSchritt = orig; }
+        const st = S.st, ws = S.weapons, d = SP.kampfStrom(st, ws), n = A.n || 1, e = aus[0];
+        z.push([b[0], seed, f0(A.n * dt), f1(st.energyGen), f1(A.an / n), f1(A.ne / n), f1(A.ku / n), f1(A.wa / n), f1(st.energyGen - (A.an + A.ne + A.ku + A.wa) / n), f0(100 * A.be / n), f0(100 * A.la / n), f0(100 * A.e / n), f0(100 * A.tief / n) + ' %', aus.length, e ? f1(e[0] - reihe[0][0]) : '–', aus.map(function (x) { return f1(x[1]); }).join(' '), aus.map(function (x) { return f1(x[2]); }).join(' '), aus.map(function (x) { return f1(x[3]); }).join(' '), d.leerNach === Infinity ? 'reicht' : 'leer ' + f0(d.leerNach) + ' s']);
+        if (q.get('zeilen') === '1' && sch) {
+          const y = [[b[0] + '/' + seed + ' s vor Ausfall', 'Energie %', 'Antrieb', 'Schild', 'Kühlung', 'Waffen', 'Saldo/s']];
+          for (let i = Math.max(0, sch - 720); i < sch; i += 60) { const g = reihe.slice(i, i + 60), m = function (j) { return mittel(g.map(function (r) { return r[j]; })); }; y.push([f0((sch - i) / 60), f0(100 * g[0][1]), f1(m(2)), f1(m(3)), f1(m(4)), f1(m(5)), f1(m(6))]); }
+          ende.push(y);
+        }
+        G.stop();
+      });
+    });
+    tabelle(T, z); ende.forEach(function (y) { T.log(''); tabelle(T, y); });
+    return 'szverlauf';
   };
 
   /* ?m=sztempo: Tempo, Wendigkeit und Zeit für eine halbe Feldbreite je Schiff, frisch, halb und voll ausgebaut (Schnellwahl des Prüfstands), im Flug gemessen;

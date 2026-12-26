@@ -90,7 +90,7 @@
      on und – erst in loadout gesetzt – fireT sind Laufzeitzustand der Engine. */
   SP.buildWeapon = function (k, st) {
     const p = SP.parseKey(k) || { id: SP.START_WEAPON, lvl: 1, rate: 0, crit: 0, soll: 0, v: 0, stell: 1 }, lv = p.stell, d = SP.MODULES[p.id], m = d.m, H = SP.HEAT, B = SP.WEAPON_BASE;
-    const boost = Math.pow(SP.LVL_DMG, lv - 1), form = m.form || 'bullet';
+    const boost = Math.pow(SP.LVL_DMG, lv - 1) * Math.pow(d.start || 1, 1 - (lv - 1) / (SP.WEAPON_MAX_LVL - 1)), form = m.form || 'bullet';   // start: mehr Schaden auf Stufe 1, auslaufend bis zur Höchststufe
     const w = {
       key: SP.keyOf(p), id: p.id, lvl: lv, upRate: p.soll,   // gestellte, nicht eingebaute Stufe und Feuerrate
       name: d.name + SP.stufenName(p), form: form, color: d.color,
@@ -223,6 +223,8 @@
   };
 
   /* Stufe der Hitzewarnung: 0 = Dauerfeuer möglich, 1 = überhitzt irgendwann (gelb), 2 = in 20 s oder weniger (rot) */
+  SP.stromStufe = function (k) { return k.knapp ? 1 : SP.heatStufe(k.leerNach); };   // k = SP.kampfStrom: knapp zählt wie gelb
+  SP.stromFrueher = function (a, b) { return b < Infinity && Math.round(b) < Math.round(a) && b < a * 0.96; };   // leert ein Umbau den Speicher merklich früher?
   SP.HEAT_ROT = 20;
   SP.heatStufe = function (secs) { return secs === Infinity ? 0 : secs > SP.HEAT_ROT ? 1 : 2; };
 
@@ -292,15 +294,17 @@
   /* Strombedarf bei Dauerfeuer im üblichen Gefecht: Waffen, Kühler, Co-Pilot und die Kühlung nach ihrer Auslastung ganz, Antrieb, Schild,
      Reparatur und Magnet anteilig (SP.ENERGY.ueblich) – anders als energieBilanz, die alles zugleich unter Volllast rechnet.
      Liefert { bedarf, reicht, leerNach (s, Infinity = dauerhaft) }. */
-  SP.dauerStrom = function (st, weapons) {
-    const t = SP.energieBilanz(st, weapons).teile, U = SP.ENERGY.ueblich, bedarf = Object.keys(t).reduce(function (n, k) { return n + t[k] * (k in U ? U[k] : 1); }, 0), fehlt = bedarf - st.energyGen;
+  SP.dauerStrom = function (st, weapons, anteile) {
+    const t = SP.energieBilanz(st, weapons).teile, U = anteile || SP.ENERGY.ueblich, bedarf = Object.keys(t).reduce(function (n, k) { return n + t[k] * (k in U ? U[k] : 1); }, 0), fehlt = bedarf - st.energyGen;
     return { bedarf: bedarf, reicht: fehlt <= 1e-9, leerNach: fehlt > 1e-9 ? st.energyCap / fehlt : Infinity };
   };
+  /* Dasselbe im ungünstigen, aber üblichen Fall: Bosskampf mit Dauerfeuer, Ausweichen und ladendem Schild (SP.ENERGY.kampf). Das zeigen Werkstatt, Händler und Prüfstand. knapp = reicht nur ohne nennenswerte Reserve. */
+  SP.kampfStrom = function (st, weapons) { const k = SP.dauerStrom(st, weapons, SP.ENERGY.kampf); k.knapp = k.reicht && st.energyGen - k.bedarf < SP.ENERGY.knapp * st.energyGen; return k; };
 
   /* Vorschlag zum Drosseln: Welche Feuerrate je Waffe ist die höchste, mit der das Schiff id (Vorgabe: das aktuelle)
      Dauerfeuer durchhält? Ausgang ist die eingebaute, nicht die gestellte Feuerrate; gedrosselt wird immer die Waffe, die
      je abgebauter Hitze am wenigsten Schaden verliert. Weniger Hitze heißt auch weniger Strom für die Kühlung: Reicht der Strom
-     sonst nicht für Dauerfeuer (SP.dauerStrom) und lässt sich das durch Drosseln beheben, gilt die niedrigere Grenze. Ändert nichts am Spielstand – stellen lässt sich der Vorschlag mit
+     sonst nicht für Dauerfeuer (SP.dauerStrom mit anteile, Vorgabe SP.ENERGY.ueblich; die Werkstatt fragt mit SP.ENERGY.kampf) und lässt sich das durch Drosseln beheben, gilt die niedrigere Grenze. Ändert nichts am Spielstand – stellen lässt sich der Vorschlag mit
      SP.act.setRate(slots[i], raten[i], i). Liefert
        raten   je Eintrag der Belegung (save.slots, der letzte ist der Co-Pilot) die Feuerrate, null = keine Waffe dort
        aendert weicht der Vorschlag von der jetzigen Stellung ab?
@@ -308,7 +312,7 @@
        strom   reicht der Strom mit dem Vorschlag für Dauerfeuer?
        haelt   Dauerfeuer ohne Überhitzung möglich? false: auch ganz gedrosselt wird es zu heiß (raten sind dann alle 0)
        secs    Sekunden bis zur Überhitzung mit dem Vorschlag, dps/dpsVoll = Schaden mit dem Vorschlag und bei voller Rate */
-  SP.drosselVorschlag = function (id) {
+  SP.drosselVorschlag = function (id, anteile) {
     const s = SP.save; id = id || s.ship;
     const st = SP.shipStats(id), n = SP.SHIPS[id].slots, wc = SP.wcoolOf(id), order = SP.mountOrder(id), da = id === s.ship ? s.slots : s.ships[id].slots || [];
     const keys = []; for (let i = 0; i <= CO; i++) keys.push((i < n || (i === CO && SP.fitCount(id, 'copilot') > 0)) && da[i] && SP.parseKey(da[i]) ? da[i] : null);
@@ -322,7 +326,7 @@
     const sum = function (f) { return raten.reduce(function (a, r, i) { return r === null ? a : a + T[i][r][f]; }, 0); }, voll = sum('dps');
     /* grenze = Hitze je Sekunde, bei der weder Kühlung noch Strom überfordert sind; reicht der Strom auch ganz gedrosselt nicht, zählt nur die Hitze */
     const heatVoll = sum('heat'), waffen = function () { return raten.map(function (r, i) { return r === null ? null : T[i][r]; }).filter(Boolean); };
-    const min = raten.reduce(function (a, r, i) { return r === null ? a : a + T[i][0].heat; }, 0), kalt = SP.dauerStrom(st, waffen().map(function (w) { return Object.assign({}, w, { heat: 0 }); }));
+    const min = raten.reduce(function (a, r, i) { return r === null ? a : a + T[i][0].heat; }, 0), kalt = SP.dauerStrom(st, waffen().map(function (w) { return Object.assign({}, w, { heat: 0 }); }), anteile);
     const strom = (st.energyGen - kalt.bedarf) / SP.ENERGY.cool, grenze = strom >= min && strom < st.cool ? strom : st.cool;
     while (sum('heat') > grenze) {
       let bi = -1, bq = Infinity;
@@ -346,7 +350,7 @@
       raten[bi]++;
     }
     const heat = sum('heat');
-    return { raten: raten, aendert: raten.some(function (r, i) { return r !== null && r !== P[i].soll; }), grund: heatVoll <= grenze ? '' : grenze < st.cool ? 'strom' : 'hitze', strom: SP.dauerStrom(st, waffen()).reicht, haelt: heat <= st.cool, secs: SP.heatSecs(heat, st.cool), dps: sum('dps'), dpsVoll: voll };
+    return { raten: raten, aendert: raten.some(function (r, i) { return r !== null && r !== P[i].soll; }), grund: heatVoll <= grenze ? '' : grenze < st.cool ? 'strom' : 'hitze', strom: SP.dauerStrom(st, waffen(), anteile).reicht, haelt: heat <= st.cool, secs: SP.heatSecs(heat, st.cool), dps: sum('dps'), dpsVoll: voll };
   };
 
   /* ---------- Waffenplätze am Rumpf ---------- */

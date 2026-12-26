@@ -127,13 +127,26 @@
     const row = [weg ? 'Uses up: <b>' + weg + '</b>' : '', dazu ? 'Also buys: ' + dazu : '', S.a !== S.b ? abschlag(out) : '', why ? '<span class="warn">' + why + '</span>' : ''].filter(Boolean).join('<br>');
     return '<span class="b-zeile">' + row + '</span><span class="b-chips">' + (S.neu === out ? '' : chip('tryOut" data-arg="' + SP.key(out, lvl), '▶ Test')) + (lvl > min ? chip('benchLow', 'Level ' + min) : '') + (nutzt || S.auch ? chip('benchAuch', 'From ship', S.auch) : '') + zurueckChip() + '</span>';
   }
+  /* ---------- Teile ---------- „3/4 parts“ auf der Kachel, „4/4 · Full“, wenn sich nichts mehr mit ihr verbindet */
+  function teile(id) { return SP.teileZahl(id) + '/' + SP.teileMax(id); }
+  /* Warum a und b nicht zusammengehen, soweit es an der Zahl der Teile liegt; '' = anderer Grund, der bleibt ungenannt */
+  B.grund = function (a, b) {
+    const v = a === b ? null : SP.voll(a) ? a : SP.voll(b) ? b : null, z = v || a === b ? null : SP.zuViele(a, b);
+    return v ? nm(v) + ' is full (' + teile(v) + ' parts)' : !z ? '' : 'Too many parts: ' + z.n + ' together. ' + (z.drohne ? 'Only Seeker Drones fit as the fifth.' : 'The limit is ' + z.max + '.');
+  };
+  /* Volle Waffe gewählt: was mit ihr noch geht (zweimal dieselbe ist die nächste Stufe; zerlegt wird im Lager) */
+  B.vollText = function (id) {
+    const da = SP.zerlegbar(id) && Object.keys(SP.save.inv).some(function (k) { return SP.parseKey(k).id === id; });
+    return '<b>Full (' + teile(id) + ' parts) – can\'t be combined.</b> Tap it again to upgrade' + (da ? ', or dismantle it in Storage.' : '.');
+  };
   /* Der Zustand der Werkbank als { out, msg, cls, acts } */
   function view() {
     const off = '';   // nichts zu bauen: die Knopfzeile entfällt, die Zutaten bekommen ihren Platz
     if (!S.a) return { out: outBox('idle', null, 'Result'), cls: '', msg: 'Tap two ingredients. Trying is free.', acts: off };
+    if (!S.b && SP.voll(S.a)) return { out: outBox('bad', null, 'Full'), cls: 'warn', msg: B.vollText(S.a), acts: off };
     if (!S.b) return { out: outBox('idle', null, 'Result'), cls: '', msg: 'And the second?' + (SP.parts().some(function (x) { return x !== S.a && SP.pairState(S.a, x) === 'known'; }) ? ' <span class="dim"><b class="ok">✓</b> already known</span>' : ''), acts: off };
     const id = result();
-    if (!id) return SP.pairState(S.a, S.b) === 'nix' ? { out: outBox('bad', null, 'Result'), cls: 'warn', msg: 'Combination not possible', acts: off }
+    if (!id) return SP.pairState(S.a, S.b) === 'nix' ? { out: outBox('bad', null, 'Result'), cls: 'warn', msg: esc(B.grund(S.a, S.b)) || 'Combination not possible', acts: off }
       : { out: outBox('unknown', null, 'Result'), cls: '', msg: 'What will it be?', acts: btn('benchTry', '', 'Try it', 'pri') };
     const lvl = level(), k = SP.key(id, lvl), q = SP.labQuote(S.a, S.b, lvl, S.auch), f = H.fuell(k, -1), text = '<span class="wbars kurz">' + [['Power', 'wucht'], ['Speed', 'tempo'], ['Heat', 'hitze']].map(function (x) { return H.bar(x[0], f[x[1]], x[1]); }).join('') + '</span>' + buildText(id, lvl, q), min = S.a === S.b ? 2 : 1;
     return { out: outBox('known', k, SP.MODULES[id].name), cls: 'bau', msg: S.neu === id ? '<span class="b-neu">' + H.peek(k) + '<span class="grow"><b class="ok">Newly discovered' + (S.lohn ? ' · +' + cr(S.lohn) : '') + '</b><br>' + text + '</span></span>' : text,
@@ -174,16 +187,16 @@
     }).join('') + '</div>';
   }
   /* Liegt A schon, trägt eine Kachel nur, was der Spieler schon weiß: ✓ Ergebnis bekannt, ✕ vergeblich probiert. Ihr Name bleibt stehen.
-     Unprobiertes bleibt ohne jeden Hinweis (keine Tipps). ×n = so viele liegen im Lager, auf welcher Stufe auch immer; „eingebaut“ = alle stecken im Schiff und werden nur mit „Vom Schiff“ verbraucht. */
+     Unprobiertes bleibt ohne jeden Hinweis (keine Tipps); volle Waffen tragen das Kreuz immer. ×n = so viele liegen im Lager, auf welcher Stufe auch immer; „eingebaut“ = alle stecken im Schiff und werden nur mit „Vom Schiff“ verbraucht. */
   function grid(list) {
     const own = stock(), zeig = list.filter(passt);
     return (zeig.length ? UI.raster.html('bank', 'b-grid', zeig, function (id) { return zutat(id, own); }) : '<p class="dim small hint b-leer">Nothing found.</p>');
   }
   function zutat(id, own) {
     const d = SP.MODULES[id], w = S.a ? SP.pairState(S.a, id) : '', on = S.a === id || S.b === id;
-    const kennt = w === 'known', nix = w === 'nix', da = lose[id] || 0;
-    return '<button class="tile shop' + (nix ? ' nix' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="benchTile" data-arg="' + id + '" data-drag="z|' + id + '" title="' + esc(nm(id)) + (da ? ', ' + da + ' in storage' : '') + (own[id] > da ? ', ' + (own[id] - da) + ' installed' : '') + (kennt ? ', makes ' + esc(nm(SP.fusionOf(S.a, id))) : nix ? ', doesn\'t work' : '') + '">' +
-      icon(id + ':1') + (kennt || nix ? '<span class="t-lv t-weiss' + (nix ? ' x' : '') + '">' + (nix ? '✕' : '✓') + '</span>' : '') + (da ? '<span class="t-n">×' + da + '</span>' : own[id] ? '<span class="t-n t-ein">installed</span>' : '') + (S.frisch.indexOf(id) >= 0 || S.teile[id] ? '<span class="t-neu">New</span>' : '') + H.traitTag(id + ':1') + tname(d.name) + '</button>';
+    const kennt = w === 'known', nix = w === 'nix', da = lose[id] || 0, voll = SP.voll(id);
+    return '<button class="tile shop' + (nix ? ' nix' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="benchTile" data-arg="' + id + '" data-drag="z|' + id + '" title="' + esc(nm(id)) + ', ' + teile(id) + ' parts' + (voll ? ', full' : '') + (da ? ', ' + da + ' in storage' : '') + (own[id] > da ? ', ' + (own[id] - da) + ' installed' : '') + (kennt ? ', makes ' + esc(nm(SP.fusionOf(S.a, id))) : nix ? ', doesn\'t work' : '') + '">' +
+      icon(id + ':1') + (kennt || nix ? '<span class="t-lv t-weiss' + (nix ? ' x' : '') + '">' + (nix ? '✕' : '✓') + '</span>' : '') + (da ? '<span class="t-n">×' + da + '</span>' : own[id] ? '<span class="t-n t-ein">installed</span>' : '') + (S.frisch.indexOf(id) >= 0 || S.teile[id] ? '<span class="t-neu">New</span>' : '') + H.traitTag(id + ':1') + tname(d.name) + '<span class="t-price t-teile' + (voll ? ' voll' : '') + '">' + teile(id) + (voll ? ' · Full' : ' parts') + '</span></button>';
   }
   /* Nur das Raster neu (Suche) – das Suchfeld behält Eingabe und Tastatur */
   function gridNeu() { const z = document.querySelector('.b-scroll.zutaten'), R = UI.raster; if (!z) return; R.zeichnet = true; try { z.innerHTML = grid(parts()); } finally { R.zeichnet = false; } R.nach(z); z.scrollTop = 0; }
@@ -350,7 +363,7 @@
      bleibt dort. from = woher ('bank' | 'lager') – dorthin führt „Weiter kombinieren" zurück. */
   function craft(a, b, slot, from, lvl) {
     const orte = UI.halle.wo([a, b]), r = SP.act.craft(a, b, slot, lvl);
-    if (!r.ok) { toast(r.text || 'There is only one copy of that in storage'); SP.audio.play('error'); return false; }
+    if (!r.ok) { toast(r.why === 'nofusion' && B.grund(idOf(a), idOf(b)) || r.text || 'There is only one copy of that in storage'); SP.audio.play('error'); return false; }
     SP.audio.play(r.kind === 'level' ? 'merge' : 'fuse', r.kind === 'level' ? undefined : { delay: 0.1 });
     if (r.fresh) SP.audio.play('pickUp', { delay: 0.75 });
     UI.ws.select(null);

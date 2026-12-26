@@ -49,6 +49,8 @@
     /* Texte im Spiel: Ansage, Zeichen an der Lebensleiste, Missionsvorschau */
     ansage: function (id) { return 'RESISTS ' + VON[id].name + ' ' + prozent(); },
     zeichen: function (id) { return VON[id].name + ' ' + prozent(); },
+    /* Zeile der Missionsvorschau für einen Boss mit Schwäche, sonst '' */
+    schwach: function (idx) { const L = SP.missionVon(idx), q = L && L.boss && SP.BOSSES[L.boss].schwach; return q ? '<i>BOSS </i>WEAK TO ' + SP.MODULES[q.waffe].name.toUpperCase() + ' +' + Math.round(100 * q.plus) + '%' : ''; },
     /* Vor dem Flug: Lage für Mission idx mit dem Schiff, wie es in der Werkstatt steht; null = dort gilt die Regel nicht */
     vorschau: function (idx) {
       const L = SP.missionVon(idx), id = SP.save.ship;
@@ -58,6 +60,8 @@
 
   /* Stand des laufenden Flugs (für Anzeige und Flugbericht) */
   sys.resStand = function () { return G.S ? stand(G.S) : null; };
+  /* Gegenstück zur Resistenz, auf jeder Stufe: Die Waffe aus def.schwach trifft diesen Boss härter; die Schadenszahl erscheint groß wie bei einem kritischen Treffer */
+  function schwaeche(e, d) { const q = e.def.schwach, w = q && (sys.woher || sys.mVon); if (!w || w.id !== q.waffe) return d; e.accCrit = true; return d * (1 + q.plus); }
   /* Aus damage: Schaden d am Boss e; zurück kommt, was nach der Resistenz bleibt. Die Waffe steht in sys.woher (späte Explosionen: sys.mVon);
      Brand kommt ohne Urheber. Eine Fusion aus mehreren Rohstoffen ist nur mit ihrem Anteil betroffen. Bosse mit eigener Trefferregel bleiben frei,
      ebenso alles, was aus dem Feld kommt: Brandfleck, Draht und Prisma (feld) und die Splitter eines Eiskristalls (scherbe).
@@ -65,7 +69,7 @@
   let feld = 0;
   ['stoffTreffer', 'updateFelder'].forEach(function (k) { const alt = sys[k]; sys[k] = function () { feld++; try { return alt.apply(this, arguments); } finally { feld--; } }; });
   sys.resistenz = function (e, d) {
-    const S = G.S, r = stand(S);
+    d = schwaeche(e, d); const S = G.S, r = stand(S);
     if (!r.stoff || e.def.treffer || feld || (sys.wo && sys.wo.scherbe)) return d;
     const w = sys.woher || sys.mVon; let n = 0;
     if (e.sch > 0 && !(w && w.tg && SP.schildArt(w.tg).dring)) return d;

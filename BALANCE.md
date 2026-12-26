@@ -1726,7 +1726,7 @@ Bossangriffe und Gegner sollten mehr Impact machen“. Spitzentempo in seinen Fl
 
 ### 27.1 Tempo beim Ziehen
 
-Nachtrag vom 26.12.2026: `SP.FINGER` 1,3 → 1,43 und `SP.ZIEHEN` 1,5 → 1,4 auf Wunsch des Auftraggebers. Finger und Tasten haben damit dasselbe Höchsttempo; nicht neu gemessen.
+Nachtrag vom 26.12.2026: `SP.FINGER` 1,3 → 1,43, am selben Tag weiter auf 1,72 (nochmals 20 % mehr), und `SP.ZIEHEN` 1,5 → 1,4 auf Wunsch des Auftraggebers. Finger und Tasten haben damit dasselbe Höchsttempo; nicht neu gemessen.
 
 Nachtrag vom selben Tag: `SP.FINGER` 1 → 1,3 auf Wunsch des Auftraggebers (kürzere Daumenwege). Die Tabellen unten sind noch mit 1 gemessen; das Höchsttempo hängt nur an `SP.ZIEHEN` und bleibt gleich.
 
@@ -2223,6 +2223,8 @@ für Mission 11.
 
 ### 35.1 Startwaffen Schnellfeuer und Kanone
 
+(Stand der Einführung. Seit 35.2 sind beide Waffen auf den unteren Stufen stärker und Goliath ist umgebaut; dort stehen die geltenden Werte.)
+
 Entscheidung des Auftraggebers: Man beginnt mit einem Dauerfeuer und einem Schuss zum Aufladen. Beide Waffen, ihre Knöpfe und ihre Bedienung gab es schon; geändert sind nur
 die Startausrüstung (`SP.START_GEAR`) und die Werte der Kanone, wenn sie allein schießt.
 
@@ -2254,3 +2256,130 @@ Gemessen in Mission 1 mit unveränderten Gegnern und unverändertem Goliath (470
 
 Rechnerisch: 4700 Leben bei 78 Schaden/s und 79 % Treffern sind 76 s, ohne Kanone 160 s. Der Messpilot löst die Kanone sofort aus, wenn sie voll ist. Pilot 4 verliert jeden ersten
 Versuch und ist im zweiten verstärkt, darum ist sein Bosskampf kürzer.
+
+### 35.2 Goliath mit fallenden Fässern, stärkere Startwaffen
+
+**Startwaffen.** Das Feld `start` in `js/data/weapons.js` hebt nur die einzelne Waffe an: auf Stufe 1 voll, bis Stufe 10 läuft es aus. Fusionen rechnen ohne den Zuschlag.
+
+| Waffe | `start` | Schaden je Schuss Stufe 1 (vorher) | Stufe 10 |
+|---|---|---|---|
+| Schnellfeuer | 1,62 | 10,0 (6,2) | 32,0, unverändert |
+| Kanone | 1,45 | 145 (100) | 671, unverändert |
+
+Folge: Drei Fusionen des Schnellfeuers richten auf Stufe 1 rechnerisch weniger aus als das Schnellfeuer allein (60 Schaden/s): Frosthagel 48, mit Stoßwelle 43, mit Gummigeschoss 40.
+Sie können dafür anderes (einfrieren, Welle, abprallen). Als erstes Teil geschenkt wird nur noch, was mit den eigenen Waffen mehr ausrichtet.
+
+**Goliath** (4700 Leben unverändert):
+
+| | vorher | jetzt |
+|---|---|---|
+| Pause Turmsalve, Phase 1 / später | 1,6 / 1,4 s | 1,35 / 1,18 s |
+| Pause Breitseite | 4,3 / 3,6 s | 3,6 / 3,0 s |
+| Pause Bugkanone | 6 / 4,6 s | 5 / 3,9 s |
+| Schmiedeschlag ab Phase 2 | drei Wellen, 0,84 / 0,79 s angesagt | neun Wellen im Abstand von 0,4 s, an den beiden Wendepunkten 0,8 s, 0,55 s angesagt |
+| Schaden je Welle (vor dem Missionsfaktor) | 17,7 | 8 |
+| `bossDmg` in Mission 1 | 0,95 | 0,42 |
+| Fässer | an jedem Turm eins; es bleibt hängen, bis es getroffen wird, das nächste kommt 9 s später | alle 7,5 s eins, abwechselnd links und rechts, 4 s am Turm, dann fällt es |
+| Fass am Turm abgeschossen | Schaden wie ein gewöhnlicher Tank (42) | 330 |
+| Kanone gegen Goliath | | +20 % |
+
+**An echten Flügen geeicht.** Der Auftraggeber flog Mission 1 mit beiden Startwaffen (Stand 35.1): 86 % Treffer mit dem Schnellfeuer, die Kanone löste er nur alle 5,8 s aus statt alle
+2,6 s, Goliath stand 88 s. `&kanone=0.45` bildet das nach, `&fass=0.5` lässt nur die Hälfte der Fässer am Turm zählen, `&waffen=` setzt außerhalb von Mission 1 eigene Waffen ein.
+
+Gemessen in Mission 1, Pilot 6, je vier Reihen, alle im ersten Versuch gewonnen (noch mit `bossDmg` 0,5; danach auf 0,42 gesenkt, was nur den Schaden am Spieler betrifft):
+
+| Treffer | Kanone | Fässer am Turm | Boss s |
+|---|---|---|---|
+| 79 % | sofort | alle | 40 |
+| 79 % | sofort | jedes zweite | 48 |
+| 79 % | nie | wie sie der Pilot zufällig trifft | 63 |
+| 95 % | 45 % der möglichen Schüsse | wie sie der Pilot zufällig trifft | 57 |
+| 95 % | 45 % der möglichen Schüsse | jedes zweite | 76 |
+| 79 % | nie | keines | 130 |
+
+Im letzten Fall sind die Fässer für den Schaden abgeschaltet. Die 95 % sind der Anteil am Schaden des Messpiloten, der selbst schon danebenschießt; dass das zusammen ungefähr den 86 %
+des Auftraggebers entspricht, ist geschätzt.
+
+**Der Abstand der Wellen** folgt aus der Ausweichprobe (`SP.ausweichProbe`, `js/tests/ansage.js`): Mit 0,35 s und 0,3 s Zusatzpause blieb dem langsamsten Schiff in 4 von 1305 Treffern kein
+Ausweg, mit 0,4 und 0,4 s in keinem von 1289.
+
+**Pilot 4 (Neuling)** gewinnt mit den endgültigen Werten in 15 von 16 Reihen im ersten Versuch, die letzte im zweiten; Goliath steht dabei 38–39 s. Vorher verlor er jeden ersten Versuch.
+
+### 35.3 Gegner feuern häufiger: Mission 1 und Mission 2, Etappe 1
+
+Wunsch des Auftraggebers: Die Gegner „fliegen nur und warten, gekillt zu werden“. Etappe 2 von Mission 2 war ihm recht; sie bleibt unverändert und ist der Maßstab. Leben und Zahl der
+Gegner bleiben, nur Etappe 1 von Mission 2 hat vier Schützen mehr. Das Feld `feuer` einer Mission oder Etappe (`js/data/umbau.js`) gibt einem Gegnertyp eigene Schussdaten; so schießen
+auch Drohnen. Kamikaze schießen nie. Zum Ausgleich ist der Schaden je Schuss klein.
+
+Geschosse und Gegner ohne Gegenwehr, Mittel aus drei Reihen (`SP.feuerProbe`, `js/tests/feuer.js`):
+
+| | Gegner je Minute | gleichzeitig im Bild | Geschosse je Minute | feuern nie (ohne Kamikaze) |
+|---|---|---|---|---|
+| Mission 1 vorher | 102 | 6,3 | 55 | 61 % |
+| Mission 1 jetzt | 103 | 6,2 | 155 | 13 % |
+| Mission 2, Etappe 1 vorher | 116 | 8,1 | 117 | 50 % |
+| Mission 2, Etappe 1 jetzt | 120 | 8,5 | 171 | 18 % |
+| Mission 2, Etappe 2 (Maßstab) | 156 | 13,3 | 203 | 40 % |
+
+Je Gegner sind das in Mission 1 im Mittel 1,4 (Drohne), 1,6 (Jäger) und 2,3 (Schütze) Salven. Mehr geht bei Drohnen kaum, sie sind nach gut drei Sekunden vorbei.
+
+Treffer am Spieler in den Wellen, je Flug:
+
+| | Pilot 6 vorher | Pilot 6 jetzt | Pilot 4 vorher | Pilot 4 jetzt |
+|---|---|---|---|---|
+| Mission 1, bis Goliath | 1,8 | 6,3 | 3,3–4,0 | 10,4–11,8 |
+| Mission 2, Etappe 1 bis zum Wächter | 0,3 | 1,1 | 2,6 | 0,9 |
+| Mission 2, Etappe 2 bis Hydra | 2,4 | 2,4 | 5,2 | 6,3 |
+
+Mission 1 schafft Pilot 4 weiter in 15 von 16 Reihen im ersten Versuch, Pilot 6 immer. Die Versuche in Mission 2 (`m2-knapp`, drei Reihen) ändern sich nicht nennenswert: Pilot 6 vorher
+und jetzt 2,3, Pilot 4 vorher 3,3, jetzt 3,0. Die Werte von Pilot 4 in Mission 2 streuen bei so wenigen Reihen stark.
+
+**Flugbahn:** Auch wenn kein einziger Gegner fällt, führt in allen 36 geprüften Durchflügen (Mission 1 und beide Etappen von Mission 2, Feldhöhe 600 und 780) eine Bahn ohne Treffer für die
+Vanguard durch Geschosse, Gegner und Tankexplosionen. Strahlen rechnet diese Probe nicht mit.
+
+**Funde:** Die erste gefundene Waffe in Mission 1 ist Energy Orb, Plasma Shot oder Fire Rocket, solange man außer den Startwaffen nichts hat, das allein schießt (Feld `funde`). Rohstoffe und
+Formgeber werden nicht mehr von selbst eingebaut (`SP.brauchbar`).
+
+## 36. Energieausfall im Bosskampf: Ursache, Anzeige, Vorwarnung (26.12.2026)
+
+Anlass: Der Auftraggeber fiel im Kampf gegen Leviathan zweimal aus und wusste nicht, warum. Sein Schiff: Vanguard, voll ausgebaut, ohne Generatorfassung.
+
+**Nachgestellt** mit `?m=szverlauf` (`tools/balance/szenarien.js`), Beginn beim Endgegner, 60 bis 65 s, drei Reihen. Angenommen: ein Daumen, der fast dauernd zieht
+(`&react=0.15&wob=70`, 92 % in Bewegung, eher viel), und alle 12 s ein Treffer, der den halben Schild kostet (`&hieb=12`).
+
+| Vanguard, Thruster 4, Capacity Generator 4, zwei Waffenkühler 4 | je Sekunde |
+|---|---|
+| Erzeugung | 29,6 |
+| Antrieb beim Ausweichen | 11,2 (höchstens 13,6) |
+| Kühlung | 7,8 |
+| Waffen samt Waffenkühlern | 14,8 |
+| Schild, solange er lädt | 9,3 |
+
+Ohne ladenden Schild fehlen 5 bis 6/s. Gut 4 s nach einem Treffer beginnt er zu laden, dann fehlen rund 15/s und der Speicher (150) fällt in 4 s von rund 50 auf 12 %. Der Treffer ist da
+längst vergessen, deshalb wirkt der Ausfall grundlos. Erster Ausfall nach 23 s, 5 bis 6 Ausfälle je Minute, wenn man nichts abschaltet. Der ruhige Messpilot (55 % in Bewegung) fällt mit
+demselben Schiff nicht aus.
+
+**Werkstatt.** Bis hier rechnete sie mit `SP.ENERGY.ueblich` (Antrieb 0,4, Schild 0,3) und nannte 60 s. Alle Anzeigen nehmen jetzt `SP.kampfStrom` mit `SP.ENERGY.kampf` (0,75 und 0,6).
+Geeicht an zwei Schiffen, beide im Selbsttest: Diese Vanguard ist rot (leer nach 15 s), eine ausgebaute Falcon mit Generator 5 „tight“ (gelb): Erzeugung 64,8/s, Bedarf rund 63/s,
+gemessen in Mission 6 ohne Ausfall und nie unter 25 %. `knapp` = weniger als 6 % Reserve. Die Kaufwarnung kam bisher nur, wenn die Farbe wechselte; jetzt auch, wenn der Speicher
+merklich früher leer ist, mit der Zeit vorher und nachher. `ueblich` gilt weiter für die Drosselung der Szenarien, ihre Werte ändern sich also nicht.
+
+**Vorwarnung.** Zu den Schwellen 25 und 10 % kommt die Restzeit beim Verbrauch der letzten 1,5 s: knapp ab 6 s, dringend ab 3 s, beides erst unter 60 % Speicher. Wartet der Schild nach
+einem Treffer noch aufs Laden, zählt sein Bedarf schon mit. Nachgemessen mit dauernd ziehendem Daumen: vor dem ersten Ausfall 5,5 bis 6,8 s Vorlauf, vor
+jedem weiteren mindestens 3,0 s (Vanguard und Falcon aus m4-knapp, 26 Ausfälle). Überhitzen meldet sich ab 3,5 s vorher (`SP.HEAT_WARN`). Beide Zeichen blinken 4 s, dann stehen sie blasser und ruhig.
+
+**Vorschlag, nicht gebaut: Schiffe ohne Generatorfassung.** Nach der Werkstattrechnung, zwei Waffenkühler 4:
+
+| Grunderzeugung (`gen`) der Vanguard | Erzeugung | leer mit Stufe 2/2 | leer mit Stufe 4/4 |
+|---|---|---|---|
+| 2,0 (heute) | 29,6 | 21 s | 15 s |
+| 2,3 | 34,0 | 57 s | 27 s |
+| 2,7 | 40,0 | nie | knapp |
+
+Halb so viel Mehrverbrauch je Antriebsstufe (0,6 statt 1,2) brächte bei 4/4 nur 2 s. Empfehlung: `gen` 2,3 und am Gerät ein Satz, dass die Vanguard keine Energiefassung hat und welches
+Schiff eine hat.
+
+**Vorschlag, nicht gebaut: Ausfall im Bosskampf weniger tödlich**, ohne die 2 s zu kürzen. Rechnerisch, nicht gemessen:
+1. Schild lädt schon unter 35 % Speicher nur mit dem Rest des Generators (heute 12 %). Von 35 % an fehlen dann 5 bis 6 statt 15/s: rund 9 s statt 5 bis 6 s bis zum Ausfall.
+2. Hochfahren mit 45 statt 30 % (`SP.AUSFALL.start`): bei 5,5/s Minus und ohne Laden 12 statt 8 s bis zum nächsten Ausfall.
+3. Notschub: In den 2 s bleibt ein Viertel des Tempos. Das nimmt dem Ausfall am meisten Schrecken und widerspricht der Vorgabe „ganz aus“, darum nur auf Wunsch.

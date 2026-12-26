@@ -15,11 +15,8 @@ Die Vorgaben weiter unten sind der Wortlaut vom Morgen; ihre Angaben „in Arbei
 
 | Thema | Betroffene Dateien |
 |---|---|
-| **Laptop A:** Goliath (Fässer, Wellenkanone), Startwaffen, Mission 1 mit weniger Gegnern, die alle feuern (Zweig `kampagne11`) | `js/data/levels*.js`, `js/game/bosses.js`, `js/game/signatur.js`, Startwaffen |
-| **Laptop A:** Mission 3 länger, mit Vorspann und Mauer (Zweig `riesen`) | `js/*/schleichflug.js` |
 | **Laptop A:** Mission 4, Tore ohne zweiten Weg, Zielschuss ohne Linie (Zweig `zitadelle`) | `js/data/umbau.js`, Schließtor |
-| **Laptop A:** Energieausfall: Warnzeichen, Werkstattanzeige, Kaufwarnung (Zweig `energie`) | `js/game/strom.js`, `js/ui/hud.js` |
-| **Laptop A:** Workbench zeigt volle Waffen (Zweig `werkbank-voll`), danach größere Knöpfe im Flug (Zweig `knoepfe`) | `js/ui/bench.js`, `js/ui/hud.js` |
+| **Laptop A:** Gegnertypen je Level tauschen, Randgeschütze und Strahlen von oben entfernen (Zweig `gegner`), neue Typen (Zweig `typen`) | `js/data/umbau.js`, `js/data/world.js`, `js/game/enemies.js`, `js/game/druck.js` |
 | **Laptop A:** Prüfer, ob es durch das Gegnerfeuer eine Flugbahn gibt (Zweig `flugbahn`), misst nur | `tools/balance/` |
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 

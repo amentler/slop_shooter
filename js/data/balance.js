@@ -33,7 +33,7 @@
      bleiben gleich direkt; nur weite, schnelle Sprünge dauern bei kleinerem Wert länger. Hier nachstellen, wenn sich das Schiff zu schnell oder zu träge anfühlt. */
   SP.ZIEHEN = 1.4;   // Vorgabe vom 26.12.2026: mit dem Finger genauso schnell wie mit den Tasten, beide lesen diesen Wert (vorher 1,5; BALANCE.md 27.1)
   /* So weit wandert das Schiff je Einheit Fingerweg (js/game/core.js, js/game/range.js): 1 = es bleibt genau unter dem Finger. Über 1 macht ein kurzer Wisch das Schiff schneller als den Daumen. */
-  SP.FINGER = 1.43;   // kürzere Daumenwege (Wunsch des Auftraggebers); das Höchsttempo des Schiffs begrenzt weiter allein SP.ZIEHEN
+  SP.FINGER = 1.72;   // kürzere Daumenwege (Wunsch des Auftraggebers); das Höchsttempo des Schiffs begrenzt weiter allein SP.ZIEHEN
   SP.attrCost = function (lvl) { return [500, 900, 1500, 2500, 4200, 7000, 12000, 20000, 35000, 60000, 100000][lvl]; };   // die elfte nur mit ATTR_PLUS; 500 × 1,7^Stufe, gerundet (WIRTSCHAFT.md 2.5)
   /* Rundung berechneter Preise: unter 10 000 auf 100, unter 100 000 auf 1 000, unter 1 Mio auf 5 000, darüber auf 50 000. */
   SP.roundPrice = function (n) { const s = n < 1e4 ? 100 : n < 1e5 ? 1000 : n < 1e6 ? 5000 : 50000; return Math.round(n / s + 1e-9) * s; };
@@ -74,16 +74,22 @@
        cool   – Kühlung: Strom je abgeführter Hitzeeinheit, von 0 bis cool × Kühlung des Schiffs bei voller Auslastung
        weapon, weaponLvl – jede eingeschaltete Waffe und je weitere Stufe; Waffenkühler: SP.WCOOL. Ohne Gegner im Feld nur idle davon
      Ist der Speicher leer, fällt das Schiff ganz aus (SP.AUSFALL, js/game/strom.js); die Kühlung selbst arbeitet weiter.
-     ueblich = Anteil der Zeit, in dem diese Komponenten im Gefecht laufen (für SP.dauerStrom; so gewählt, dass gedrosselte Szenarien kaum noch leer laufen, BALANCE.md 18.5).
+     ueblich = Anteil der Zeit, in dem diese Komponenten im Mittel laufen (für SP.dauerStrom und die Drosselung der Szenarien, BALANCE.md 18.5).
+     kampf = dasselbe im Bosskampf: Ausweichen fast ohne Pause, der Schild lädt nach Treffern (für SP.kampfStrom und damit alle Anzeigen, BALANCE.md 36).
+     knapp = Anteil der Erzeugung, der im Bosskampf mindestens übrig bleiben muss; darunter nennt die Werkstatt den Strom knapp.
      skill = Energie je Einsatz der Schiffsfähigkeit. Rechnung für Anzeige und Auswerter: SP.energieBilanz (js/model/stats.js). */
-  SP.ENERGY = { cap: 100, gen: 10, boostBase: 1.2, shieldBase: 1.5, cool: 0.42, weapon: 0.9, weaponLvl: 0.3, idle: 0.25, skill: 20, ueblich: { antrieb: 0.4, schild: 0.3, reparatur: 0.3, magnet: 0.1 },
+  SP.ENERGY = { cap: 100, gen: 10, boostBase: 1.2, shieldBase: 1.5, cool: 0.42, weapon: 0.9, weaponLvl: 0.3, idle: 0.25, skill: 20, ueblich: { antrieb: 0.4, schild: 0.3, reparatur: 0.3, magnet: 0.1 }, kampf: { antrieb: 0.75, schild: 0.6, reparatur: 0.6, magnet: 0.1 }, knapp: 0.06,
     geraet: { boost: [8.8, 1.2], shield: [4.8, 1], repair: [4, 1], tractor: [2, 1], copilot: [2, 0.5] } };
   /* Totalausfall bei Energie 0: dauer = Sekunden ohne Waffen, Schild, Fähigkeit und Antrieb, start = Anteil des Speichers nach dem
      Hochfahren, anlauf = Sekunden danach, in denen kein neuer Ausfall beginnt, schutz = Sekunden danach, in denen das Schiff nichts trifft.
      treffer = Schonzeit nach einem Treffer im Ausfall (sonst 0,35 s): Höchstens drei Geschosse zu je 30 % treffen das stehende Schiff, aus voller Hülle überlebt es also. warnung und dringend = Anteile, ab denen das Schiff warnt,
-     abstand = so weit muss es darüber steigen, bis die Warnung endet, tipp = Sekunden, die der Hinweis steht. reserve: darunter
+     rest = [knapp, dringend] Sekunden: bleibt beim Verbrauch der letzten mittel Sekunden nur noch so viel Zeit, warnt es ebenso, aber erst unter dem Anteil abRest (bei hohem Verbrauch liegen zwischen 25 % und 0 keine 2 s),
+     tonRuhe = so lange schweigt derselbe Warnton danach, abstand = so weit muss es darüber steigen, bis die Warnung endet, tipp = Sekunden, die der Hinweis steht. reserve: darunter
      leeren nur noch feuernde Waffen samt ihrer Kühlung den Speicher, Schild, Reparatur und Magnet bekommen, was der Generator übrig hat. */
-  SP.AUSFALL = { dauer: 2, start: 0.3, anlauf: 1, schutz: 0.8, treffer: 0.7, warnung: 0.25, dringend: 0.1, abstand: 0.04, tipp: 3, reserve: 0.12 };
+  SP.AUSFALL = { dauer: 2, start: 0.3, anlauf: 1, schutz: 0.8, treffer: 0.7, warnung: 0.25, dringend: 0.1, rest: [6, 3], mittel: 1.5, abRest: 0.6, tonRuhe: 12, abstand: 0.04, tipp: 3, reserve: 0.12 };
+  /* Vorwarnung der Hitze im Flug (p.hWarn, js/game/strom.js): an, wenn die Waffen beim Verlauf der letzten mittel Sekunden in höchstens rest Sekunden
+     überhitzen und die Hitze mindestens ab beträgt, oder ab voll; aus unter weg oder wenn wieder mehr als frei Sekunden bleiben. */
+  SP.HEAT_WARN = { rest: 3.5, mittel: 1, ab: 50, voll: 92, weg: 44, frei: 7 };
   /* Waffenkühler: jeder Waffenplatz (auch der des Co-Piloten) hat einen eigenen Kühlplatz. Ein eingebauter Kühler
      senkt die Hitze dieser Waffe um cut, zieht aber draw Energie pro Sekunde, solange die Waffe feuert. */
   SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 3.2, drawPer: 0.9 };   // cut und draw bei Stufe 1, +cutPer und +drawPer je weiterer Stufe (bis EQ_MAX_LVL)

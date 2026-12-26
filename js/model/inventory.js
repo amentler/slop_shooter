@@ -144,6 +144,8 @@
   SP.clearCo = function () { SP.save.slots[CO] = null; };
   /* Legt ein freies Exemplar in einen Platz des aktuellen Schiffs (slot = bestimmter Platz, sonst der erste freie, in
      den die Waffe passt). Eine leichte Fassung nimmt keine aufladende Waffe (SP.mountWhy). */
+  /* Schießt die Waffe id allein brauchbar? Träger, Fusionen und die Startwaffen ja; Rohstoffe und die übrigen Formgeber entfalten sich erst in einer Fusion. */
+  SP.brauchbar = function (id) { const d = SP.MODULES[id]; return !!d && (!!d.from || SP.START_GEAR.indexOf(id + ':1') >= 0 || d.art === 'traeger'); };
   SP.equip = function (k, slot) {
     const s = SP.save, n = SP.SHIPS[s.ship].slots;
     if (slot === CO) return SP.equipCo(k);

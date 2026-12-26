@@ -25,12 +25,18 @@
   function zuenden(e, bs, sec, f) { bs.forEach(function (b, i) { e.sg.z.push({ b: b, t: sec, i: i, f: f }); }); }
 
   /* Je Boss: frei(e) = kein eigener Angriff läuft; los(e, a, stark, spaeter) = Ablauf ab der Ankündigung, spaeter(sek, f) merkt
-     vor; w = Dauer der Ankündigung; liefert die Dauer. laden = die Mündung lädt sichtbar auf (Strahlen und Wellen zeigen ihre Bahn selbst). */
+     vor; w = Dauer der Ankündigung (Grundzeit C.warn, ab Phase 2 die eigene warn); liefert die Dauer. laden = die Mündung lädt sichtbar auf (Strahlen und Wellen zeigen ihre Bahn selbst). */
   const ART = {
-    goliath: { frei: function (e) { return !e.ports && !e.mainOn; }, los: function (e, a, stark, spaeter, w) {   // drei Feuerwellen nebeneinander, nacheinander
+    goliath: { warn: C.schmiede.warn, alle: C.schmiede.alle, frei: function (e) { return !e.ports && !e.mainOn; }, los: function (e, a, stark, spaeter, w) {   // Feuerwellen auf drei Bahnen: hin, her, hin (SP.SIG.schmiede)
       const s = SP.rng() < 0.5 ? -1 : 1;
       if (!stark) { welle(e, a, w, { arc: 0.42, R: 640, sp: 330 }); return w + 0.5; }
-      [-1, 0, 1].forEach(function (k, i) { welle(e, a + s * k * 0.55, w + i * 0.45, { arc: 0.42, R: 640, sp: 360, hit: k ? null : { push: 0.8 } }); }); return w + 1.5;
+      const Q = C.schmiede; let t = 0;   // jede Welle zeigt ihre Bahn so lange vorher wie die erste
+      Q.bahnen.forEach(function (k, i) {
+        const los = function () { welle(e, a + s * k * 0.55, w, { arc: 0.42, R: 640, sp: 360, dmg: Q.dmg, hit: i === 1 ? { push: 0.8 } : null }); };
+        if (!i) { los(); return; }
+        t += Q.schritt + (k === Q.bahnen[i - 1] ? Q.wende : 0); spaeter(t, los);
+      });
+      return w + t + Q.ruhe;
     } },
     hydra: { laden: true, frei: function (e) { return e.heads.every(function (h) { return h.dead || h.st !== 3; }); }, los: function (e, a, stark, spaeter, w) {   // drei Köpfe, durch Blitze verbunden
       spaeter(w, function () { const b = salve(e, e.sg.a, { n: stark ? 3 : 2, arc: stark ? 0.5 : 0.6, sp: 125 }); if (stark) { kette(e, b[0], b[1], 130, { stun: 0.35 }); kette(e, b[1], b[2], 130, null); } }); return w + 0.7;
@@ -115,8 +121,8 @@
     if (!e.arr || e.fern || e.block || e.y < 80 || e.y > V.H * 0.5 || S.p.dead || S.over || S.test) return;
     if ((g.t -= dt) > 0) return;
     if (S.eb.length > 45 || S.ebeams.some(function (b) { return b.fire > 0 && b.style === 'beam'; }) || S.efronts.length || !D.frei(e)) return;
-    const stark = e.phase > 1; g.w = sys.ansage(e, C.warn, 'voll');
-    g.t = C.alle; g.zahl++; if (stark) g.stark++; g.k = 0; g.a = ziel(e); g.los = D.los(e, g.a, stark, function (t, f) { g.q.push({ t: t, f: f }); }, g.w);
+    const stark = e.phase > 1; g.w = sys.ansage(e, stark && D.warn || C.warn, 'voll');
+    g.t = stark && D.alle || C.alle; g.zahl++; if (stark) g.stark++; g.k = 0; g.a = ziel(e); g.los = D.los(e, g.a, stark, function (t, f) { g.q.push({ t: t, f: f }); }, g.w);
     if (stark) { if (!S.banner) S.banner = { txt: SP.MODULES[m.w.id].name.replace(/\u00AD/g, '').toUpperCase(), life: 1.2, warn: true, px: 19 }; sys.ansageTon(g.w); }
     ruhe(e); FX.ring(e.x, e.y, 110, m.w.color, 0.6);
   };

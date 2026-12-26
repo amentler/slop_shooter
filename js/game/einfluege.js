@@ -118,7 +118,7 @@
   function zahm(e) { e.hp = e.maxhp = e.hp * E.leben[Math.min(E.leben.length - 1, G.S.stufe - 1)]; return e; }
   const FLUG = {};   // Kopien der Gegnerdaten für den Weg
   function flieg(d, q) {
-    const e = zahm(sys.spawnEnemy(d.typ, q.x, q.y)), k = d.typ + (E.bahn[d.bahn].stumm ? ' stumm' : '');
+    const e = zahm(sys.spawnEnemy(d.typ, q.x, q.y)), k = d.typ + (E.bahn[d.bahn].stumm ? ' stumm' : '') + (e.def === SP.ENEMIES[d.typ] ? '' : ' ' + G.S.L.id + G.S.stage);
     e.flug = { bahn: d.bahn, q: q, d: 0 }; e.nach = e.def; e.def = FLUG[k] || (FLUG[k] = Object.assign({}, e.def, { ai: 'flug' }, E.bahn[d.bahn].stumm ? { fire: null } : null));
     e.rot = q.s > 0 ? -PI / 2 : PI / 2; if (E.bahn[d.bahn].von === 'oben') e.rot = 0; else e.angesagt = true;
   }
@@ -146,7 +146,7 @@
   }
   /* Nach dem Wenden (umfeld-end.js): hält einige Sekunden vor dem Schiff und kämpft dort, dann fliegt er wie sein Typ */
   const VORN = {};
-  sys.vorn = function (e, sek) { e.vorn = sek; e.vx0 = e.x; e.def = VORN[e.type] || (VORN[e.type] = Object.assign({}, e.nach, { ai: 'vorn' })); };
+  sys.vorn = function (e, sek) { e.vorn = sek; e.vx0 = e.x; const k = e.type + (e.nach === SP.ENEMIES[e.type] ? '' : ' ' + G.S.L.id + G.S.stage); e.def = VORN[k] || (VORN[k] = Object.assign({}, e.nach, { ai: 'vorn' })); };
   G.AI.vorn = function (e, dt) {
     if ((e.vorn -= dt) <= 0) { eigen(e); return; }
     const x = cap(G.S.p.x, e.vx0 - E.heck.zieht, e.vx0 + E.heck.zieht), m = 45 * dt; e.x = sys.freeX(e.x + cap(x - e.x, -m, m), e.y, e.r + 4); e.y += 8 * dt;
