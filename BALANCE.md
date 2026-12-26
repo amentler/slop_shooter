@@ -1726,7 +1726,7 @@ Bossangriffe und Gegner sollten mehr Impact machen“. Spitzentempo in seinen Fl
 
 ### 27.1 Tempo beim Ziehen
 
-Nachtrag vom 26.12.2026: `SP.FINGER` 1,3 → 1,43 und `SP.ZIEHEN` 1,5 → 1,4 auf Wunsch des Auftraggebers. Finger und Tasten haben damit dasselbe Höchsttempo; nicht neu gemessen.
+Nachtrag vom 26.12.2026: `SP.FINGER` 1,3 → 1,43, am selben Tag weiter auf 1,72 (nochmals 20 % mehr), und `SP.ZIEHEN` 1,5 → 1,4 auf Wunsch des Auftraggebers. Finger und Tasten haben damit dasselbe Höchsttempo; nicht neu gemessen.
 
 Nachtrag vom selben Tag: `SP.FINGER` 1 → 1,3 auf Wunsch des Auftraggebers (kürzere Daumenwege). Die Tabellen unten sind noch mit 1 gemessen; das Höchsttempo hängt nur an `SP.ZIEHEN` und bleibt gleich.
 
