@@ -122,7 +122,6 @@
     const lahm = SP.game.sys.wirkt('jam'), alle = p.ramT > 0 || lahm;   // nach einem Zusammenstoß (js/game/rammen.js) oder durch einen Angriff (js/game/wirkung.js) schweigen alle
     klasse('lahm', H_.waffen, 'lahm', lahm);
     if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); const kraft = SP.game.sys.stromReicht(SP.ENERGY.skill); klasse('bereit', H_.skill, 'ready', p.cd <= 0 && !(p.ramT > 0) && kraft); klasse('kraftlos', H_.skill, 'kraftlos', p.cd <= 0 && !kraft); }
-    const bl = SP.gfx.view.block; klasse('drunter', H_.block, 'drunter', p.y > bl[2] - 14 && p.x > bl[0] - 14 && p.x < bl[1] + 14);   // Schiff unter den Knöpfen: sie werden durchsichtig
     if (gebaut !== SP.gfx.view.knopf) weaponButtons();   // Fenster gedreht oder verändert
     const wbs = document.getElementById('hud-weapons').children;
     setz('ausfall', alle ? 'alle' : p.ausT > 0 ? p.ausW : -1, function (v) { for (let i = 0; i < wbs.length; i++) wbs[i].classList.toggle('aus', v === 'alle' || i === v); });   // eine durch einen Treffer lahmgelegt (js/game/impact.js)

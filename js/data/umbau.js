@@ -35,9 +35,9 @@
   SP.BROCKEN = { name: 'Falling Rock', vor: 1.3, flug: 1.5, r: 24, schaden: 60, korona: 0.4, eigen: 5, loch: [0.5, 0.17] };
   SP.TERRAIN.warn.brocken = 'ROCKFALL';
 
-  /* Jede Mission hat ihre eigenen Gegner (GEGNER.md 3.5): vier bis sechs Typen, davon ein bis zwei als Masse, dazu einzelne Begleiter. Vier Plätze warten auf neue Typen; bis sie da sind,
+  /* Jede Mission hat ihre eigenen Gegner (GEGNER.md 3.5): vier bis sechs Typen, davon ein bis zwei als Masse, dazu einzelne Begleiter. Zwei Plätze warten auf neue Typen; bis sie da sind,
      steht hier ein vorhandener. Zum Einsetzen genügt die Kennung in dieser Zeile, danach Zahl und Lohn der Wellen nachrechnen (die Neuen haben mehr Leben). */
-  const WYRMLING = 'bollwerk', ANGLER = 'hueter', CUCKOO = 'spalter', WINDUP = 'bollwerk';
+  const WYRMLING = 'bollwerk', WINDUP = 'bollwerk';
 
   SP.UMBAU = {
     /* 1: Treibstofftanks. Erst einzeln neben Drohnen, dann eine Kette mitten in Schützen; Goliath trägt sie neben seinen Türmen und lässt sie fallen. */
@@ -80,7 +80,7 @@
        Hier hält ein Boss zum ersten Mal den stärksten Stoff besser aus; dafür hat Leviathan etwas weniger Leben (1,52 statt 1,6, BALANCE.md 33). */
     zitadelle: bau('zitadelle', {
       desc: 'The enemy fortress shuts its gates in your face. See one closing? Go now or hit steel. The Leviathan waits inside.',
-      ohneLinie: true,   // Zielschüsse der Gegner ohne gezeichnete Linie: Das Rohr bleibt kurz stehen, dann schießt es
+      ohneLinie: true,   // Zielschüsse der Gegner ohne gezeichnete Linie: Das Rohr bleibt kurz stehen, dann schießt es; ebenso ab Mission 6 und im Endlosmodus
       stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.46, bossEndlos: 0.42, bossHp: 1.52, bossGeld: 12000, creditMul: 27, reward: 38000, first: 9000, druck: { every: 9.2, boss: 9.2, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: alt('zitadelle').stages[0].name, dmg: 1.3, guard: wache('zitadelle', 0, { arm: 'ion:3', hp: 1700, cr: 4500 }),
@@ -106,7 +106,7 @@
     /* 6: Mauern. Geröll, dann eine einzelne Mauer, der Wall mit Geschütz und an seinem Ende Nyx, der Rivale (js/data/rivale.js), zuletzt Mauern zwischen Minen. Arachne spinnt sie zwischen sich und das Schiff. */
     guertel: bau('guertel', {
       desc: 'A mined asteroid belt, sealed off by walls. Break the cracked plates. And keep moving: someone very fast is hunting here.',
-      stufe: 6, hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.68, bossEndlos: 0.42, bossHp: 3, bossGeld: 33000, creditMul: 40, reward: 135000, first: 22000, druck: { every: 10, boss: 10, art: ['jagd'] },
+      ohneLinie: true, stufe: 6, hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.68, bossEndlos: 0.42, bossHp: 3, bossGeld: 33000, creditMul: 40, reward: 135000, first: 22000, druck: { every: 10, boss: 10, art: ['jagd'] },
       stages: [
         { name: alt('guertel').stages[0].name, dmg: 1.4, guard: wache('guertel', 0, { arm: 'schrot:5', hp: 3000, zeit: 15, cr: 6100 }),
           einfluege: [[18.5, 'heck', 'drone', 3, 'treppe'], [28, 'schwenk', 'schuetze', 2, 'r'], [47, 'keil', 'stachel', 5, 0.5]],
@@ -130,15 +130,15 @@
        Erebos trägt die Korona. */
     schlund: bau('schlund', {
       desc: 'Everything falls into the hole. The guards wear shields: lasers break them, falling rocks smash them.',
-      stufe: 8, hpMul: 7.5, dmgMul: 12.5, bossDmg: 0.5, bossEndlos: 0.37, bossHp: 2, bossGeld: 99000, creditMul: 61, reward: 360000, first: 58000, druck: { every: 10, boss: 12, art: ['jagd'] },
+      ohneLinie: true, stufe: 8, hpMul: 7.5, dmgMul: 12.5, bossDmg: 0.5, bossEndlos: 0.37, bossHp: 2, bossGeld: 99000, creditMul: 61, reward: 360000, first: 58000, druck: { every: 10, boss: 12, art: ['jagd'] },
       schilde: [{ panzer: 1 }, { panzer: 1, brutschiff: 2, guard: 1 }, { panzer: 1, brutschiff: 1, glutling: 4 }],
       stages: [
         { name: alt('schlund').stages[0].name, dmg: 1.1, druck: { every: 14, boss: 12, art: ['jagd'] }, guard: wache('schlund', 0, { arm: 'gauss:7', hp: 6500, zeit: 17, cr: 15000 }),
           einfluege: [[25, 'keil', 'glutling', 5, 0.5], [36, 'heck', 'drone', 2, 'rand'], [45, 'kette', 'glutling', 4, 0.3]],
           /* die ersten zwanzig Sekunden: nur Geröll, das vorbeizieht, und ein einzelner Schildträger am Ende */
           terrain: [{ kind: 'meteore', t: 3, dur: 15, every: 1.7, size: [14, 32], fest: 0.3, speed: [45, 65] }, { kind: 'brocken', t: 25, n: 1, every: 3 }, { kind: 'brocken', t: 37, n: 2, every: 2.6 }, { kind: 'brocken', t: 49, n: 2, every: 2.2 }],
-          waves: [[13, 'glutling', 5, 0.6, 's'], [21, 'panzer', 1, 0, 0.5], [23, WYRMLING, 1, 0, 0.5], [28, 'kamikaze', 6, 0.5, 'r'], [32, 'panzer', 2, 1.2, 'v'], [33.5, ANGLER, 1, 0, 0.5], [38, 'glutling', 6, 0.35, 's'], [40, WYRMLING, 2, 0.8, 'v'], [42, 'brutschiff', 1, 0, 0.5],
-            [46, 'panzer', 2, 0.8, 'v'], [50, 'glutling', 7, 0.3, 'z']] },
+          waves: [[13, 'glutling', 5, 0.6, 's'], [21, 'panzer', 1, 0, 0.5], [23, WYRMLING, 1, 0, 0.5], [28, 'kamikaze', 6, 0.5, 'r'], [32, 'panzer', 2, 1.2, 'v'], [33.5, 'angler', 2, 1.4, 'v'], [38, 'glutling', 6, 0.35, 's'], [40, WYRMLING, 2, 0.8, 'v'], [42, 'brutschiff', 1, 0, 0.5],
+            [46, 'panzer', 2, 0.8, 'v'], [48, 'angler', 1, 0, 0.5], [50, 'glutling', 5, 0.3, 'z']] },
         { name: alt('schlund').stages[1].name, dmg: 0.72, guard: wache('schlund', 1, { arm: 'breit:5', hp: 5000, zeit: 14, cr: 15000, every: 8.5 }),
           einfluege: [[8, 'keil', 'glutling', 5, 0.5], [38, 'kette', 'glutling', 4, 0.7], [46, 'heck', 'drone', 2, 'schiff']],
           terrain: [
@@ -146,28 +146,29 @@
             { kind: 'gang', t: 17, speed: 80, step: 110, color: '#ff7a5a', walls: [[0.1, 0.1], [0.26, 0.12], [0.3, 0.26], [0.14, 0.32], [0.28, 0.3], [0.32, 0.14], [0.14, 0.14]], guns: [[1, 'l'], [2, 'r'], [3, 'r'], [4, 'l']] },
             { kind: 'brocken', t: 40, n: 4, every: 1.8 }
           ],
-          waves: [[1, 'glutling', 6, 0.35, 's'], [5, 'panzer', 2, 0.8, 'v'], [6.5, ANGLER, 1, 0, 0.5], [11, 'brutschiff', 1, 0, 0.5], [14, WYRMLING, 1, 0, 0.3], [20, 'glutling', 7, 0.35, 0.5], [26, WYRMLING, 1, 0, 0.5], [30, 'glutling', 6, 0.35, 0.5],
-            [35, 'panzer', 2, 0.6, 'v'], [37, 'hueter', 2, 1, 'v'], [40, 'kamikaze', 6, 0.4, 'r'], [42, WYRMLING, 2, 0.8, 'v'], [45, 'brutschiff', 2, 1, 'v'], [49, 'panzer', 2, 0.6, 'v']] },
+          waves: [[1, 'glutling', 6, 0.35, 's'], [1.5, 'angler', 1, 0, 0.5], [5, 'panzer', 2, 0.8, 'v'], [11, 'brutschiff', 1, 0, 0.5], [14, WYRMLING, 1, 0, 0.3], [20, 'glutling', 7, 0.35, 0.5], [26, WYRMLING, 1, 0, 0.5], [30, 'glutling', 5, 0.35, 0.5],
+            [35, 'panzer', 2, 0.6, 'v'], [37, 'hueter', 2, 1, 'v'], [39, 'angler', 2, 1.4, 'v'], [40, 'kamikaze', 6, 0.4, 'r'], [42, WYRMLING, 2, 0.8, 'v'], [45, 'brutschiff', 1, 0, 0.5], [49, 'panzer', 2, 0.6, 'v']] },
         { name: alt('schlund').stages[2].name, dmg: 0.95,
           einfluege: [[6, 'kette', 'glutling', 5, 0.6], [17, 'heck', 'drone', 3, 'treppe'], [34, 'keil', 'glutling', 5, 0.4]],
           terrain: [{ kind: 'brocken', t: 6, n: 3, every: 1.8 }, { kind: 'brocken', t: 20, n: 4, every: 1.5 }, { kind: 'brocken', t: 35, n: 5, every: 1.3 }, { kind: 'brocken', boss: 12, wieder: 21, n: 2, every: 2.2 }],
-          waves: [[1, 'glutling', 7, 0.35, 's'], [5, 'panzer', 3, 0.6, 's'], [8, 'hueter', 2, 0.6, 'v'], [10, 'kamikaze', 6, 0.4, 'r'], [12, WYRMLING, 3, 0.6, 's'], [14, 'brutschiff', 1, 0, 0.5], [19, 'glutling', 7, 0.3, 'z'], [23, WYRMLING, 3, 0.7, 's'], [25, ANGLER, 1, 0, 0.5],
-            [28, 'kamikaze', 7, 0.3, 's'], [32, 'panzer', 3, 0.5, 's'], [36, 'brutschiff', 2, 0.8, 'v'], [39, 'glutling', 6, 0.35, 'r'], [41, WYRMLING, 3, 0.5, 's'], [44, 'panzer', 2, 0.8, 'v'], [45, 'glutling', 8, 0.25, 'z']] }
+          waves: [[1, 'glutling', 7, 0.35, 's'], [5, 'panzer', 3, 0.6, 's'], [8, 'hueter', 2, 0.6, 'v'], [10, 'kamikaze', 6, 0.4, 'r'], [12, WYRMLING, 3, 0.6, 's'], [14, 'brutschiff', 1, 0, 0.5], [16.5, 'angler', 2, 1.4, 'v'], [19, 'glutling', 5, 0.3, 'z'], [23, WYRMLING, 3, 0.7, 's'], [25, 'angler', 2, 1.4, 'v'],
+            [28, 'kamikaze', 7, 0.3, 's'], [32, 'panzer', 3, 0.5, 's'], [36, 'brutschiff', 2, 0.8, 'v'], [39, 'glutling', 6, 0.35, 'r'], [41, WYRMLING, 2, 0.8, 'v'], [44, 'panzer', 2, 0.8, 'v'], [45, 'glutling', 5, 0.25, 'z']] }
       ]
     }),
     /* 11: das Finale der alten Kampagne mit dem Lohn dieses Platzes (GELDKURVE.md), etwas weniger Schaden seit die Aegis schwächer ist (BALANCE.md 30).
        Seit Kronos den stärksten Stoff besser aushält, hat er weniger Leben und trifft härter: Der Kampf bleibt unter 70 s, wird aber nicht leichter (BALANCE.md 33). */
-    herzwerk: Object.assign({}, alt('herzwerk'), { dmgMul: 23, wand: 0.6, bossHp: 0.7, bossDmg: 0.3, creditMul: 200, reward: 1080000, first: 160000,
+    /* Cuckoos kennen kein Gelände: nur zwischen den Toren und Plattformen, mit Luft danach */
+    herzwerk: Object.assign({}, alt('herzwerk'), { ohneLinie: true, dmgMul: 23, wand: 0.6, bossHp: 0.7, bossDmg: 0.3, creditMul: 200, reward: 1080000, first: 160000,
       stages: alt('herzwerk').stages.map(function (s, i) { return Object.assign({}, s, { waves: [
         [
-          [1, 'zahnling', 5, 0.5, 's'], [6, 'koppler', 2, 1.4, 'v'], [11, CUCKOO, 4, 0.5, 's'], [15, 'bollwerk', 2, 0.8, 'v'], [19, 'zahnling', 5, 0.4, 'z'], [23, 'stachel', 5, 0.5, 'r'], [28, 'zahnling', 5, 0.35, 's'],
-          [32, 'koppler', 2, 1.4, 'v'], [36, WINDUP, 2, 0.8, 'v'], [41, CUCKOO, 5, 0.4, 'z'], [45, 'stachel', 5, 0.4, 's'], [49, 'zahnling', 4, 0.4, 's']
+          [1, 'zahnling', 4, 0.5, 's'], [6, 'koppler', 2, 1.4, 'v'], [11, 'cuckoo', 1, 0, 0.2], [11.5, 'cuckoo', 1, 0, 0.46], [15, 'bollwerk', 2, 0.8, 'v'], [19, 'zahnling', 4, 0.4, 'z'], [23, 'stachel', 5, 0.5, 'r'], [28, 'zahnling', 4, 0.35, 's'],
+          [32, 'koppler', 2, 1.4, 'v'], [36, WINDUP, 2, 0.8, 'v'], [41, 'stachel', 5, 0.4, 's'], [45, 'cuckoo', 3, 0.5, 'z'], [49, 'zahnling', 3, 0.4, 's']
         ], [
-          [1, 'zahnling', 5, 0.4, 's'], [6, 'bollwerk', 2, 0.8, 'v'], [10, CUCKOO, 4, 0.5, 's'], [14, 'koppler', 2, 1.4, 'v'], [18, 'zahnling', 5, 0.4, 'z'], [23, 'stachel', 5, 0.5, 'r'], [31, CUCKOO, 4, 0.4, 's'],
-          [35, WINDUP, 2, 0.8, 'v'], [38, 'zahnling', 4, 0.4, 'z'], [43, 'koppler', 2, 1.4, 'v'], [47, 'stachel', 5, 0.4, 's']
+          [1, 'zahnling', 4, 0.4, 's'], [6, 'bollwerk', 2, 0.8, 'v'], [10, 'cuckoo', 3, 0.5, 's'], [14, 'koppler', 2, 1.4, 'v'], [18, 'zahnling', 4, 0.4, 'z'], [23, 'stachel', 5, 0.5, 'r'], [31, 'koppler', 2, 1.4, 'v'],
+          [35, WINDUP, 2, 0.8, 'v'], [38, 'zahnling', 3, 0.4, 'z'], [43, 'stachel', 5, 0.4, 's'], [47, 'cuckoo', 3, 0.5, 's']
         ], [
-          [1, 'koppler', 2, 1.4, 'v'], [4, 'zahnling', 5, 0.4, 's'], [9, 'stachel', 4, 0.5, 'r'], [13, 'bollwerk', 2, 0.8, 'v'], [18, CUCKOO, 5, 0.4, 'z'], [22, 'koppler', 2, 1.4, 'v'], [26, WINDUP, 2, 0.8, 'v'],
-          [29, 'zahnling', 5, 0.4, 's'], [34, 'stachel', 5, 0.4, 'z']
+          [1, 'koppler', 2, 1.4, 'v'], [4, 'zahnling', 5, 0.4, 's'], [9, 'stachel', 4, 0.5, 'r'], [13, 'bollwerk', 2, 0.8, 'v'], [18, 'cuckoo', 2, 0.6, 'v'], [22, 'koppler', 2, 1.4, 'v'], [26, WINDUP, 2, 0.8, 'v'],
+          [29, 'zahnling', 4, 0.4, 's'], [31, 'cuckoo', 1, 0, 0.5], [34, 'stachel', 5, 0.4, 'z']
         ]
       ][i] }); }) })
   };
