@@ -102,7 +102,7 @@
     /* 6: Mauern. Geröll, dann eine einzelne Mauer, der Wall mit Geschütz und an seinem Ende Nyx, der Rivale (js/data/rivale.js), zuletzt Mauern zwischen Minen. Arachne spinnt sie zwischen sich und das Schiff. */
     guertel: bau('guertel', {
       desc: 'A mined asteroid belt, sealed off by walls. Break the cracked plates. And keep moving: someone very fast is hunting here.',
-      stufe: 6, hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.68, bossEndlos: 0.42, bossHp: 3, bossGeld: 33000, creditMul: 42, reward: 135000, first: 22000, druck: { every: 5, boss: 5, art: ['jagd', 'flanke', 'zange', 'peilung'] },
+      stufe: 6, hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.68, bossEndlos: 0.42, bossHp: 3, bossGeld: 33000, creditMul: 42, reward: 135000, first: 22000, druck: { every: 10, boss: 10, art: ['jagd'] },
       stages: [
         { name: alt('guertel').stages[0].name, dmg: 1.4, guard: wache('guertel', 0, { arm: 'schrot:5', hp: 3000, zeit: 15, cr: 6100 }),
           einfluege: [[7, 'quer', 'jaeger', 4, 'r'], [18, 'heck', 'drone', 3, 'treppe'], [32, 'schraeg', 'jaeger', 4, 'l'], [41, 'heck', 'jaeger', 2, 'schiff']],
@@ -122,10 +122,10 @@
        Erebos trägt die Korona. */
     schlund: bau('schlund', {
       desc: 'Everything falls into the hole. The guards wear shields: lasers break them, falling rocks smash them.',
-      stufe: 8, hpMul: 7.5, dmgMul: 12.5, bossDmg: 0.5, bossEndlos: 0.37, bossHp: 2, bossGeld: 99000, creditMul: 74, reward: 360000, first: 58000, druck: { every: 5, boss: 6, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      stufe: 8, hpMul: 7.5, dmgMul: 12.5, bossDmg: 0.5, bossEndlos: 0.37, bossHp: 2, bossGeld: 99000, creditMul: 74, reward: 360000, first: 58000, druck: { every: 10, boss: 12, art: ['jagd'] },
       schilde: [{ panzer: 1 }, { panzer: 1, schuetze: 2, bollwerk: 1, guard: 1 }, { panzer: 1, schuetze: 2, jaeger: 3, spalter: 2, bollwerk: 2 }],
       stages: [
-        { name: alt('schlund').stages[0].name, dmg: 1.1, druck: { every: 7, boss: 6, art: ['flanke', 'jagd'] }, guard: wache('schlund', 0, { arm: 'gauss:7', hp: 6500, zeit: 17, cr: 15000 }),
+        { name: alt('schlund').stages[0].name, dmg: 1.1, druck: { every: 14, boss: 12, art: ['jagd'] }, guard: wache('schlund', 0, { arm: 'gauss:7', hp: 6500, zeit: 17, cr: 15000 }),
           einfluege: [[24, 'quer', 'jaeger', 4, 'l'], [36, 'heck', 'jaeger', 2, 'rand'], [47, 'zange', 'drone', 4, 'b']],
           /* die ersten zwanzig Sekunden: nur Geröll, das vorbeizieht, und ein einzelner Schildträger am Ende */
           terrain: [{ kind: 'meteore', t: 3, dur: 15, every: 1.7, size: [14, 32], fest: 0.3, speed: [45, 65] }, { kind: 'brocken', t: 25, n: 1, every: 3 }, { kind: 'brocken', t: 37, n: 2, every: 2.6 }, { kind: 'brocken', t: 49, n: 2, every: 2.2 }],

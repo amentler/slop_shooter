@@ -29,8 +29,9 @@
     ok('X Randgeschütz: jede Waffenart trifft es von unten, links wie rechts' + (fehl.length ? ': ' + fehl.join(', ') : ''), !fehl.length);
 
     /* Angriff läuft ab oder fällt aus */
+    const frei = function (D) { return D.spawnEnemy('randgeschuetz', 0, 500); };   // steht so in keiner Mission mehr, geprüft wird das Gerät
     const ab = function (was) { return flug(5, function (D, S, p) {
-      setz(S, 60, 600); sys.druckStart.flanke(p); const e = kanone(S)[0], k0 = S.kills, seen = []; let linie = 0, erst = 0, h = p.hull + p.shield;
+      setz(S, 60, 600); frei(D); const e = kanone(S)[0], k0 = S.kills, seen = []; let linie = 0, erst = 0, h = p.hull + p.shield;
       lauf(D, 4.5, function (s, z) {
         setz(s, 60, 600); s.p.inv = 1; s.eb.forEach(function (b) { if (seen.indexOf(b) < 0) { seen.push(b); erst = erst || z; } });
         if (!linie && s.ebeams.length) linie = z;
@@ -47,10 +48,16 @@
     ok('X es rammt nicht: das Schiff darf dicht darunter und darüber', flug(3, function (D, S, p) {
       const e = D.spawnEnemy('randgeschuetz', 0, 500); D.update(1 / 60); e.ein = 1e6; const h = p.hull + p.shield; lauf(D, 1, function (s) { setz(s, 16, 500); }); return !e.dead && p.hull + p.shield >= h;
     }));
-    /* drei Bahnen: jede hat ihr eigenes, zerstörbares Gerät */
-    ok('X Zange: jede Bahn hat ihr eigenes Geschütz', flug(6, function (D, S, p) {
-      setz(S, 200, 520); sys.druckStart.zange(p); const l = kanone(S); lauf(D, R.zange + 0.3, function (s) { s.p.inv = 1; }); const n = S.ebeams.length; sys.kill(l[0]); lauf(D, 0.1); return l.length >= 2 && n === l.length && S.ebeams.length === n - 1;
-    }));
+    /* Der Druck kennt nur noch die Jagd: kein Geschütz vom Bildrand, kein Strahl von oben, in keiner Liste und auch nicht im Endlosmodus */
+    const stoer = []; let gejagt = 0;
+    SP.missionen().forEach(function (L, idx) { SP.stagesOf(L).forEach(function (s, st) {
+      if (!s.druck) return; const eng = (s.terrain || []).some(function (d) { return d.kind === 'gang'; }) && R.enge.missionen.indexOf(L.id) >= 0; if (eng) return;
+      flug(idx, function (D, S, p) {
+        S.L.druck = Object.assign({}, s.druck, { every: 1.5 }); S.t = 5; D.spawnEnemy('panzer', 200, 60);
+        lauf(D, 20, function (s) { s.p.inv = 1; s.enemies.forEach(function (e) { e.hp = e.maxhp; if (!e.def.rand) { e.x = 200; e.y = 90; } }); if (s.ter.some(function (b) { return b.kind === 'lauer'; })) gejagt++; if (kanone(s).length || s.ebeams.some(function (b) { return b.style === 'thread'; })) stoer.push(L.id + ' ' + st); });
+      });
+    }); });
+    ok('X Druck: kein Geschütz vom Bildrand und kein Strahl von oben, nur die Jagd' + (stoer.length ? ': ' + stoer.slice(0, 5).join(', ') : ''), !stoer.length && gejagt > 0 && Object.keys(sys.druckStart).join() === 'jagd');
     ok('X Zielsuche nimmt nahe Gegner und Bosse vor dem Randgeschütz', flug(5, function (D, S) {
       const e = D.spawnEnemy('randgeschuetz', 0, 400), d = D.spawnEnemy('drone', 200, 300), r = sys.zielRang; const ohne = r(e, 100) === 400 && r(d, 100) === 100; S.boss = d; const mit = r(e, 100) === 1600; S.boss = null; return ohne && mit;
     }));
@@ -59,7 +66,7 @@
     }));
     /* Engen: je Gang zwei Geschütze, die mit der Wand kommen, an ihr entlangfahren, abwechselnd schießen und am Ende einfahren */
     const enge = function (idx, d, was) { return flug(idx, function (D, S, p) {
-      S.L.druck = { every: 1, boss: 1, art: ['flanke', 'zange'] }; S.terQ = [Object.assign({}, d, { t: 0, guns: [] })]; S.terI = 0; S.t = 5;
+      S.L.druck = { every: 1, boss: 1, art: ['jagd'] }; S.terQ = [Object.assign({}, d, { t: 0, guns: [] })]; S.terI = 0; S.t = 5;
       const r = { paar: 0, oben: true, wand: true, sprung: false, zugleich: false, weich: true, max: 0, spaet: 0, prall: false, lagen: 0 }; let vor = {}, tot = 0;
       lauf(D, 60, function (s, z) {
         s.p.inv = 1; if (s.ter.some(function (b) { return b.kind === 'gang'; }) && s.enemies.some(function (e) { return e.def.rand && !e.enge && !e.dead; })) r.fremd = true;
@@ -81,17 +88,17 @@
     }); };
     let l0 = {}; const schlecht = []; let gaenge = 0;
     SP.missionen().forEach(function (L, idx) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) {
-      if (d.kind !== 'gang') return; gaenge++; const r = enge(idx, d, ''), q = enge(idx, d, 'tot'), x = enge(idx, d, 'eis');
+      if (d.kind !== 'gang') return; if (R.enge.missionen.indexOf(L.id) < 0) { const n = enge(idx, d, ''); if (n.max) schlecht.push(L.id + ' hat Randgeschütze'); return; } gaenge++; const r = enge(idx, d, ''), q = enge(idx, d, 'tot'), x = enge(idx, d, 'eis');
       if (r.paar !== 2 || r.max !== 2 || !r.oben || !r.wand || r.sprung || r.zugleich || !r.lagen || !r.weich || r.prall || r.fremd || !r.leer) schlecht.push(L.id + ' ' + JSON.stringify(r));
       if (q.spaet) schlecht.push(L.id + ' schießt nach dem Abschuss'); if (!x.wand || !x.leer) schlecht.push(L.id + ' eingefroren');
     }); }); });
-    ok('X Engen: zwei Geschütze kommen mit der Wand, schießen nie zugleich, keins springt oder verschwindet; zerstört herrscht Ruhe' + (schlecht.length ? ': ' + schlecht.join(' | ') : ''), gaenge >= 5 && !schlecht.length);
+    ok('X Engen: zwei Geschütze kommen mit der Wand, schießen nie zugleich, keins springt oder verschwindet; zerstört herrscht Ruhe' + (schlecht.length ? ': ' + schlecht.join(' | ') : ''), gaenge >= 1 && !schlecht.length);
     ok('X in der Enge so zäh wie ein Elitegegner, in der Wand nicht angreifbar, Sog und Rückstoß bewegen es nicht', flug(6, function (D, S, p) {
-      setz(S, 60, 600); sys.druckStart.flanke(p); const e = kanone(S)[0]; lauf(D, 0.2); sys.damage(e, 1e6); const zu = !e.dead && sys.zielRang(e, 1) === Infinity; lauf(D, 0.7); const x = e.x, h = e.hp; sys.damage(e, 1); const auf = e.hp < h && !e.zu;
+      setz(S, 60, 600); const e = frei(D); lauf(D, 0.2); sys.damage(e, 1e6); const zu = !e.dead && sys.zielRang(e, 1) === Infinity; lauf(D, 0.7); const x = e.x, h = e.hp; sys.damage(e, 1); const auf = e.hp < h && !e.zu;
       const elite = SP.ENEMIES.schuetze.hp * SP.ARMS.elite.hp, z = e.def.hp * R.enge.leben; return zu && auf && Math.abs(e.x - x) < 0.5 && z > elite * 0.8 && z < elite * 1.3;
     }));
     ok('X Bild ohne Dauer: Randgeschütze und wilde Waffen bleiben heil', flug(6, function (D, S, p) {
-      setz(S, 60, 600); sys.druckStart.flanke(p); const e = kanone(S)[0]; D.update(0); D.update(1 / 60); D.update(0); return isFinite(e.x + e.y + e.ang + e.auf + e.hp);
+      setz(S, 60, 600); const e = frei(D); D.update(0); D.update(1 / 60); D.update(0); return isFinite(e.x + e.y + e.ang + e.auf + e.hp);
     }));
     /* Wandgeschütze: die Wand darunter ragt nicht weiter in den Gang als ihr Sockel (Spiegelgassen: dort treffen Abpraller) */
     const zu = [];

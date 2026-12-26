@@ -22,11 +22,11 @@
     });
     if (!a) return;   // Browser ohne Web Audio
     t.ok('T Münze verschluckt den Klang des Upgrades nicht: ' + namen.join(',') + ' -> ' + a.klaenge.join(','), namen.length === 2 && a.klaenge.length === 2);
-    /* Der leise Hinweis eines Randgeschützes senkt weder die Musik noch verschluckt er die Bosswarnung danach */
-    let nur = null;
-    const leise = SP.audio.probe(function () { feld(0, function (D, S) { sys.druckStart.flanke(S.p); for (let i = 0; i < 180; i++) { S.p.inv = 1; D.update(1 / 60); } }); });
-    const boss = SP.audio.probe(function () { feld(0, function (D, S) { sys.druckStart.flanke(S.p); for (let i = 0; i < 180; i++) { S.p.inv = 1; D.update(1 / 60); } nur = SP.audio.stats().dropped; SP.audio.play('bossWarn'); nur = SP.audio.stats().dropped - nur; }); });
-    t.ok('T leiser Hinweis der Randgeschütze lässt Musik und Bosswarnung in Ruhe (' + leise.klaenge.join(',') + ')', leise.klaenge.length > 0 && !leise.leiser && nur === 0 && boss.klaenge.indexOf('bossWarn') >= 0 && boss.leiser);
+    /* Der leise Hinweis der Jagd senkt weder die Musik noch verschluckt er die Bosswarnung danach */
+    let nur = null; const jagd = function (D, S) { D.spawnEnemy('panzer', 200, 60); D.update(1 / 60); sys.druckStart.jagd(S.p); };
+    const leise = SP.audio.probe(function () { feld(0, function (D, S) { jagd(D, S); for (let i = 0; i < 180; i++) { S.p.inv = 1; D.update(1 / 60); } }); });
+    const boss = SP.audio.probe(function () { feld(0, function (D, S) { jagd(D, S); for (let i = 0; i < 180; i++) { S.p.inv = 1; D.update(1 / 60); } nur = SP.audio.stats().dropped; SP.audio.play('bossWarn'); nur = SP.audio.stats().dropped - nur; }); });
+    t.ok('T leiser Hinweis der Jagd lässt Musik und Bosswarnung in Ruhe (' + leise.klaenge.join(',') + ')', leise.klaenge.length > 0 && !leise.leiser && nur === 0 && boss.klaenge.indexOf('bossWarn') >= 0 && boss.leiser);
   });
 
   T.push(function blitze(t) {

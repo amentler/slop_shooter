@@ -139,7 +139,7 @@
     if (b.i >= d.n) { b.dead = true; return; }
     if (!b.i && (b.warte += dt) < E.warte && voll()) return;
     /* nie zugleich mit etwas, das selbst eine Stelle im Feld vorschreibt, und höchstens drei Bahnen */
-    if (S.ter.some(function (q) { return q.kind === 'sturm' || q.kind === 'biss' || q.kind === 'tor' || q.kind === 'peilung'; }) || S.ter.filter(function (q) { return q.kind === 'spur'; }).length > 2) { b.nt = 0.2; return; }
+    if (S.ter.some(function (q) { return q.kind === 'sturm' || q.kind === 'biss' || q.kind === 'tor'; }) || S.ter.filter(function (q) { return q.kind === 'spur'; }).length > 2) { b.nt = 0.2; return; }
     const w = sys.ansage(null, SP.TERRAIN.renner.warn, 'voll'), x = spalte(cap(heckOrt(d, b.i) * W, 26, W - 26), w);
     if (x === null) { b.nt = 0.2; return; }
     b.i++; b.nt = E.heck.every; sys.spur(x, d.typ, null, { halten: E.heck.halten, ruhig: true, zahm: zahm });
