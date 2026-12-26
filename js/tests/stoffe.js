@@ -1,4 +1,4 @@
-/* Selbsttest: was die Stoffe im Feld zurücklassen (js/data/stoffe.js, js/game/stoffe.js), Ringsalven (wende.js), Kraftverlust der Fronten, Boden der Fusionen. */
+/* Selbsttest: was die Stoffe im Feld zurücklassen (js/data/stoffe.js, js/game/stoffe.js), Ringsalven (wende.js), Kraftverlust der Fronten. */
 (function () {
   'use strict';
   const SP = window.SP;
@@ -12,9 +12,9 @@
     const felder = function (S, k) { return (S.felder || []).filter(function (f) { return f.k === k; }); };
 
     /* ---------- Profil und Blatt ---------- */
-    const ids = Object.keys(M).filter(function (id) { return M[id].m.form !== 'aura'; }), hat = function (id, s) { const g = w(id).tg; return !!(g[s] || (s === 'licht' && g.laser)); };
+    const ids = Object.keys(M).filter(function (id) { return SP.istWaffe(id); }), hat = function (id, s) { const g = w(id).tg; return !!(g[s] || (s === 'licht' && g.laser)); };
     ok('S jede Waffe mit einem Stoff trägt sein Verhalten, keine andere, und das Blatt nennt es', ids.every(function (id) { const l = w(id).stoff || []; return ['flamme', 'eis', 'blitz', 'licht'].every(function (s) { return hat(id, s) === (l.indexOf(s) >= 0); }) && SP.stoffText(id + ':1').length === l.length; }) &&
-      ['flamme', 'eis', 'blitz', 'licht'].every(function (s) { return !w(s).stoff; }) && SP.ui.h.stoffListe('frostkugel:1').indexOf(Q.text.eis) > 0 && SP.ui.h.stoffListe('kanone:1') === '');
+      SP.ui.h.stoffListe('frostkugel:1').indexOf(Q.text.eis) > 0 && SP.ui.h.stoffListe('blase_kanone:1') === '');
 
     /* ---------- Wirkung: ein gemeldeter Treffer, danach schweigt die Waffe ---------- */
     const probe = function (id, l, setz) { const D = start([id], l), S = D.S, g = S.weapons[0]; stumm(D); try { return setz(D, S, g); } finally { G.stop(); } };
@@ -48,39 +48,27 @@
     ok('S Licht: das Prisma trifft hinter dem Ziel und blendet, Bosse bekommen den Anteil ' + Q.boss + ' und sehen weiter', licht);
 
     /* ---------- Obergrenzen: sieben Waffen im dichtesten Getümmel ---------- */
-    const D7 = start(['brandhagel', 'kanone_eis', 'kanone_blitz', 'puls', 'kanone_streu_eis', 'kanone_streu_blitz', 'pulsfaecher'], 9), S7 = D7.S, hoch = { flamme: 0, eis: 0, blitz: 0, licht: 0 }; let je = 0, scherben = 0;
+    const D7 = start(['blase_flamme_kanone_streu', 'blase_eis_kanone', 'blase_blitz_kanone', 'puls', 'blase_eis_kanone_streu', 'blase_blitz_kanone_streu', 'strahl_licht_kanone_streu'], 9), S7 = D7.S, hoch = { flamme: 0, eis: 0, blitz: 0, licht: 0 }; let je = 0, scherben = 0;
     for (let i = 0; i < 24; i++) ziel(D7, 30 + i % 8 * 48, 120 + (i / 8 | 0) * 110);
     lauf(D7, 6, function (S) { const z = {}; (S.felder || []).forEach(function (f) { const k = f.k + S.weapons.indexOf(f.w); z[k] = (z[k] || 0) + 1; je = Math.max(je, z[k] - Q[f.k].je); }); for (const k in hoch) hoch[k] = Math.max(hoch[k], felder(S, k).length); scherben = Math.max(scherben, S.pb.filter(function (b) { return b.scherbe; }).length); });
     const heil = !S7.geheilt; G.stop();
     ok('S Obergrenzen mit sieben Waffen: ' + Object.keys(hoch).map(function (k) { return k + ' ' + hoch[k] + '/' + Q[k].max; }).join(', ') + ', Eissplitter ' + scherben, heil && je <= 0 && scherben > 0 && Object.keys(hoch).every(function (k) { return hoch[k] > 0 && hoch[k] <= Q[k].max; }));
 
     /* ---------- Nova, Pendel, Fronten ---------- */
-    const nova = probe('streu_lader', 1, function (D, S, g) { const e = ziel(D, S.p.x + 60, S.p.y - 300); g.fireT = 0; D.shoot(g); const n = S.pb.length; lauf(D, 2.5); return n >= 9 && weg(e) > 0.6 * g.dmg * g.count; });
+    const nova = probe('blase_streu_lader', 1, function (D, S, g) { const e = ziel(D, S.p.x + 60, S.p.y - 300); g.fireT = 0; D.shoot(g); const n = S.pb.length; lauf(D, 2.5); return n >= 9 && weg(e) > 0.6 * g.dmg * g.count; });
     ok('S Nova: der Ring stürzt auf den nächsten Gegner, auch ein einzelner bekommt den größten Teil', nova);
-    const pendel = ['kanone_welle', 'gewehr_welle', 'welle'].every(function (id) { return [150, 260, 400].every(function (y) { return probe(id, 1, function (D, S, g) { const e = ziel(D, S.p.x + g.mx * SP.SIZE.ship, S.p.y - y); g.jitter = 0; D.shoot(g); lauf(D, 1.6); return weg(e) > 0; }); }); });
+    const pendel = ['blase_kanone_welle', 'blase_gewehr_welle', 'blase_welle'].every(function (id) { return [150, 260, 400].every(function (y) { return probe(id, 1, function (D, S, g) { const e = ziel(D, S.p.x + g.mx * SP.SIZE.ship, S.p.y - y); g.jitter = 0; D.shoot(g); lauf(D, 1.6); return weg(e) > 0; }); }); });
     ok('S Pendelschüsse kreuzen ihre Mittellinie am vordersten Gegner darauf und treffen ihn', pendel);
     const front = function (id) { return probe(id, 1, function (D, S, g) { g.crit = 0; const E = [0, 1, 2, 3].map(function (i) { return ziel(D, S.p.x, S.p.y - 60 - i * 40); }); E.forEach(function (e) { e.def.solid = true; }); D.shoot(g); lauf(D, 1.2); return E.map(weg); }); };
-    const f1 = front('stoss'), f2 = front('lader_stoss'), z = SP.STOSS;
-    ok('S jeder Getroffene nimmt einer Front Kraft, einer aufladenden mehr; der erste bekommt alles, die Beute der Bosse zehrt nicht', f1[0] > 0 && f1[1] < f1[0] && f2[3] / f2[0] < f1[3] / f1[0] && w('stoss').zehrt === z.zehrt && w('lader_stoss').zehrt === z.lade && w('kanone_streu_flamme_stoss').zehrt === 0 && w('stundenschlag').zehrt === 0);
+    const f1 = front('stoss'), f2 = front('stoss_lader'), z = SP.STOSS;
+    ok('S jeder Getroffene nimmt einer Front Kraft, einer aufladenden mehr; der erste bekommt alles, die Beute der Bosse zehrt nicht', f1[0] > 0 && f1[1] < f1[0] && f2[3] / f2[0] < f1[3] / f1[0] && w('stoss').zehrt === z.zehrt && w('stoss_lader').zehrt === z.lade && w('schmiedeschlag').zehrt === 0 && w('stundenschlag').zehrt === 0);
 
     /* ---------- eigene Züge aufladender Wellen ---------- */
-    const wellen = function (id) { return probe(id, 1, function (D, S, g) { g.dirA = -Math.PI / 2; D.shoot(g); lauf(D, 0.6); return S.fronts.map(function (f) { return [f.R, f.x]; }); }); };
-    const rollt = wellen('kanone_lader_stoss'), reiht = wellen('streu_lader_stoss');
-    ok('S mit Schnellfeuer rollt jede Welle weiter als die vorige, mit Streulauf brechen sie nebeneinander', rollt.length > 2 && rollt.every(function (f, i) { return !i || f[0] > rollt[i - 1][0]; }) && rollt.every(function (f) { return f[1] === rollt[0][1]; }) &&
-      reiht.length > 2 && reiht.every(function (f, i) { return !i || (f[1] > reiht[i - 1][1] && f[0] === reiht[0][0]); }) && /rolls farther/.test(M.kanone_lader_stoss.desc));
+    const wellen = function (id) { return probe(id, 1, function (D, S, g) { g.dirA = -Math.PI / 2; g.fireT = 0; g.ready = g.trig = true; lauf(D, 0.4); return S.fronts.map(function (f) { return [f.R, f.x]; }); }); };
+    const rollt = wellen('stoss_kanone_lader'), reiht = wellen('stoss_streu_lader');
+    ok('S mit Rapid Fire folgen sich mehrere Wellen, mit Scattergun brechen sie nebeneinander', rollt.length > 2 && rollt.every(function (f) { return f[1] === rollt[0][1]; }) &&
+      reiht.length > 2 && reiht.every(function (f, i) { return !i || (f[1] > reiht[i - 1][1] && f[0] === reiht[0][0]); }));
 
-    /* ---------- Boden ---------- */
-    const kraft = function (id) { const m = M[id].m; return (m.dmg || 1) * (m.rate || 1) * (1 + (m.count || 0)) * (m.salvo || 1); }, B = SP.TRAITS.boden, sig = {}; Object.keys(SP.SIGNATUR).forEach(function (b) { sig[SP.SIGNATUR[b].key.split(':')[0]] = 1; });
-    const unter = []; let paare = 0;
-    ids.forEach(function (id) {
-      const d = M[id]; if (!d.gen || sig[id] || d.from.length < 3 || SP.EIGENHEIT[id]) return;
-      SP.partsOf(id).forEach(function (z) {
-        const q = M[z], f = function (x) { return x.m.form || 'bullet'; }; if (!q.from || q.from.length !== d.from.length - 1 || !q.from.every(function (b) { return d.from.indexOf(b) >= 0; }) || sig[z] || f(q) !== f(d) || !q.m.charge !== !d.m.charge || !q.m.fern !== !d.m.fern || (!q.m.homing && d.m.homing)) return;
-        paare++; if (kraft(id) < kraft(z) * B.gummi * 0.999 * (d.m.prall && d.m.form === 'beam' && d.m.count ? SP.TRAITS.gummi.bund : 1))   // mehrere knickende Strahlen: jeder trifft eine Gruppe
-           unter.push(id + ' < ' + z);
-      });
-    });
-    ok('S keine erzeugte Fusion macht je Sekunde weniger Schaden als eine Zutat gleicher Art (' + paare + ' Vergleiche)' + (unter.length ? ': ' + unter.length + ', ' + unter.slice(0, 4).join(' | ') : ''), paare > 800 && !unter.length);
     G.setTestMods([]); G.testLvl(1); SP.resetSave();
   });
 })();

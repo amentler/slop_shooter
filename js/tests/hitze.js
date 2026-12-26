@@ -5,7 +5,7 @@
   const SP = window.SP;
   (SP.selftests = SP.selftests || []).push(function (t) {
     const ok = t.ok, tap = t.tap, UI = SP.ui, keep = SP.exportSave(), q = function (x) { return document.querySelector(x); };
-    const K = 'brandhagel:3:10:3', heiss = function () { const st = SP.shipStats(SP.save.ship); return SP.heatInfo(SP.shipLoadout(st), st).secs; };
+    const K = 'blase_flamme_kanone_streu:3:10:3', heiss = function () { const st = SP.shipStats(SP.save.ship); return SP.heatInfo(SP.shipLoadout(st), st).secs; };
     const setz = function (keys, heiz) {
       SP.resetSave(); const s = SP.save; s.inv = {}; keys.forEach(function (k) { s.inv[k] = (s.inv[k] || 0) + 1; });
       s.slots = s.slots.map(function (x, i) { return keys[i] || null; }); s.credits = 777; s.heiz = heiz; SP.fixSlots(); UI.ws.select(null); return s;

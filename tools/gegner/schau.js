@@ -28,7 +28,7 @@
     win.Math.random = function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
   function weapons() {
-    (q.get('mods') || '').split(',').filter(Boolean).forEach(function (t, i) { const p = t.split(':'); SP.save.slots[i] = SP.invAdd(p[0], +p[1] || 1, 1); });
+    (q.get('mods') || '').split(',').filter(Boolean).forEach(function (t, i) { const p = t.split(':'); SP.save.slots[i] = SP.invAdd(SP.alsWaffe(p[0]), +p[1] || 1, 1); });
     if (q.get('mods')) { SP.fixSlots(); SP.fitSlots(); }
   }
   function empty(idx) {

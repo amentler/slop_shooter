@@ -55,8 +55,8 @@
 
       /* ---------- Schwäche ---------- */
       K = kampf(1); S = K.S; e = K.e; const treffer = function (id) { e.hp = e.maxhp; e.last = 0; e.accCrit = false; sys.woher = SP.buildWeapon(id); sys.damage(e, 50, false); sys.woher = null; return [e.maxhp - e.hp, !!e.accCrit]; };
-      const a1 = treffer('kanone:1'), a2 = treffer('lader:1'), a3 = treffer('kanone_lader:1'); G.stop();
-      ok('GO Schwäche: die Kanone trifft Goliath 20 % härter und mit großer Zahl, Fusionen mit ihr nicht ' + JSON.stringify([a1, a2, a3]), Math.abs(a2[0] - 60) < 1e-6 && a2[1] && Math.abs(a1[0] - 50) < 1e-6 && !a1[1] && Math.abs(a3[0] - 50) < 1e-6 && !a3[1]);
+      const a1 = treffer('blase_kanone:1'), a2 = treffer('blase_lader:1'), a3 = treffer('blase_kanone_lader:1'); G.stop();
+      ok('GO Schwäche: die Kanone trifft Goliath 20 % härter und mit großer Zahl, jede Waffe mit ihr ebenso, andere nicht ' + JSON.stringify([a1, a2, a3]), Math.abs(a2[0] - 60) < 1e-6 && a2[1] && Math.abs(a1[0] - 50) < 1e-6 && !a1[1] && Math.abs(a3[0] - 60) < 1e-6 && a3[1]);
       const root = document.createElement('div'); SP.ui.show('menu'); root.innerHTML = SP.ui.views.kampagne(); SP.ui.views.kampagne.after(root); const z = root.querySelector('.ka-res');
       ok('GO Missionsvorschau nennt die Schwäche [' + (z ? z.textContent : '') + ']', !!z && z.textContent === 'BOSS WEAK TO CANNON +20%');
 

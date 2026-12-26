@@ -128,7 +128,7 @@
       '<div class="card st-next el-karte"><small class="el-vor">' + (tot ? 'Same stage' : 'Next stage') + ' · ' + esc(e.rolle) + '</small><h3>Stage ' + e.nr + ' · ' + L.name + '</h3>' +
       '<p class="el-zeile">' + gefahr(e.g) + '</p>' + scharf(e) +
       '<dl class="el-daten"><div><dt>Terrain</dt><dd>' + (e.gelaende ? GELAENDE[e.gelaende] || esc(e.gelaende) : 'none') + '</dd></div><div><dt>Finale</dt><dd>' + ende + '</dd></div>' +
-      '<div><dt>Loot</dt><dd>Weapon up to level ' + SP.dropMaxLvl(e.dropZeile) + '</dd></div><div><dt>Credits</dt><dd>about ' + cr(e.einnahme.gesamt + (null0 ? e.einnahme.zulage : 0)) + (e.einnahme.zulage && !null0 ? '<small>+ ' + cr(e.einnahme.zulage) + ' refinement</small>' : '') + '</dd></div></dl></div></div>' + H.rawWarn() + '</div>' +
+      '<div><dt>Loot</dt><dd>Weapon up to level ' + SP.dropMaxLvl(e.dropZeile) + '</dd></div><div><dt>Credits</dt><dd>about ' + cr(e.einnahme.gesamt + (null0 ? e.einnahme.zulage : 0)) + (e.einnahme.zulage && !null0 ? '<small>+ ' + cr(e.einnahme.zulage) + ' refinement</small>' : '') + '</dd></div></dl></div></div>' + '</div>' +
       '<div class="st-foot">' + zwei(btn('nav', 'werkstatt', 'Workshop' + (neu ? '<em class="st-neu">' + neu + ' new</em>' : '')), btn('nav', 'hangar', 'Hangar')) +
       btn('endlosLos', '', (tot ? 'Once more: stage ' : 'Go: stage ') + e.nr + ' ▸', 'pri big') +
       zwei('<button class="st-later" data-act="endlosStop">Pause run</button>', '<button class="st-later" data-act="endlosEnde">End run</button>') + '</div></div>';
@@ -302,7 +302,7 @@
   UI.goButton = function () {
     const l = drin();
     if (!l) return go();
-    return '<button class="dock-go" data-act="endlosLos"><small>Endless</small>Stage ' + l.nr + ' ▸' + (H.rawWarn() ? '<small class="nurroh">can\'t shoot</small>' : '') + '</button>';
+    return '<button class="dock-go" data-act="endlosLos"><small>Endless</small>Stage ' + l.nr + ' ▸' + '</button>';
   };
   /* Ein Flug der Kampagne oder des Testgeländes: ohne Kopfzeile, ein betretener Lauf ruht */
   A.start = function (i) {

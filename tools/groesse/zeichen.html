@@ -27,7 +27,7 @@ const los = function () {
       /* eigene Feuergeschosse (Glutorange) neben Gegnergeschossen */
       for (let i = 0; i < 6; i++) { S.pb.push({ x: 60 + i * 55, y: 570, vx: 0, vy: -500, r: 4 * SP.SIZE.shot, z: SP.SIZE.shot, form: i < 3 ? 'bullet' : 'orb', tg: [{ flamme: 1 }, { flamme: 1, kanone: 1 }, { flamme: 1, streu: 1 }][i % 3], color: ['#ff5f1f', '#ff7030'][i % 2], c2: '#ffffff', c3: '#ff4d12', life: 3, max: 3, ph: i }); foe(85 + i * 55, 572, { look: ['pfeil', 'kugel', 'tropfen'][i % 3] }); }
     } else {
-      Object.keys(M).filter(function (id) { return ['flame', 'beam', 'aura'].indexOf(M[id].m.form) < 0; }).slice(0, 36).forEach(function (id, i) {
+      Object.keys(M).filter(function (id) { return SP.istWaffe(id) && ['flame', 'beam'].indexOf(M[id].m.form) < 0; }).slice(0, 36).forEach(function (id, i) {
         const w = G.sys.salvo ? { id: id } : null, m = M[id].m, tg = {}; (M[id].from || [id]).forEach(function (z) { (M[z] && M[z].from || [z]).forEach(function (y) { tg[y] = 1; }); });
         foe(40 + i % 6 * 64, 130 + (i / 6 | 0) * 38, { arm: {}, form: m.form === 'orb' ? 'orb' : 'bullet', tg: tg, r: m.form === 'orb' ? 6 : 4, color: M[id].color[0], c2: M[id].color[1], c3: M[id].color[2], ph: i });
       });

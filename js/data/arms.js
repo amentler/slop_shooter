@@ -16,13 +16,13 @@
     /* Wirkung beim Treffer, nach Waffe oder Zutat: push = Stärke des Stoßes (1 = kräftig), stun = Sekunden betäubt,
        root = Sekunden festgehalten. Nur Angriffe mit langer Ankündigung; leichte Geschosse haben keine. Dieselben Angaben
        tragen einzelne Gegner (def.hit: Rammen) und Bossangriffe. Was sie bewirken, steht in js/game/impact.js. */
-    hit: { ion: { stun: 0.35 }, lader: { push: 1 }, stoss: { push: 0.7 } },
+    hit: { blase_gewehr: { stun: 0.35 }, lader: { push: 1 }, stoss: { push: 0.7 } },
     front: { reach: 190, arc: 1.5 },   // Stoßwelle eines Gegners: Reichweite und Öffnung; beides zeigt die Ankündigung genau
     /* Lenkende Geschosse: Waffen mit der Zutat „drohne“, dazu ab Stufe ab (js/data/stufen.js) die genannten Waffen normaler Gegner und Wächter
        (nur solche mit ein oder zwei Geschossen je Salve, damit Fächer lesbar bleiben). turn = Drehung in rad/s, zeit = Sekunden, in
        denen sie lenken, nah = Abstand zum Schiff, ab dem der Kurs steht: So schüttelt sie auch das trägste Schiff ab, wenn es
        rechtzeitig zur Seite fliegt (js/tests/druck.js). */
-    lenk: { turn: 1.1, zeit: 1.9, nah: 170, ab: 5, waffen: ['explosiv', 'photon', 'napalm', 'supernova', 'photonenbombe', 'frostkugel', 'elektroschuss', 'funkenhagel', 'thermopuls'] },
+    lenk: { turn: 1.1, zeit: 1.9, nah: 170, ab: 5, waffen: ['explosiv', 'photon', 'blase_flamme_kanone', 'blase_licht_kanone', 'frostkugel', 'elektroschuss', 'blase_blitz_kanone'] },
     most: 5,                       // höchstens so viele Geschosse je Salve (der Spieler hat mehr)
     railFire: 0.05,                // Railgun: ein einziger Augenblick; die Spur danach ist harmlos
     beamFire: 0.55, beamMax: 11,   // Strahldauer in Sekunden, größte halbe Breite
@@ -39,18 +39,18 @@
     mount: { drone: [0, 6], jaeger: [0, 6], schuetze: [0, 0], panzer: [0, -4], querlaeufer: [0, 3], minenleger: [0, 5], bollwerk: [0, 6], spalter: [0, 2], brutschiff: [0, -6], geschuetz: [0, 0] },
     /* Wer trägt was, je Mission: Typ → [Anteil der Träger, Waffen zur Auswahl] */
     carry: [
-      { drone: [0.05, 'kanone:1'], jaeger: [0.2, 'kanone:1', 'welle:1'], schuetze: [0.5, 'gewehr:1', 'blase:1'], panzer: [1, 'schrot:1', 'blase:1'] },
-      { jaeger: [0.14, 'welle:1', 'kanone:1'], schuetze: [0.35, 'laser:1', 'gewehr:1'], panzer: [1, 'flammenwerfer:1', 'blase:1', 'schrot:2'], querlaeufer: [0.3, 'drohne:1'] },
-      { jaeger: [0.12, 'streu:2', 'welle:2'], schuetze: [0.3, 'laser:2', 'gewehr:2'], panzer: [0.9, 'flak:2', 'flammenwerfer:2', 'ion:2', 'stoss:2'], spalter: [0.4, 'welle:2'], querlaeufer: [0.3, 'blase:2'] },
-      { jaeger: [0.14, 'kanone:3', 'streu:3'], schuetze: [0.5, 'laser:3', 'gewehr:3'], panzer: [1, 'schrot:3', 'explosiv:3'], minenleger: [0.7, 'blase:3'], bollwerk: [0.8, 'puls:3'], querlaeufer: [0.25, 'drohne:3'], spalter: [0.3, 'welle:3'], geschuetz: [0.5, 'laser:3'] },
-      { jaeger: [0.2, 'kanone_welle:4'], schuetze: [0.6, 'photon:4', 'laser:4'], bollwerk: [0.8, 'feuersturm:4', 'puls:4', 'stoss:4'], brutschiff: [1, 'schrot:4'], querlaeufer: [0.25, 'brand:4'], spalter: [0.3, 'blase:4'], geschuetz: [0.4, 'laser:4'], drone: [0.04, 'kanone:4'] },
-      { jaeger: [0.25, 'splitter:5'], schuetze: [0.5, 'rail:5', 'photon:5'], panzer: [1, 'breit:5', 'explosiv:5'], bollwerk: [0.8, 'gauss:5', 'lanze:5'], brutschiff: [1, 'ion:5'], minenleger: [0.8, 'schrot:5'], querlaeufer: [0.25, 'drohne:5'], spalter: [0.3, 'repet:5'], geschuetz: [0.4, 'laser:5'], drone: [0.04, 'streu:5'] }
+      { drone: [0.05, 'blase_kanone:1'], jaeger: [0.2, 'blase_kanone:1', 'blase_welle:1'], schuetze: [0.5, 'blase_gewehr:1', 'blase:1'], panzer: [1, 'blase_streu:1', 'blase:1'] },
+      { jaeger: [0.14, 'blase_welle:1', 'blase_kanone:1'], schuetze: [0.35, 'laser:1', 'blase_gewehr:1'], panzer: [1, 'flammenwerfer:1', 'blase:1', 'blase_streu:2'], querlaeufer: [0.3, 'blase_drohne:1'] },
+      { jaeger: [0.12, 'blase_streu:2', 'blase_welle:2'], schuetze: [0.3, 'laser:2', 'blase_gewehr:2'], panzer: [0.9, 'blase_kanone_streu:2', 'flammenwerfer:2', 'blase_gewehr:2', 'stoss:2'], spalter: [0.4, 'blase_welle:2'], querlaeufer: [0.3, 'blase:2'] },
+      { jaeger: [0.14, 'blase_kanone:3', 'blase_streu:3'], schuetze: [0.5, 'laser:3', 'blase_gewehr:3'], panzer: [1, 'blase_streu:3', 'explosiv:3'], minenleger: [0.7, 'blase:3'], bollwerk: [0.8, 'puls:3'], querlaeufer: [0.25, 'blase_drohne:3'], spalter: [0.3, 'blase_welle:3'], geschuetz: [0.5, 'laser:3'] },
+      { jaeger: [0.2, 'blase_kanone_welle:4'], schuetze: [0.6, 'photon:4', 'laser:4'], bollwerk: [0.8, 'strahl_flamme_streu:4', 'puls:4', 'stoss:4'], brutschiff: [1, 'blase_streu:4'], querlaeufer: [0.25, 'blase_flamme_kanone:4'], spalter: [0.3, 'blase:4'], geschuetz: [0.4, 'laser:4'], drone: [0.04, 'blase_kanone:4'] },
+      { jaeger: [0.25, 'blase_gewehr_streu:5'], schuetze: [0.5, 'rail:5', 'photon:5'], panzer: [1, 'strahl_licht_streu:5', 'explosiv:5'], bollwerk: [0.8, 'blase_kanone_gewehr:5', 'lanze:5'], brutschiff: [1, 'blase_gewehr:5'], minenleger: [0.8, 'blase_streu:5'], querlaeufer: [0.25, 'blase_drohne:5'], spalter: [0.3, 'blase_kanone:5'], geschuetz: [0.4, 'laser:5'], drone: [0.04, 'blase_streu:5'] }
     ],
     /* Waffen der Bosse. Die erste ist die Hauptwaffe (Farbe von Turm, Maul, Zangen). Sie dürfen über den Stufen der Mission
        liegen – fallen dann aber in erlaubter Stufe. */
     boss: {
-      goliath: ['flak:2', 'lader:2'], hydra: ['lanze:2', 'blase_welle:2', 'blase_drohne:2'], leviathan: ['breit:3', 'repet:3'],
-      arachne: ['gewehr_lader:4', 'hitze:4'], matriarchin: ['feuersturm:5', 'drohne_lader:5'], erebos: ['sonnenlanze:6', 'streu_lader:6', 'lader_stoss:6']
+      goliath: ['blase_kanone_streu:2', 'blase_lader:2'], hydra: ['lanze:2', 'blase_welle:2', 'blase_drohne:2'], leviathan: ['strahl_licht_streu:3', 'blase_kanone:3'],
+      arachne: ['blase_gewehr_lader:4', 'laser:4'], matriarchin: ['strahl_flamme_streu:5', 'blase_drohne_lader:5'], erebos: ['rail:6', 'blase_streu_lader:6', 'stoss_lader:6']
     }
   };
 })();

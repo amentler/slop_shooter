@@ -16,7 +16,7 @@
       const G = SP.game; SP.save.ship = 'vanguard'; G.setTestMods([].concat(id)); G.testLvl(lvl || 3); G.start('test'); const D = G.dev(), S = D.S; S.enemies.length = 0; S.spT = 1e9; S.ter = []; S.weapons.forEach(function (w) { w.crit = 0; });
       try { return f(D, S, G.sys, S.weapons[0]); } finally { G.stop(); G.setTestMods([]); G.testLvl(1); }
     },
-    FORMEN: ['laser', 'kanone', 'blase', 'gewehr', 'strahl', 'flammenwerfer', 'rail', 'stoss', 'gewehr_strahl', 'blase_drohne', 'blase_blitz', 'streu_stoss', 'drohne_stoss', 'drohne', 'gummi', 'kanone_gummi', 'lader_stoss', 'lader'],
+    FORMEN: ['laser', 'blase_kanone', 'blase', 'blase_gewehr', 'strahl', 'flammenwerfer', 'rail', 'stoss', 'strahl_gewehr', 'blase_drohne', 'elektroschuss', 'stoss_streu', 'stoss_drohne', 'blase_drohne', 'blase_gummi', 'blase_gummi_kanone', 'stoss_lader', 'blase_lader'],
     feuer: function (S) { S.weapons.forEach(function (w) { if (w.charge) { w.ready = true; w.fireT = 0; w.trig = true; } }); },
     /* tippt im Prüfstand jede Probe dieses Bausteins an; Zahl derer, die in der Liste stehen und wirklich ihn fliegen */
     liste: function (t, art) {
@@ -80,7 +80,7 @@
         S.enemies.forEach(function (e) { if (e.host === b) e.y = b.y; }); lauf(D, 8, function (S) { Q.feuer(S); wirkt = b.pl.some(function (e) { return e.dead || e.hp < e.maxhp; }); return wirkt; }); if (!wirkt) info += ' ' + id + ':' + S.weapons.map(function (w) { return w.id + '/' + w.form + '/' + w.charge + '/' + w.on; }) + ' pb' + S.pb.length; return wirkt; });
     });
     ok('M jede Waffenform schadet den Platten' + (taub.length ? ': nicht ' + taub.join(', ') + info : ''), !taub.length);
-    const gummi = Q.waffe('gummi', function (D, S, sys, w) {
+    const gummi = Q.waffe('blase_gummi', function (D, S, sys, w) {
       sys.baustein({ kind: 'mauer', stufe: 1, tempo: 0, dick: 1e5, riss: 1e5 }); const b = S.ter[0]; b.t = 9; b.y = -20; D.update(1 / 60); b.y = 300; b.pl.forEach(function (e) { e.y = 300; });
       S.pb.length = 0; D.shoot(w); S.weapons = []; S.pb.length = 1; const q = Object.assign(S.pb[0], { x: 65, y: 380, vx: 60, vy: -400 }), dmg = q.dmg; lauf(D, 0.25); const e = b.pl[0]; return [q.vy > 0, Math.abs(e.maxhp - e.hp - dmg) < 1e-6 || e.acc > 0, S.pb.length === 1];
     });

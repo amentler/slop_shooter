@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const SP = window.SP;
-  (SP.selftests = SP.selftests || []).push(function (t) {
+  (SP.selftests = SP.selftests || []).push(function labor(t) {
     const ok = t.ok, tap = t.tap, act = SP.act, UI = SP.ui, n = SP.invCount, keep = SP.exportSave(), M = SP.MODULES, bench = UI.bench;
     const q = function (x) { return document.querySelector(x); }, all = function (x) { return document.querySelectorAll(x).length; };
     const tile = function (id) { const r = tap('.b-grid [data-arg="' + id + '"]'); UI.halle.stop(); return r; };
@@ -14,15 +14,14 @@
     };
     const besitz = function () { const s = SP.save; return JSON.stringify([s.inv, s.ups, s.slots, s.credits, s.bought]); };
     const roh = Object.keys(M).filter(function (id) { return !M[id].from; });
-    /* zwei Partner für „strahl": einer verbindet sich, einer nicht (aus den Regeln gesucht, damit neue Kombinationen den Test nicht brechen) */
-    let nixA = '', nixB = '';
-    roh.some(function (a) { return roh.some(function (b) { if (a < b && !SP.fusionOf(a, b)) { nixA = a; nixB = b; return true; } return false; }); });
+    /* zum Strahl passt Eis; Licht und Eis allein ergeben nichts: Es fehlt ein Kern */
+    const nixA = 'licht', nixB = 'eis';
 
     /* Zutaten: je Waffe eine Kachel, auch Verkauftes, Verbrauchtes und nie Gebautes */
     let s = set({ 'blase:1': 1, 'gewehr:2': 1, 'gewehr:1': 2 }, ['blase:1'], ['laser']); SP.learn('photon'); UI.render();
-    ok('L Zutaten sind alle Bausteine, die der Händler führt, alles je Besessene samt Bausteinen und jedes bekannte Rezept, je Waffe eine Kachel ohne Stufe; Vorhandenes trägt die Anzahl', SP.parts().sort().join() === roh.filter(function (id) { return M[id].unlock <= SP.completedCount(); }).concat(['laser', 'photon']).sort().join() && all('.b-grid .tile') === SP.parts().length && all('.b-grid .t-lv') === 0 && q('.b-grid [data-arg="gewehr"] .t-n').textContent === '×3' && !q('.b-grid [data-arg="laser"] .t-n'));
+    ok('L Zutaten sind alle Bausteine, die der Händler führt, alles je Besessene samt Bausteinen und jedes bekannte Rezept, je Waffe eine Kachel ohne Stufe; Vorhandenes trägt die Anzahl [' + [SP.parts().sort().join(' '), all('.b-grid .tile'), all('.b-grid .t-lv'), q('.b-grid [data-arg="gewehr"] .t-n').textContent, !q('.b-grid [data-arg="laser"] .t-n')] + ']', SP.parts().sort().join() === roh.filter(function (id) { return M[id].unlock <= SP.completedCount(); }).concat(['laser', 'photon'], SP.START_GEAR.map(function (k) { return SP.parseKey(k).id; })).sort().join() && all('.b-grid .tile') === SP.parts().length && all('.b-grid .t-lv') === 0 && q('.b-grid [data-arg="gewehr"] .t-n').textContent === '×3' && !q('.b-grid [data-arg="laser"] .t-n'));
     SP.invAdd('streu', 1, 1); act.sell('streu:1', 1); const weg = !n('streu:1') && SP.isPart('streu');
-    const alt = JSON.parse(SP.exportSave()), innen = alt.save || alt; innen.inv = { 'blase:1': 1, 'puls:3': 1 }; delete innen.had; delete innen.tried; delete innen.used;
+    const alt = JSON.parse(SP.exportSave()), innen = alt.save || alt; innen.inv = { 'blase:1': 1, 'puls:3': 1 }; delete innen.had; delete innen.used;
     ok('L Verkauftes bleibt Zutat; ein alter Spielstand füllt sich aus Lager und Rezeptbuch', weg && SP.importSave(JSON.stringify(alt)) && ['blase', 'puls', 'photon'].every(SP.isPart));
 
     /* Probieren: kostenlos, ohne die Waffen zu besitzen */
@@ -31,12 +30,11 @@
     const w1 = p1 && tap('[data-act="benchOn"]') && bench.state().wege === 1 && tap('[data-act="benchBack"]') && bench.state().a === 'laser' && bench.state().b === 'gewehr' && !bench.state().wege && !q('[data-act="benchBack"]');
     ok('L Zurück bringt die vorige Kombination, Weiterforschen ändert den Besitz nicht', w1 && besitz() === w0);
     ok('L Probieren kostet und verbraucht nichts, entdeckt das Rezept, zeigt den Probeschuss, und das Ergebnis ist sofort Zutat', p1 && tap('[data-act="benchOn"]') && bench.state().a === 'rail' && !bench.state().b);
-    const gut = roh.filter(function (id) { return id !== nixA && id !== nixB && SP.fusionOf(nixA, id); })[0];
+    const gut = 'strahl';
     s = set({ 'blase:1': 1 }, ['blase:1'], [nixA, nixB, gut]); tile(nixA);
-    const bild = function (id) { const e = q('.b-grid [data-arg="' + id + '"]'); return e.className + '|' + e.title.slice(-12).replace(/^.*?(doesn't work|)$/, '$1') + !!e.querySelector('.t-weiss'); }, vor = bild(nixB) === bild(gut);
-    const r1 = tile(nixB) && q('.b-msg').textContent === 'Combination not possible' && all('.b-act .btn:not(:disabled)') === 0 && bench.state().a === nixA && bild(nixB).indexOf('doesn\'t work') > 0;
-    const r2 = SP.importSave(SP.exportSave()) && SP.pairState(nixB, nixA) === 'nix' && SP.pairState(nixA, gut) === '';
-    ok('L Unprobiertes verrät nichts; vergeblich Probiertes bleibt erkennbar, auch nach dem Laden; der nächste Tipp probiert den nächsten Partner', vor && r1 && r2 && tile(gut) && SP.knows(SP.fusionOf(nixA, gut)) && bench.state().b === gut);
+    const bild = function (id) { const e = q('.b-grid [data-arg="' + id + '"]'); return (/ nix/.test(e.className) ? 'nix ' : '') + (e.querySelector('.t-weiss') || { textContent: '' }).textContent; }, vor = bild(nixB) === 'nix ✕' && bild(gut) === '' && /needs a core/.test(q('.b-grid [data-arg="' + nixB + '"]').title);
+    const st0 = besitz(), r1 = tile(nixB) && /needs a core/.test(q('.b-msg').textContent) && all('.b-act .btn:not(:disabled)') === 0 && bench.state().a === nixA && besitz() === st0;
+    ok('L Was nach der Regel nicht geht, ist vorher gesperrt und sagt warum; was geht, verrät nichts; der nächste Tipp probiert den nächsten Partner', vor && r1 && SP.pairState(nixB, nixA) === 'nix' && SP.pairState(nixA, gut) === '' && tile(gut) && SP.knows(SP.fusionOf(nixA, gut)) && bench.state().b === gut);
 
     /* Bauen */
     s = set({ 'blase:1': 1, 'laser:2': 1 }, ['blase:1'], ['gewehr']); tile('laser'); tile('gewehr'); const lvl0 = bench.state().lvl;
@@ -52,12 +50,12 @@
     ok('L Zweimal dieselbe Zutat ist die nächste Stufe', g1 && n('laser:2') === 1 && !n('laser:1') && s.credits === 90000);
     s = set({ 'blase:1': 1 }, ['blase:1'], ['laser', 'gewehr'], 0); tile('laser'); tile('gewehr');
     ok('L Ohne Geld ist das Rezept entdeckt, der Bauknopf aus und der fehlende Betrag genannt', SP.knows('rail') && !tap('[data-act="benchGo"]') && /short/.test(q('.b-msg').textContent) && act.labBuild('laser', 'gewehr', 1).why === 'credits' && !n('rail:1'));
-    ok('L Gebaut und erforscht wird nur mit bekannten Zutaten', !SP.isPart('explosiv') && !!SP.fusionOf('laser', 'explosiv') && act.labBuild('laser', 'explosiv', 1).why === 'none' && act.research('laser', 'explosiv').why === 'none');
+    ok('L Gebaut und erforscht wird nur mit bekannten Zutaten', !SP.isPart('streubomben') && !!SP.fusionOf('laser', 'streubomben') && act.labBuild('laser', 'streubomben', 1).why === 'none' && act.research('laser', 'streubomben').why === 'none');
 
     /* Kein Schlupfloch: jede Fusion, mit und ohne eigene Zutaten, auf drei Stufen */
     let gewinn = '', zahl = 0;
     s.completed = {}; SP.LEVELS.forEach(function (m) { s.completed[m.id] = 1; }); s.credits = 1e7;
-    Object.keys(M).filter(function (id) { return M[id].from; }).forEach(function (id, i) {
+    Object.keys(M).filter(function (id) { return M[id].from && !M[id].einzel; }).forEach(function (id, i) {
       const r = SP.fusionRoutes(id)[0];
       s.inv = { 'blase:1': 5 }; if (i % 3) s.inv[r[0] + ':1'] = 1; if (i % 3 > 1) s.inv[r[1] + ':2'] = 2;
       [1, 2, 3].forEach(function (l) {
@@ -81,11 +79,11 @@
 
     /* Station: Forschen geht, Bauen nur aus dem Lager; gesperrte Knöpfe nennen den Grund überall gleich */
     const offen = SP.shopOpen, gruende = function () { return [].map.call(document.querySelectorAll('#ws-detail .node:disabled small, #ws-detail .rn-h:disabled small'), function (e) { return e.textContent; }).filter(function (x) { return x && !/\d{3}/.test(x); }).join(); };
-    s = set({ 'blase:1': 1, 'lader:1': 1, 'welle:1': 1 }, ['blase:1'], ['laser', 'gewehr']); SP.shopOpen = function () { return false; }; UI.render();
+    s = set({ 'blase:1': 2, 'welle:1': 1 }, ['blase:1'], ['laser', 'gewehr']); SP.shopOpen = function () { return false; }; UI.render();
     const st1 = tile('laser') && tile('gewehr') && SP.knows('rail') && q('[data-act="benchGo"]').disabled && q('[data-act="benchGo"]').textContent === 'Trader closed';
-    bench.set(null, null); UI.render(); const st2 = tile('lader') && tile('welle') && !q('[data-act="benchGo"]').disabled && tap('[data-act="benchGo"]') && n('welle_lader:1') === 1 && s.credits === 90000;
+    bench.set(null, null); UI.render(); const st2 = tile('blase') && tile('welle') && !q('[data-act="benchGo"]').disabled && tap('[data-act="benchGo"]') && n('blase_welle:1') === 1 && s.credits === 90000;
     UI.fit.close(); UI.halle.stop(); UI.wsTab('lager'); tap('.dock-bay .sock[data-arg="0"]'); const st3 = gruende();
-    SP.shopOpen = offen; s.credits = 0; UI.render(); const st4 = gruende(); UI.ws.select(null); tap('.p-lager .tile[data-arg="welle_lader:1"]'); const st5 = gruende();
+    SP.shopOpen = offen; s.credits = 0; UI.render(); const st4 = gruende(); UI.ws.select(null); tap('.p-lager .tile[data-arg="blase_welle:1"]'); const st5 = gruende();
     ok('L Station: Forschen geht, Bauen nur aus dem Lager', st1 && st2);
     ok('L Gesperrte Knöpfe im Waffenblatt: „Händler zu", „zu wenig Geld", „erst einbauen" [' + [st3, st4, st5].join(' | ') + ']', st3 === 'Trader closed,Trader closed,Trader closed,Trader closed' && st4 === 'can\'t afford,can\'t afford,can\'t afford,can\'t afford' && /install first/.test(st5));
 

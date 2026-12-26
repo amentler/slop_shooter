@@ -49,7 +49,7 @@
     ok('W mehr Reichweite kostet keine Hitze', Math.abs(w('flammenwerfer', 10).heat - w('flammenwerfer', 1).heat) < 1e-6);
 
     /* ---------- Feuerzungen ---------- */
-    const FL = SP.FLAMME, zu = ids.filter(function (id) { for (let l = 1; l <= 10; l++) { const g = w(id, l); if (g.rate !== FL.takt || g.shown > FL.max || g.shown < 1 || (l > 1 && g.shown < w(id, l - 1).shown) || Math.abs(g.dps / (w(id, 1).dps * Math.pow(SP.LVL_DMG, l - 1)) - 1) > 1e-6) return true; } return false; });
+    const FL = SP.FLAMME, zu = ids.filter(function (id) { for (let l = 1; l <= 10; l++) { const g = w(id, l); if (g.rate !== (M[id].m.takt || FL.takt) || g.shown > FL.max || g.shown < 1 || (l > 1 && g.shown < w(id, l - 1).shown) || Math.abs(g.dps / (w(id, 1).dps * Math.pow(SP.LVL_DMG, l - 1)) - 1) > 1e-6) return true; } return false; });
     ok('W Flammen: gleichmäßiger Takt, höchstens ' + FL.max + ' Zungen je Reihe, Schaden je Sekunde wächst wie bei jeder Waffe' + (zu.length ? ': ' + zu.slice(0, 4).join(', ') : ''), !zu.length);
     const treffer = function (dt) { const rn = SP.rng; let sd = 5; SP.rng = function () { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }; const D = start(['flammenwerfer'], 10), e = ziel(D, 0, -110); D.S.weapons[0].crit = 0; for (let i = 0; i * dt < 6; i++) { D.S.p.heat = 0; D.S.spT = 1e9; D.update(dt); } const d = 1e6 - e.hp; G.stop(); SP.rng = rn; return d; };
     const t60 = treffer(1 / 60), t30 = treffer(1 / 30);
@@ -69,7 +69,7 @@
     ok('W Rückstoß: klein ' + Math.round(kl.l) + ' px, mittel ' + Math.round(mi.l) + ', groß ' + Math.round(gr.l) + ', Stufe 10 ' + Math.round(k10.l), kl.l >= 60 && kl.l <= 110 && mi.l > kl.l * 0.35 && mi.l < kl.l * 0.65 && gr.l > 3 && gr.l < 20 && k10.l > kl.l * 1.3);
     ok('W Rückstoß zeigt weg vom Ursprung der Welle, nicht nur nach oben', kl.x > 8 && kl.y < -30 && fliegt('drone', -40, -170).x < -8);
     const rand = fliegt('drone', 160, -120, 'stoss', 10).e; ok('W Geschleuderte bleiben im Bild', rand.x <= SP.gfx.view.W - rand.r && rand.y >= 12);
-    const muede = function () { const D = start(['welle_stoss']), e = ziel(D, 0, -200), W0 = []; const f = { w: Object.assign({}, D.S.weapons[0], { stoss: 80, crit: 0 }) }; for (let i = 0; i < 6; i++) { W0.push(e.kickN || 0); sys.stoss(e, 0, -1, f.w.stoss, 0); W0[i] = -e.kick.y; lauf(D, 0.15); } G.stop(); return W0; }();
+    const muede = function () { const D = start(['stoss_welle']), e = ziel(D, 0, -200), W0 = []; const f = { w: Object.assign({}, D.S.weapons[0], { stoss: 80, crit: 0 }) }; for (let i = 0; i < 6; i++) { W0.push(e.kickN || 0); sys.stoss(e, 0, -1, f.w.stoss, 0); W0[i] = -e.kick.y; lauf(D, 0.15); } G.stop(); return W0; }();
     ok('W dichte Wellen schieben immer weniger (' + muede.map(Math.round).join(', ') + ')', muede[5] < muede[0] * 0.35 && muede.every(function (v, i) { return !i || v < muede[i - 1]; }));
     const Db = start(['stoss']), prall = [ziel(Db, 0, -200), ziel(Db, 0, -245)]; Db.S.weapons.forEach(function (x) { x.on = false; }); sys.stoss(prall[0], 0, -1, 80, 50); lauf(Db, 0.6);
     ok('W wer in einen Nachbarn geschleudert wird, schadet beiden einmal', Math.round(1e6 - prall[0].hp) === 15 && Math.round(1e6 - prall[1].hp) === 15); G.stop();

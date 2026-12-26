@@ -18,13 +18,13 @@
     if (w.charge) { w.flashT = 0.22; w.flashA = a; S.shake = Math.max(S.shake, 5); }
     for (let i = 0; i < n; i++) {
       const load = Math.floor((i + 1) * w.count / n + 0.5) - Math.floor(i * w.count / n + 0.5);
-      put(w, w.dmg * load, !w.roll && (w.reihe || (w.fern && w.charge)) ? i * 0.05 : i * Q.folge, i, load);
+      put(w, w.dmg * load, w.reihe ? i * 0.05 : i * Q.folge, i, load);
       for (let j = 0; j < w.after; j++) put(w, w.dmg * load * w.afterDmg, 0.3 * (j + 1) + i * Q.folge, i, 1);   // höchste Ausbaustufe: Nachbeben
     }
   }
   function put(w, dmg, wait, i, load) {
     if (G.S.fronts.length >= Q.max) return;
-    G.S.fronts.push({ w: w, dmg: dmg, wait: wait, i: i, n: load, r: 0, R: w.reach * (w.roll ? 1 - w.roll * (1 - (i + 1) / w.shown) : 1), sp: w.speed, arc: w.arc, hit: [], out: 0, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, tier: w.charge ? w.tier : 0, ph: SP.rng() * TAU });
+    G.S.fronts.push({ w: w, dmg: dmg, wait: wait, i: i, n: load, r: 0, R: w.reach, sp: w.speed, arc: w.arc, hit: [], out: 0, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, tier: w.charge ? w.tier : 0, ph: SP.rng() * TAU });
   }
   function burst(f) {
     const S = G.S, w = f.w, q = mouth(w);
@@ -32,13 +32,6 @@
     if (f.i === 0 || !w.charge) { SP.audio.shot(w); FX.muzzle(w, f.x, f.y, f.a, S.t); }
     if (w.reihe && w.shown > 1) f.x = Math.max(6, Math.min(W - 6, f.x + (f.i - (w.shown - 1) / 2) * w.reihe));   // nebeneinander statt hintereinander
     if (w.wave) { w.flip = !w.flip; f.sway = w.flip ? 1 : -1; }
-    if (w.fern) {   // Fernbeben: am i-t-nächsten Gegner; ohne Ziel ein Stück voraus
-      const l = [];
-      for (const e of S.enemies) { if (e.dead || e.tarn || e.y < 0) continue; const dx = e.x - f.x, dy = e.y - f.y, d = dx * dx + dy * dy; if (d < Q.fern * Q.fern) l.push([sys.zielRang(e, d), e]); }
-      l.sort(function (u, v) { return u[0] - v[0]; });
-      const e = l.length ? l[f.i % l.length][1] : null;
-      if (e) { S.funken = S.funken || []; f.x = e.x; f.y = e.y; } else { f.x += Math.cos(f.a) * 180; f.y += Math.sin(f.a) * 180; }
-    }
     lim(f);
   }
   /* Gelände hält die Front auf: je Richtung die Strecke bis zur Wand */

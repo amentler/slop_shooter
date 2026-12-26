@@ -16,13 +16,13 @@
     return o;
   }
   const mean = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
-  (nur ? nur.split(',') : SP.BASE_ORDER).forEach(function (id) {
+  (nur ? nur.split(',') : ['blase', 'strahl', 'stoss', 'photon', 'explosiv', 'elektroschuss', 'frostkugel', 'blase_gummi', 'laser', 'flammenwerfer'].concat(SP.BAU.zusatz.map(function (z) { return 'blase_' + z; }))).forEach(function (id) {
     const s = SP.save; if (!s.ships.aegis) SP.newShip('aegis'); s.ship = 'aegis'; for (let i = 0; i < 5; i++) s.slots[i] = SP.invAdd(id, 10, 1); SP.fixSlots(); SP.fitSlots();
     let z = 7; SP.rng = function () { z = (z * 1103515245 + 12345) % 2147483648; return z / 2147483648; };
     SP.ui.actions.start(0); const D = G.dev(), S = D.S; for (let i = 0; i < 10; i++) G.grant('rate');
     S.queue.length = 0; S.terQ = []; S.bossSpawned = true; S.banner = null; S.dropT = S.smallT = 1e9; let e;
     if (SP.BOSSES[T]) { S.L = Object.assign({}, S.L, { boss: T }); G.sys.spawnBoss(); e = S.boss; S.banner = null; } else e = D.spawnEnemy(T, 200, 250);
-    const roh = ['flamme', 'eis', 'blitz', 'licht'].indexOf(id) >= 0 && S.weapons.some(function (w) { return w.form === 'aura'; }), py = roh ? 330 : S.weapons.some(function (w) { return w.form === 'flame'; }) ? 400 : 560, big = 1e12; e.maxhp = big; e.arm = null;
+    const py = S.weapons.some(function (w) { return w.form === 'flame'; }) ? 400 : 560, big = 1e12; e.maxhp = big; e.arm = null;
     const step = function () {
       S.p.x = S.p.tx = 200; S.p.y = S.p.ty = py; S.p.inv = 1; S.p.heat = 0; S.p.overheat = false; S.over = null; S.enemies = [e]; e.hp = big; e.acc = 0; S.texts = []; S.shake = 0; S.pickups = []; S.coins = [];
       S.weapons.forEach(function (w) { w.on = true; if (w.charge && w.ready) w.trig = true; }); D.update(1 / 60); e.x = 200; e.y = 250; S.eb.length = 0; S.ebeams.length = 0; S.shake = 0; S.banner = null;

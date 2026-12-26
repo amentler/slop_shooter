@@ -309,7 +309,6 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 .hint { padding: 0 2px 8px; }
 
 /* Inventar als Raster: Kacheln und ihre Zeichen stehen in kacheln.css */
-.rawwarn { margin: 6px 0; }
 .t-up { position: absolute; right: 4px; top: 20px; display: flex; flex-direction: column; gap: 2px; align-items: flex-end; }
 .t-up i { font-style: normal; font-size: 9.5px; font-weight: 700; padding: 0 3px; border-radius: 4px; color: var(--c-ink); }
 .t-up .uf { background: var(--c-credits); } .t-up .uk { background: var(--c-accent); }

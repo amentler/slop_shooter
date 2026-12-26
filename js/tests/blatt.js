@@ -8,16 +8,16 @@
     const ok = t.ok, tap = t.tap, UI = SP.ui, A = UI.actions, keep = SP.exportSave(), q = function (x) { return document.querySelector(x); };
     const css = [].map.call(document.styleSheets, function (b) { return [].map.call(b.cssRules, function (r) { return r.cssText; }).join('\n'); }).join('\n');
     const setz = function (key) {
-      const s = SP.save, p = SP.parseKey(key); s.inv = { 'brandhagel:3:10:7': 1, 'laser:2': 1 }; s.inv[key] = 1;
-      s.slots = s.slots.map(function (x, i) { return [key, 'brandhagel:3:10:7', 'laser:2'][i] || null; }); s.credits = p.lvl > 1 ? 1 : 9e8;
+      const s = SP.save, p = SP.parseKey(key); s.inv = { 'blase_flamme_kanone_streu:3:10:7': 1, 'laser:2': 1 }; s.inv[key] = 1;
+      s.slots = s.slots.map(function (x, i) { return [key, 'blase_flamme_kanone_streu:3:10:7', 'laser:2'][i] || null; }); s.credits = p.lvl > 1 ? 1 : 9e8;
       UI.ws.select(null); UI.render(); A.selS(0);
     };
     SP.resetSave(); SP.newShip('phantom'); SP.save.ship = 'phantom'; SP.devFit('phantom', { gen: 4, boost: 1, tractor: 1 }, 1, 4); UI.show('werkstatt');
     /* Kandidaten: je acht Waffen mit dem längsten Namen, dem längsten Wort und den meisten Eigenschaften */
-    const alle = Object.keys(SP.MODULES).filter(function (id) { return SP.MODULES[id].art !== 'roh'; }), vorn = function (f) { return alle.slice().sort(function (a, b) { return f(b) - f(a); }).slice(0, 8); };
+    const alle = Object.keys(SP.MODULES).filter(SP.istWaffe), vorn = function (f) { return alle.slice().sort(function (a, b) { return f(b) - f(a); }).slice(0, 8); };
     const wahl = {}; [function (id) { return SP.MODULES[id].name.length; }, function (id) { return Math.max.apply(null, SP.MODULES[id].name.split(/[ -]/).map(function (w) { return w.length; })); },
       function (id) { return SP.traitOrder(id, 10).length; }].forEach(function (f) { vorn(f).forEach(function (id) { wahl[id] = 1; }); });
-    const ids = Object.keys(wahl).concat('kanone', 'streu'), w0 = window.innerWidth, h0 = window.innerHeight, groesse = function (w, h) { window.innerWidth = w; window.innerHeight = h; };
+    const ids = Object.keys(wahl).concat('blase_kanone', 'blase_streu'), w0 = window.innerWidth, h0 = window.innerHeight, groesse = function (w, h) { window.innerWidth = w; window.innerHeight = h; };
     SP.LEVELS.slice(0, 4).forEach(function (l) { SP.save.completed[l.id] = true; }); SP.act.endlosStart('schiff', { ersetzen: true }); let lauf = 0, undo = 0, marken = 0, meist = 0, wild = 0;
     [[360, 640], [390, 844], [640, 360], [844, 390]].forEach(function (g) {
       const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:0;top:0;border:0;visibility:hidden;width:' + g[0] + 'px;height:' + g[1] + 'px'; document.body.appendChild(f);
@@ -54,7 +54,7 @@
     ok('B Eigenschaften: „+' + (n - da) + '" für den Rest, ein Tipp zeigt alle ' + n + ', noch einer schließt', !!rest && rest.textContent === '+' + (n - da) && !vor && auf && zu);
     /* Kühler: nach dem Ausbauen der Waffe steht der Ausbau des Kühlers gleich da */
     const sichtbar = function (x) { const e = q(x), b = q('#ws-detail').getBoundingClientRect(), r = e && e.getBoundingClientRect(); return !!e && r.height >= 44 && r.top >= b.top && r.bottom <= b.bottom; };
-    setz('kanone:1'); const k1 = tap('#ws-detail .raus') && !SP.save.slots[0] && !!SP.fitAt('phantom', 'wcool', 0) && !!q('.sock.sel[data-arg="0"]') && sichtbar('#ws-detail [data-act="gearOut"]') && tap('#ws-detail [data-act="gearOut"][data-arg="wcool|0"]') && !SP.fitAt('phantom', 'wcool', 0);
+    setz('blase_kanone:1'); const k1 = tap('#ws-detail .raus') && !SP.save.slots[0] && !!SP.fitAt('phantom', 'wcool', 0) && !!q('.sock.sel[data-arg="0"]') && sichtbar('#ws-detail [data-act="gearOut"]') && tap('#ws-detail [data-act="gearOut"][data-arg="wcool|0"]') && !SP.fitAt('phantom', 'wcool', 0);
     ok('B Waffe ausgebaut: die leere Fassung bietet den Ausbau des Kühlers an', k1);
     UI.ws.select(null); UI.show('menu'); SP.importSave(keep);
   });

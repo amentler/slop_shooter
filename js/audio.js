@@ -404,11 +404,11 @@
     const g = w.tg || NO;
     if (w.rail) return 'shotRail';   // trockener Knall
     if (w.form === 'front') return 'shotStoss';
-    if (w.rocket) return 'shotRocket';
+    if (g.blase && g.flamme) return 'shotRocket';
     if (g.drohne) return 'shotDrone';
     if (w.form === 'flame') return 'shotFlame';
-    if (w.form === 'orb') return 'shotOrb';
-    return g.kanone || g.lader ? 'shotCannon' : g.streu ? 'shotSpread' : g.gewehr ? 'shotRifle' : g.laser ? 'shotLaser' : 'shotBullet';
+    if (g.strahl) return 'shotLaser';   // Pulse eines Strahls
+    return g.kanone || g.lader ? 'shotCannon' : g.streu ? 'shotSpread' : g.gewehr ? 'shotRifle' : w.form === 'orb' ? 'shotOrb' : 'shotBullet';
   }
   A.shot = function (w) {
     count('shot');
@@ -465,7 +465,7 @@
   }
   function exercise() {   // jede öffentliche Funktion, auch mit unsinnigen Werten
     const ws = [{ form: 'bullet', key: 'schuss', rate: 3 }, { form: 'bullet', tg: { gewehr: 1 }, rate: 9 }, { form: 'bullet', tg: { kanone: 1 } }, { form: 'bullet', tg: { streu: 1 } },
-      { form: 'bullet', tg: { laser: 1 } }, { form: 'orb' }, { form: 'front', rate: 0.7 }, { form: 'flame', rate: 20 }, { form: 'bullet', rocket: true }, { form: 'bullet', tg: { drohne: 1 } }, {}, null, undefined];
+      { form: 'bullet', tg: { strahl: 1, kanone: 1 } }, { form: 'orb' }, { form: 'front', rate: 0.7 }, { form: 'flame', rate: 20 }, { form: 'bullet', tg: { blase: 1, flamme: 1 } }, { form: 'bullet', tg: { drohne: 1 } }, {}, null, undefined];
     NAMES.forEach(function (n) { A.play(n); A.play(n, { k: 1.2, vol: 0.5, id: 'nova' }); });
     A.play('gibt-es-nicht'); A.play(); A.play(null, null);
     ws.forEach(function (w) { A.shot(w); });

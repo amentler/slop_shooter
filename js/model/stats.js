@@ -89,7 +89,7 @@
   /* Profil einer einzelnen Waffe (Waffenschlüssel): Grundschuss (WEAPON_BASE), verändert durch die Daten der Waffe.
      on und – erst in loadout gesetzt – fireT sind Laufzeitzustand der Engine. */
   SP.buildWeapon = function (k, st) {
-    const p = SP.parseKey(k) || { id: SP.START_WEAPON, lvl: 1, rate: 0, crit: 0, soll: 0, v: 0, stell: 1 }, lv = p.stell, d = SP.MODULES[p.id], m = d.m, H = SP.HEAT, B = SP.WEAPON_BASE;
+    const p = SP.parseKey(k) || SP.parseKey(SP.START_WEAPON + ':1'), lv = p.stell, d = SP.MODULES[p.id], m = d.m, H = SP.HEAT, B = SP.WEAPON_BASE;
     const boost = Math.pow(SP.LVL_DMG, lv - 1) * Math.pow(d.start || 1, 1 - (lv - 1) / (SP.WEAPON_MAX_LVL - 1)), form = m.form || 'bullet';   // start: mehr Schaden auf Stufe 1, auslaufend bis zur Höchststufe
     const w = {
       key: SP.keyOf(p), id: p.id, lvl: lv, upRate: p.soll,   // gestellte, nicht eingebaute Stufe und Feuerrate
@@ -100,11 +100,11 @@
       pierce: m.pierce || 0, size: m.size || 1, burn: (m.burn || 0) * boost, explode: m.explode || 0,
       range: m.range || 1, width: m.width || 1, on: true, c2: d.c2, c3: d.c3, rb: !!d.rainbow, tg: {}
     };
-    (d.from && !d.grund ? d.from : [p.id]).forEach(function (b) { w.tg[b] = true; });   // enthaltene Basiswaffen bestimmen die Form der Geschosse
-    w.art = d.art || ''; w.frost = m.frost || 0; w.chain = m.chain || 0; w.hold = m.hold || 0;
-    w.ring = m.ring || 0; w.blend = m.blend || 0; w.fern = form === 'front' && !!m.fern; w.wende = m.wende || 0; w.roll = m.roll || 0; w.reihe = m.reihe || 0;
+    SP.bausteine(p.id).forEach(function (b) { w.tg[b] = true; });   // die Bausteine bestimmen die Form der Geschosse
+    w.art = d.art || ''; w.bomben = m.bomben || 0; w.frost = m.frost || 0; w.chain = m.chain || 0; w.hold = m.hold || 0;
+    w.ring = m.ring || 0; w.blend = m.blend || 0; w.wende = m.wende || 0; w.reihe = m.reihe || 0;
     w.zehrt = form !== 'front' ? 0 : m.zehrt !== undefined ? m.zehrt : m.charge ? SP.STOSS.lade : SP.STOSS.zehrt;
-    if (form === 'front') { w.reach = SP.STOSS.reach * w.range * (0.5 + 0.5 * w.size); if (w.fern) w.arc = 2 * Math.PI; }
+    if (form === 'front') { w.reach = SP.STOSS.reach * w.range * (0.5 + 0.5 * w.size); }
     /* Reichweite und Kettensprünge wachsen mit der Stufe (SP.WUCHS) */
     const X = SP.WUCHS, stufe = (lv - 1) / (SP.WEAPON_MAX_LVL - 1), weit = form === 'flame' ? SP.flameReach(w) : form === 'front' ? w.reach : 0;
     const mal = weit ? 1 + (Math.max(1, Math.min(form === 'flame' ? X.flamme : X.front, X.deckel / weit)) - 1) * stufe : 1;
@@ -112,15 +112,14 @@
     if (form === 'flame') w.size *= mal;   // länger, nicht dünner
     if (w.chain) w.chain = Math.round(w.chain + (Math.max(w.chain, Math.min(X.ketteMax, X.kette + w.chain - 1)) - w.chain) * stufe);
     w.prall = SP.prallZahl(m, lv); w.sprung = m.sprung || 1;   // Abpraller (js/game/gummi.js)
-    w.wave = m.wave || 0; w.rocket = !!m.rocket; w.homing = (form === 'bullet' || form === 'orb') && !!m.homing;
+    w.wave = m.wave || 0; w.homing = (form === 'bullet' || form === 'orb') && !!m.homing;
     if (m.homing && !w.homing) w.aim = true;   // Strahlen und Flammen richten sich selbst aus
-    if (w.homing) { w.dmg *= SP.SUCH_SCHADEN; w.burn *= SP.SUCH_SCHADEN; }   // lenkende Geschosse: ein Faktor für alle
-    if (w.tg.gewehr) w.aimR = SP.AIM.radius;   // Scharfschützengewehr: zielt beim Abfeuern im Umkreis selbst
-    w.rail = form === 'beam' && !!w.tg.gewehr && !!w.tg.laser;   // Railgun: Einzelschüsse statt Dauerstrahl (SP.RAIL)
+    if (w.tg.gewehr) w.aimR = SP.AIM.radius;   // Sniper: zielt beim Abfeuern selbst
+    w.rail = form === 'beam' && !!w.tg.gewehr;   // Railgun: Einzelschüsse statt Dauerstrahl (SP.RAIL)
     w.charge = !!m.charge; w.burst = m.burst || 0; w.salvo = m.salvo || 1; w.tier = 1; w.after = 0;   // aufladend: burst = Strahldauer, salvo = Schüsse je Ladung
     if (st) { w.dmg *= st.dmg; w.rate *= st.rate; w.burn *= st.dmg; }
     /* Hitze pro Sekunde = Hitze je Geschoss × Schüsse pro Sekunde × Geschosse pro Schuss */
-    w.heatShot = H[form] * (m.heat || 1) * (!d.from ? 1 : d.from.length === 2 ? H.fusion : H.dreifach);
+    w.heatShot = (H[form] || 0) * (m.heat || 1); if (form === 'teil') w.dmg = 0;   // loser Baustein: keine Waffe, nur Symbol und Karte
     let heiss = 1;    // so viel heizt die Waffenstufe mehr (Streulauf, Superwaffen)
     let salven = 1;   // Faktor des Streulaufs auf die Folge der Salven
     if (w.tg.streu && lv > 1) {   // Streulauf: je Stufe zwei Schüsse mehr, dafür langsamere Salven (SP.STREU)
@@ -133,12 +132,12 @@
       if (form === 'beam') w.width = Math.max(Math.min(1, w.width), w.width * Math.sqrt(n0 / n));   // breite Strahlen teilen sich auf, dünne bleiben wie sie sind
     }
     if (w.rail && !w.charge) {
-      const r = SP.RAIL.rate * (1 + SP.WUP.rate.per * p.soll) * (st ? st.rate : 1) * salven, q = w.rate / r;
+      const r = SP.RAIL.rate * (w.tg.kanone ? SP.RAIL.schnell : 1) * (1 + SP.WUP.rate.per * p.soll) * (st ? st.rate : 1) * salven, q = w.rate / r;
       w.rate = r; w.dmg *= q; w.heatShot *= q;
     }
-    if (w.charge) {   // Superwaffen wachsen mit der Stufe auch in der Art (Ausbaustufen in SP.TRAITS.base.lader.tiers)
+    if (w.charge) {   // Superwaffen wachsen mit der Stufe auch in der Art (Ausbaustufen in SP.FORMER.lader.tiers)
       let Q = null;
-      SP.TRAITS.base.lader.tiers.forEach(function (q, i) { if (lv >= q.from) { Q = q; w.tier = i + 2; } });
+      SP.FORMER.lader.tiers.forEach(function (q, i) { if (lv >= q.from) { Q = q; w.tier = i + 2; } });
       if (Q) {
         const more = function (n) { return Math.max(n, Math.round(n * Q.more)); };
         if (form === 'beam') { w.width *= Q.size; w.burst *= Q.burst; }
@@ -164,13 +163,13 @@
     if (w.rail) w.burst = 0;
     w.shown = Math.min(w.count, w.charge && !(w.homing && w.explode > 0) ? Math.max(SP.SALVE.draw, 1 + (m.count || 0)) : SP.SALVE.draw);   // so viele Geschosse fliegen wirklich (Bündel)
     if (form === 'flame') {
-      const Y = SP.FLAMME, q = w.rate / Y.takt;
+      const Y = SP.FLAMME, takt = m.takt || Y.takt, q = w.rate / takt;
       w.arc = Math.max(w.arc, (Y.breit[0] + (Y.breit[1] - Y.breit[0]) * stufe) * (w.tg.gewehr ? Y.eng : 1));
-      if (!w.charge) { w.folge = w.rate; w.rate = Y.takt; w.dmg *= q; w.heatShot *= q; }
+      if (!w.charge) { w.folge = w.rate; w.rate = takt; w.dmg *= q; w.heatShot *= q; }
       w.shown = Math.max(1, Math.min(Y.max, Math.round(w.arc * SP.flameReach(w) / Y.je)));
       w.dicht = Math.max(1, Math.min(1.7, w.arc * SP.flameReach(w) / w.shown / (30 * w.size)));   // nur fürs Bild: so viel breiter, dass sich Nachbarzungen überlappen
     }
-    if (form === 'front') w.shown = Math.min(w.count, w.fern && w.charge ? SP.SALVE.draw : SP.STOSS.wellen);
+    if (form === 'front') w.shown = Math.min(w.count, SP.STOSS.wellen);
     const darf = 1 + SP.HEAT_STUFE * (lv - 1);
     if (heiss > darf) w.heatShot *= darf / heiss;
     w.heatShot *= SP.rateHeat(p.soll);
@@ -252,8 +251,8 @@
   SP.loadout = function (keys, st, coKey, wcool, shipId, frei) {
     const d = shipId ? SP.SHIPS[shipId] : null, mounts = (d && d.mounts) || [], order = d ? SP.mountOrder(shipId) : [], taken = {};
     let list = []; const kv = (st && st.kuehlV) || [];
-    keys.slice(0, SP.MAX_SLOTS).forEach(function (k, i) { if (k && SP.parseKey(k)) list.push({ k: k, c: wcool && wcool[i], e: i }); });
-    if (!list.length && !(coKey && SP.parseKey(coKey))) list = [{ k: SP.START_WEAPON + ':1', c: wcool && wcool[0], e: 0 }];   // e = Platz: auch für die Veredelung seines Kühlers
+    keys.slice(0, SP.MAX_SLOTS).forEach(function (k, i) { if (k && SP.waffe(k)) list.push({ k: k, c: wcool && wcool[i], e: i }); });
+    if (!list.length && !(coKey && SP.waffe(coKey))) list = [{ k: SP.START_WEAPON + ':1', c: wcool && wcool[0], e: 0 }];   // e = Platz: auch für die Veredelung seines Kühlers
     list.forEach(function (x, i) {
       x.w = cooled(SP.buildWeapon(x.k, st), x.c, kv[x.e]);
       x.mi = order.length ? order[x.e] : -1;
@@ -274,7 +273,7 @@
       if (w.charge) w.fireT = 1 / w.rate;   // Ladewaffen beginnen leer
       return w;
     });
-    if (coKey && SP.parseKey(coKey)) {   // Waffe des Co-Piloten: sitzt in der Kanzel und zielt selbstständig rundum
+    if (coKey && SP.waffe(coKey)) {   // Waffe des Co-Piloten: sitzt in der Kanzel und zielt selbstständig rundum
       const w = cooled(SP.buildWeapon(coKey, st), wcool && wcool[CO], kv[CO]);
       const cm = SP.coFaktor(st, coKey);   // Stufe und Veredelung des Co-Pilot-Sitzes
       w.dmg *= cm; w.burn *= cm; w.dps *= cm;
@@ -315,7 +314,7 @@
   SP.drosselVorschlag = function (id, anteile) {
     const s = SP.save; id = id || s.ship;
     const st = SP.shipStats(id), n = SP.SHIPS[id].slots, wc = SP.wcoolOf(id), order = SP.mountOrder(id), da = id === s.ship ? s.slots : s.ships[id].slots || [];
-    const keys = []; for (let i = 0; i <= CO; i++) keys.push((i < n || (i === CO && SP.fitCount(id, 'copilot') > 0)) && da[i] && SP.parseKey(da[i]) ? da[i] : null);
+    const keys = []; for (let i = 0; i <= CO; i++) keys.push((i < n || (i === CO && SP.fitCount(id, 'copilot') > 0)) && da[i] && SP.waffe(da[i]) ? da[i] : null);
     const P = keys.map(function (k) { return k ? SP.parseKey(k) : null; }), max = P.reduce(function (m, p) { return p ? Math.max(m, p.rate) : m; }, 0);
     const T = keys.map(function () { return []; });   // T[Platz][Feuerrate] = Waffe
     if (P.some(Boolean)) for (let r = 0; r <= max; r++) {
@@ -380,9 +379,10 @@
     return m.dmg || SP.MOUNT.dmg[m.art] || 1;
   };
   /* Passt die Waffe k in den Eintrag i der Belegung des Schiffs id? Liefert '' oder den Grund als Kennung:
-     'leicht' = leichte Fassung trägt keine aufladende Waffe. */
+     'teil' = loser Baustein, keine Waffe · 'leicht' = leichte Fassung trägt keine aufladende Waffe. */
   SP.mountWhy = function (id, i, k) {
     const m = SP.mountAt(id, i), p = k && SP.parseKey(k);
+    if (p && !SP.istWaffe(p.id)) return 'teil';
     return m && m.leicht && p && SP.MODULES[p.id].m.charge ? 'leicht' : '';
   };
 })();

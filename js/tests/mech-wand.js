@@ -95,7 +95,7 @@
     /* ---------- Nur mit passender Waffe ---------- */
     SP.resetSave(); D = Q.start('wand:1', { hoch: 700 }); S = D.S; lauf(D, 3); const nie = !S.ter.length && !(S.banner && S.banner.warn) && !S.eb.length; lauf(D, 10); ok('M ohne eine Waffe, die sie öffnen kann, kommt sie nicht, und der Flug geht weiter', nie && S.over === 'win'); G.stop(); V.H = hv;
     const kann = function (id) { return Q.waffe(id, function (D, S, sys) { return sys.wandOeffner().length > 0; }); };
-    ok('M Öffner sind nur aufgeladene Wellen: Schockwelle ja, einfache Stoßwelle und andere Ladewaffen nein', kann('lader_stoss') && !kann('stoss') && !kann('lader') && !kann('laser'));
+    ok('M Öffner sind nur aufgeladene Wellen: Schockwelle ja, einfache Stoßwelle und andere Ladewaffen nein', kann('stoss_lader') && !kann('stoss') && !kann('blase_lader') && !kann('laser'));
     const skill = function (text, s) { los(text, { hoch: 700, waffen: true }); let n = 0; const v0 = S.st.hull + S.maxShield; lauf(D, 30, function (S) { S.weapons.forEach(function (w) { w.trig = false; }); S.p.skill = s; S.p.skillT = 1; S.p.inv = 0; const b = wand(S); if (b && b.da) n++; }); const v = v0 - S.p.hull - S.p.shield; schluss(); return n > 0 && v < 0.5; };
     ok('M Schild und Phase kommen ohne Schaden durch beide Wände', skill('wand:1', 'schild') && skill('wand:1', 'phase') && skill('wand:2', 'schild') && skill('wand:2', 'phase'));
 

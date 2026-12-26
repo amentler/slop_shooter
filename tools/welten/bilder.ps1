@@ -30,7 +30,7 @@ try {
   $null = Send-Cdp "Page.enable"; $null = Send-Cdp "Emulation.setDeviceMetricsOverride" @{ width = [int]$B; height = [int]$H; deviceScaleFactor = $dichte; mobile = $false }
   $null = Send-Cdp "Page.addScriptToEvaluateOnNewDocument" @{ source = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "schau.js"), [Text.Encoding]::UTF8) }
   foreach ($w in $welten.Split(',')) { foreach ($z in $wann.Split(',')) {
-    $null = Send-Cdp "Page.navigate" @{ url = "http://localhost:$port/index.html?ship=aegis&mods=streu:2,welle$zusatz" }
+    $null = Send-Cdp "Page.navigate" @{ url = "http://localhost:$port/index.html?ship=aegis&mods=blase_streu:2,welle$zusatz" }
     for ($i = 0; $i -lt 100; $i++) { Start-Sleep -Milliseconds 120; try { if ((Invoke-Seite "document.readyState === 'complete' && location.search.length > 1 && !!window.SCHAU && !!SP.save") -eq "true") { break } } catch { } }
     if ($ohne) { $null = Invoke-Seite "SP.gfx.leucht.webgl(false)" }
     $a = $(if ($z -eq "boss") { "'boss'" } elseif ($z -eq "blitz") { "0.6, true" } else { $z })

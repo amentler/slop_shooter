@@ -56,7 +56,7 @@ function bestuecken() {   // die Waffen einbauen, die zusammen am meisten bringe
   const s = SP.save, n = SP.SHIPS[s.ship].slots, co = SP.hasCopilot && SP.hasCopilot(); s.slots = s.slots.map(function () { return null; });
   for (let i = 0; i < n + (co ? 1 : 0); i++) {
     const at = i < n ? SP.mountOrder ? SP.mountOrder(s.ship)[i] : i : SP.CO_SLOT; let best = null, bu = -1;
-    Object.keys(s.inv).forEach(function (k) { if (SP.freeCount(k) < 1 || SP.mountWhy(s.ship, at, k)) return; s.slots[at] = k; const u = kraft().u; if (u > bu) { bu = u; best = k; } });
+    Object.keys(s.inv).forEach(function (k) { if (!SP.waffe(k) || SP.freeCount(k) < 1 || SP.mountWhy(s.ship, at, k)) return; s.slots[at] = k; const u = kraft().u; if (u > bu) { bu = u; best = k; } });
     s.slots[at] = best;
   }
 }
@@ -84,7 +84,7 @@ function einkaufen(weg) {
   for (let runde = 0; runde < 80; runde++) {
     const s = SP.save, u0 = kraft().u, vor = merken(), d = SP.SHIPS[s.ship], l = [];
     const dazu = function (f) { l.push(f); };
-    Object.keys(SP.MODULES).forEach(function (id) { if (!SP.MODULES[id].from && SP.MODULES[id].unlock <= SP.completedCount()) dazu(function () { return A.buyWeapon(id); }); });
+    Object.keys(SP.MODULES).forEach(function (id) { if (!SP.MODULES[id].from && SP.MODULES[id].unlock <= SP.completedCount()) dazu(function () { const r = A.buyWeapon(id); if (r.ok && !SP.istWaffe(id) && WIE.baut) bauen(); return r; }); });
     s.slots.forEach(function (k, i) { if (!k) return; dazu(function () { return A.build({ raise: k, slot: i }); }); ['rate', 'crit'].forEach(function (a) { dazu(function () { return A.build({ up: a, key: k, slot: i }); }); }); });
     ['hull', 'shield', 'regen', 'cool', 'energy'].forEach(function (a) { dazu(function () { return A.buyAttr(a); }); });
     Object.keys(SP.ITEMS).forEach(function (id) { const kind = SP.ITEMS[id].art; if (id === 'traktor' || id === 'schub' || id === 'manoever') return;

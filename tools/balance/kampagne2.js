@@ -5,7 +5,7 @@
    &treff=0.8: Am Boss zählt nur dieser Anteil des Schadens, wie bei einem Menschen, der öfter danebenschießt (geeicht in BALANCE.md 35).
    &fass=0.5: Diesen Anteil von Goliaths Fässern schießt der Pilot am Turm ab (gleichmäßig verteilt, 1 bis 3 s nach dem Erscheinen), die übrigen trifft er dort nicht.
    Ohne die Angabe entscheidet, was seine Schüsse zufällig treffen. &treff gilt nicht für Fässer.
-   &waffen=kanone_streu_flamme_stoss:1,kanone:1: diese Waffen statt derer des Szenarios (nicht in Mission 1), z. B. was ein Erstspieler nach Mission 1 wirklich hat.
+   &waffen=schmiedeschlag:1,blase_kanone:1: diese Waffen statt derer des Szenarios (nicht in Mission 1), z. B. was ein Erstspieler nach Mission 1 wirklich hat.
    &kanone=0.45: löst die Kanone nur so oft aus, wie es diesem Anteil der möglichen Schüsse entspricht (der Auftraggeber: 15 Schüsse in 88 s, BALANCE.md 35).
    &kanone=0: Wer die Aufladewaffe nie auslöst. Mission 1 fliegt immer mit der Startausrüstung (SP.START_GEAR), gleich welches Szenario angegeben ist.
    abgeschossen % = Anteil der Gegner in den Siegen, der nicht entkommt. Versuche = Flüge bis zum Sieg, mit der Verstärkung nach Niederlagen wie im Spiel. Etappen = Niederlagen je Etappe. ez-morgenstern fliegt immer die Leihmaschine (Szenario beliebig).
@@ -53,7 +53,7 @@
      Waffen; im Kraftwerk feuert er nur auf Werfer, Raketen, Tore und Ventile, macht ab Hitze 0,75 bis 0,4 Pause und schont das heiße Gesicht des Janus. */
   function regeln(SP) {
     const G = SP.game, sys = G.sys, ziel = sys.umfeldZiel; if (sys.k2regel) return; sys.k2regel = true;
-    const lohnt = /^w_(werfer|ventil|tor|rakete)$/, an = function (v) { const S = G.S; S.weapons.forEach(function (w) { if (w.form !== 'aura') w.on = v; }); if (!v) S.beams.length = 0; };
+    const lohnt = /^w_(werfer|ventil|tor|rakete)$/, an = function (v) { const S = G.S; S.weapons.forEach(function (w) { w.on = v; }); if (!v) S.beams.length = 0; };
     sys.umfeldZiel = function (b, p, probe) {
       ziel(b, p, probe); const S = G.S, J = S.boss;
       if (b.kind === 'schein') an(false);

@@ -4,7 +4,7 @@
 #   -skript   JS-Dateien durch Komma, je ein Ausdruck mit MESS (messung.js); leer = Echtzeit der Szenen aus -szenen
 #   -b -h -dpr  Fenster und Pixeldichte     -prefs  zusätzliche user_pref-Zeilen, z. B. user_pref('gfx.canvas.accelerated.force-enabled',true);
 #   -bild     nach dem letzten Skript ein Bildschirmfoto in diese Datei
-param([string]$staende="index.html",[string]$skript="",[string]$szenen="welle-m6,boss-5waffen,explosionen-20,explosionen-40",[int]$port=8290,[string]$q="?test=5&ship=aegis&mods=supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3&seed=1",[int]$b=1440,[int]$h=900,[double]$dpr=2,[string]$prefs="",[string]$bild="")
+param([string]$staende="index.html",[string]$skript="",[string]$szenen="welle-m6,boss-5waffen,explosionen-20,explosionen-40",[int]$port=8290,[string]$q="?test=5&ship=aegis&mods=explosiv:3,blase_licht_streu:3,blase_flamme_kanone:3,blase_kanone_gewehr_streu:3,strahl_licht_streu:3&seed=1",[int]$b=1440,[int]$h=900,[double]$dpr=2,[string]$prefs="",[string]$bild="")
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\.."))
 $ErrorActionPreference="Stop"; [Console]::OutputEncoding=New-Object Text.UTF8Encoding($false)
 Add-Type -AssemblyName System.Web.Extensions

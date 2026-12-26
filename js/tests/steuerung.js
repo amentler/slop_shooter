@@ -14,7 +14,7 @@
     const fly = function (mods) { G.setTestMods(mods); UI.actions.start('test'); const D = G.dev(); D.S.enemies.length = 0; return D; };
 
     SP.resetSave();
-    let D = fly(['blase', 'lader']);
+    let D = fly(['blase', 'blase_lader']);
     const S = D.S, k = SP.FINGER / SP.gfx.view.cssScale, wb = $('hud-weapons').children, iw = S.weapons.findIndex(function (w) { return !w.charge; }), il = 1 - iw;
     const w = S.weapons[iw], l = S.weapons[il], b = wb[iw];
     let x0 = S.p.tx;
@@ -74,7 +74,7 @@
       const folge = l.every(function (e, i) { return r.every(function (b, j) { return j <= i || j >= l.length || Math.abs(b.top + b.height / 2 - r[i].top - r[i].height / 2) > 8 || b.left > r[i].left; }); }), rand = rechts ? st.right - R : L - st.left, ecke = sk.style.display === 'none' || (Math.abs((rechts ? st.right - r[l.length].right : r[l.length].left - st.left) - rand) < 5 && r[l.length].width >= Math.max.apply(null, r.map(function (x) { return x.width; })) - 0.5);
       return frei && folge && ecke && rand < 14 && st.bottom - U < 14 && Object.keys(zeilen).length <= 3 && R - L < st.width / 2;
     };
-    const flieg = function (id) { UI.actions.quit(); if (!SP.save.ships[id]) SP.newShip(id); SP.save.ship = id; if (id === 'aegis') SP.devFit(id, { copilot: 1 }, 1); if (id !== 'vanguard') { SP.save.inv = { 'blase:1': 8 }; SP.save.slots = SP.save.slots.map(function (x, i) { return i < SP.SHIPS[id].slots || (id === 'aegis' && i === SP.CO_SLOT) ? 'blase:1' : null; }); SP.fixSlots(); UI.actions.start('0'); D = G.dev(); D.S.enemies.length = 0; } else D = fly(['blase', 'lader']); return D.S.weapons.length; };
+    const flieg = function (id) { UI.actions.quit(); if (!SP.save.ships[id]) SP.newShip(id); SP.save.ship = id; if (id === 'aegis') SP.devFit(id, { copilot: 1 }, 1); if (id !== 'vanguard') { SP.save.inv = { 'blase:1': 8 }; SP.save.slots = SP.save.slots.map(function (x, i) { return i < SP.SHIPS[id].slots || (id === 'aegis' && i === SP.CO_SLOT) ? 'blase:1' : null; }); SP.fixSlots(); UI.actions.start('0'); D = G.dev(); D.S.enemies.length = 0; } else D = fly(['blase', 'blase_lader']); return D.S.weapons.length; };
     [['vanguard', 2], ['aegis', 6], ['juggernaut', 7]].forEach(function (x) {
       const n = flieg(x[0]), a = block(false); UI.actions.hand('links'); const b = block(true); UI.actions.hand('rechts');
       ok('Z Knopfblock ' + SP.SHIPS[x[0]].name + ': bündig in einer Ecke, höchstens drei Reihen und halbe Breite, Reihenfolge und 44 px bleiben, gespiegelt ebenso [' + n + ']', n === x[1] && a && b && block(false));
@@ -84,14 +84,14 @@
       ok('Z Wischen beim Steuern über die Knöpfe löst nichts aus; ein zweiter Finger schaltet, während der erste steuert', still && z2); }
     UI.actions.quit(); SP.resetSave();
     SP.save.wbSide = 'links'; SP.save.wbWahl = 1; const vorgabe = SP.save.hand === 'rechts' && SP.importSave(SP.exportSave()) && SP.save.hand === 'rechts' && !('wbSide' in SP.save); UI.show('spielstand'); const s1 = vorgabe && t.tap('[data-act="hand"][data-arg="links"]') && SP.save.hand === 'links' && SP.importSave(SP.exportSave()) && SP.save.hand === 'links';
-    SP.save.ship = 'vanguard'; D = fly(['blase', 'lader']);
+    SP.save.ship = 'vanguard'; D = fly(['blase', 'blase_lader']);
     const st = $('stage').getBoundingClientRect(), r = $('hud-block').getBoundingClientRect(), s2 = st.right - r.right < 12 && r.left > st.left + st.width / 2;
     UI.actions.quit(); SP.act.setHand('nix'); const nix = SP.save.hand === 'rechts';
     /* Optionen: Name, Reihenfolge, Löschen abseits, aus der Pause erreichbar */
     UI.show('spielstand'); const h = [].map.call(document.querySelectorAll('#panel-body h3'), function (e) { return e.textContent; }), del = document.querySelector('[data-act="reset"]');
     SP.save.credits = 77; del.click(); del.click();
     ok('O Optionen: Name in Menü und Kopf, Reihenfolge, Löschen zugeklappt und ohne Doppeltipp', $('panel-title').textContent === 'Options' && document.querySelector('.menu [data-arg="spielstand"]').textContent === 'Options' && h.slice(-8).join() === 'Sound,Graphics,Hits,Reinforcement,Tips,Controls,Save data,Developer' && !del.closest('details').open && SP.save.credits === 77);
-    D = fly(['blase', 'lader']); UI.actions.pause(); const F = SP.game.S;
+    D = fly(['blase', 'blase_lader']); UI.actions.pause(); const F = SP.game.S;
     const o1 = t.tap('#overlay [data-act="options"]') && !document.querySelector('#overlay [data-act="reset"], #overlay [data-act="importText"]'), o2 = t.tap('#overlay [data-act="hand"][data-arg="links"]') && $('stage').classList.contains('hand-links') && t.tap('#overlay [data-act="vol"][data-arg="fx:1"]') && SP.save.volFx === 1 && !!document.querySelector('#overlay .vol.on[data-arg="fx:1"]');
     const o3 = SP.game.isPaused() && SP.game.S === F && t.tap('#overlay [data-act="optionsBack"]') && t.tap('#overlay [data-act="resume"]') && !SP.game.isPaused() && SP.game.S === F && !$('overlay').className;
     UI.actions.quit(); SP.act.setVolume('fx', 2);

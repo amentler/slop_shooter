@@ -113,6 +113,7 @@
     if (slot >= 0 && SP.mountWhy(id, slot, k)) return no(SP.mountWhy(id, slot, k));
     if (SP.equip(k, slot)) return done();
     if (slot >= 0) return no('none');
+    if (!SP.waffe(k)) return no('teil');
     const free = [];
     SP.activeSlots().forEach(function (x, i) { if (!x) free.push(i); });
     return no(!free.length ? 'full' : free.every(function (i) { return SP.mountWhy(id, i, k); }) ? 'leicht' : 'none');
@@ -232,9 +233,9 @@
       return done({ gain: SP.UP_SELL * n });
     }
     if (!SP.parseKey(key) || SP.invCount(key) < n) return no('none');
-    let all = 0;
-    Object.keys(s.inv).forEach(function (k) { all += s.inv[k]; });
-    if (all - n < 1) return no('last');
+    let all = 0;   // lose Bausteine zählen nicht: Sie schießen nicht
+    Object.keys(s.inv).forEach(function (k) { if (SP.waffe(k)) all += s.inv[k]; });
+    if (SP.waffe(key) && all - n < 1) return no('last');
     const fromSlots = Math.max(0, n - SP.freeCount(key)), mounted = SP.activeSlots().filter(Boolean).length + (SP.coSlot() ? 1 : 0);
     if (fromSlots > 0 && mounted - fromSlots < 1) return no('last');
     const gain = SP.sellValue(key) * n;   // samt Preis der Veredelung, den SP.invRemove bucht
@@ -290,11 +291,11 @@
   A.dropBrokenSave = function () { SP.dropBrokenSave(); SP.emit('save'); return { ok: true }; };
 
   /* ---------- Aus der Mission ---------- */
-  /* Gefundene Waffe: wandert ins Inventar und, wenn sie allein brauchbar ist (SP.brauchbar) und das aktuelle Schiff einen freien Platz hat, gleich dorthin.
-     Rohstoffe und Formgeber warten im Lager auf ihre Fusion; von Hand einbauen darf man sie weiter. */
+  /* Gefundene Waffe: wandert ins Inventar und, wenn sie eine Waffe ist (SP.istWaffe) und das aktuelle Schiff einen freien Platz hat, gleich dorthin.
+     Lose Elemente und Zusätze warten im Lager auf ihre Waffe. */
   A.collectWeapon = function (id, lvl) {
     if (!SP.parseKey(SP.key(id, lvl))) return no('none');
-    const k = SP.invAdd(id, lvl, 1), on = SP.brauchbar(id) && SP.equip(k), sig = SP.signaturVon(id);
+    const k = SP.invAdd(id, lvl, 1), on = SP.istWaffe(id) && SP.equip(k), sig = SP.signaturVon(id);
     if (sig) SP.bossMerken(sig, 2);
     if (!on) SP.markNew(k);
     return done({ key: k, equipped: on });
