@@ -13,8 +13,8 @@
      nyx    Nyx, der Rivale: &von=pr-nyx1|pr-nyx2 &lage=jagd|salve|tarn|laden|offen|flucht &waffe=gewehr_lader (beim Laden) &hp=0.9|0.5|0.2 (Phase) &sim=6 (frühestens, Sekunden) &stumm=1 (ohne eigenes Feuer); in einer Mission: &von=m6-passend&mission=guertel&etappe=2
      wirkung  Angriff mit eigener Wirkung im echten Bosskampf (js/data/wirkung.js): &von=m3-passend (Mission und Ausrüstung) &wk=leviathanStrahl &hp=0.6; ohne &ab= der Augenblick der Ansage bzw. des Schusses, mit &ab=0.3 so lange nach dem Treffer
      folge  ein Gegner in Augenblicken nebeneinander (fertiges Bild samt Leuchtschicht): &was=puffer &ab=0.5 &alle=0.25 &n=16 &spalten=8 &feld=120 (Ausschnitt um ihn herum) &x=200 &y=150
-            &schlag=1-2.5:0.5,… (in dieser Zeit so viel Anteil seines Lebens Schaden je Sekunde) &mis=0 &teil=faden:3 (trifft bei 3 s dieses Teil von ihm) &fest=1 (Ausschnitt bleibt stehen) &dazu=mine:260:300,… (weitere Gegner) &sx=200 (Platz des Schiffs) &daten=1 (legt das Blatt als Daten-Adresse in die Seite: mit --dump-dom ohne Aufnahme zu lesen)
-     mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen)
+            &schlag=1-2.5:0.5,… (in dieser Zeit so viel Anteil seines Lebens Schaden je Sekunde) &mis=0 &teil=faden:3 (trifft bei 3 s dieses Teil von ihm) &hol=1 (das Schiff fliegt von unten auf ihn zu) &fest=1 (Ausschnitt bleibt stehen) &dazu=mine:260:300,… (weitere Gegner) &sx=200 (Platz des Schiffs) &daten=1 (legt das Blatt als Daten-Adresse in die Seite: mit --dump-dom ohne Aufnahme zu lesen)
+     mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen); &was=parrot&n=8: nur so viele dieses Typs, ohne eigenes Feuer
    Überall: &rahmen=378x676 = andere Bildgröße als 390 × 844.
    Der Seitentitel nennt am Ende „SCHAU OK …“. */
 (function () {
@@ -139,6 +139,7 @@
     for (let i = 0; k < n && i < 6000; i++) {
       const T = i / 60; S.p.inv = 1; S.p.tx = S.p.x = +q.get('sx') || 200; S.p.y = S.p.ty = V.H - 90; schlag.forEach(function (s) { if (T >= s[0] && T < s[1] && !e.dead) SP.game.sys.damage(e, e.maxhp * s[2] / 60, false); });
       if (teil.length && T >= +teil[1]) { if (e[teil[0]]) SP.game.sys.damage(e[teil[0]], e.maxhp, false); teil.length = 0; }
+      if (q.get('hol') && !e.dead) { S.p.x = S.p.tx = e.x; S.p.y = S.p.ty = Math.max(e.y + 44, 700 - T * 150); S.p.inv = 0; }
       D.update(1 / 60); S.shake = 0; S.banner = null; if (!q.get('fest') && !e.dead) { x = e.x; y = e.y; } if (T < ab + k * alle) continue;
       SP.gfx.render();
       [win.document.getElementById('cv'), L && L.leinwand()].forEach(function (b) { if (b) { const s = b.width / V.W, h = b.height / V.H; c.drawImage(b, (x - F / 2) * s, (y - F / 2) * h, F * s, F * h, (k % sp) * g, Math.floor(k / sp) * g, g, g); } });
@@ -150,7 +151,7 @@
   function measure() {
     seed(+q.get('seed') || 1); weapons();
     if (q.get('ship')) { if (!SP.save.ships[q.get('ship')]) SP.newShip(q.get('ship')); SP.save.ship = q.get('ship'); weapons(); }
-    SP.game.start(+q.get('mis') || 0);
+    if (q.get('was')) { const D = empty(+q.get('mis') || 0), n = +q.get('n') || 8; D.S.weapons = []; for (let i = 0; i < n; i++) D.spawnEnemy(q.get('was'), 40 + 320 * i / Math.max(1, n - 1)); } else SP.game.start(+q.get('mis') || 0);
     const S = SP.game.dev().S; if (q.get('ohne')) S.weapons = [];
     SP.game.simulate(+q.get('ab') || 60, 1);
     const r = SP.game.fxBench(+q.get('bilder') || 600, 0);

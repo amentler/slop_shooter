@@ -17,15 +17,32 @@
     dangler: { name: 'Dangler', hp: 16, r: 13, speed: 70, ai: 'dangler', credits: 13, color: '#a08cff',
       seil: { tief: [0.2, 0.42], ruck: 44, takt: 0.42, schwung: 0.34, dauer: 3.4, hang: 9, hoch: 230 },
       netz: { schraeg: 0.42, speed: 120, dmg: 12, r: 6, vor: 0.55, hit: { wk: 'danglerNetz' } },
-      sturz: { v: 420, g: 900, wucht: 26 } }
+      sturz: { v: 420, g: 900, wucht: 26 } },
+    /* Anglerfisch. koeder: y = so weit vor ihm hängt die falsche Münze, r = Berührung · seh = ab diesem Abstand wacht er auf und reißt das Maul auf · schnapp = Sekunden bis zum Biss ·
+         satt = Sekunden Kauen, in denen er niemanden aufhält und kein Köder brennt */
+    angler: { name: 'Angler', hp: 76, r: 24, speed: 44, ai: 'angler', credits: 38, color: '#5f8cff', rest: 'angler',
+      koeder: { y: 42, r: 10, seh: 135, schnapp: 0.15, satt: 2.8, dmg: 17, hit: { wk: 'anglerBiss' } } },
+    /* Papagei. kropf: offen, kauen, zu = Sekunden je Abschnitt · max = mehr Schüsse passen nicht hinein (er schluckt sie trotzdem) · rate = so viele zählt er höchstens je Sekunde: Dauerfeuer
+         und Strahlen sind damit nicht schlechter dran als einzelne Schüsse · bleibt = Sekunden, bis er abfliegt
+       spucke: Fächer nach unten, abstand = Winkel zwischen zweien (Bogenmaß), takt = Sekunden von einem zum nächsten */
+    parrot: { name: 'Parrot', hp: 46, r: 18, speed: 78, ai: 'parrot', credits: 30, color: '#4fe07a',
+      kropf: { offen: 2, kauen: 0.8, zu: 1.5, max: 9, rate: 9, bleibt: 17 }, spucke: { speed: 120, dmg: 11, abstand: 0.2, takt: 0.05 } },
+    /* Kuckucksuhr. uhr: takt = Sekunden je Schlag (mit dem Takt der Etappe, wenn es einen gibt: vier Schläge je Takt), schritt = so weit rückt sie je Schlag vor · jeder vierte Schlag gehört dem Kuckuck
+       feder: weit = so weit schnellt er nach unten, r = seine Größe, drin = Sekunden, die er draußen bleibt (nur dann ist die Uhr verwundbar), vor = so lange zittert vorher das Häuschen */
+    cuckoo: { name: 'Cuckoo', hp: 52, r: 20, speed: 50, ai: 'cuckoo', credits: 34, color: '#d79a62',
+      uhr: { takt: 1, schritt: 30 }, feder: { weit: 165, r: 10, drin: 1.5, vor: 0.9, dmg: 18, hit: { push: 1.1 } } }
   });
   SP.WIRKUNG.angriffe.danglerNetz = { art: 'slow', sek: 1.4 };
+  SP.WIRKUNG.angriffe.anglerBiss = { art: 'hook', sek: 0.5 };
   /* Der Faden ist ein eigenes Ziel, aber kein Gegner der Kampagne: nicht aufzählbar, zählt nicht als Abschuss */
   Object.defineProperty(SP.ENEMIES, 'danglerfaden', { enumerable: false, value: { name: 'Thread', hp: 1, r: 4, speed: 0, ai: 'danglerfaden', credits: 0, color: '#d8dcff', solid: 'teil', mech: true } });
 
-  const PROBE = { id: 'typen', probe: true, name: 'New Foes', desc: 'Meet the oddballs, one kind after another.', tint: '#8fd8a0', kulisse: 'guertel', boss: null, stages: undefined, stufe: 6,
+  const PROBE = { id: 'typen', probe: true, name: 'New Foes', desc: 'Unknown types on approach, one kind after another.', tint: '#8fd8a0', kulisse: 'guertel', boss: null, stages: undefined, stufe: 6,
     hpMul: 4.2, dmgMul: 5.6, creditMul: 42, reward: 0, first: 0, druck: null, terrain: [], einfluege: [],
     waves: [[1, 'puffer', 1, 0, 0.5], [6, 'puffer', 3, 0.9, 's'], [13, 'mine', 5, 0.3, 's'], [13.6, 'puffer', 3, 0.7, 'z'],
-      [22, 'dangler', 1, 0, 0.35], [27, 'dangler', 3, 0.8, 's'], [31, 'drone', 8, 0.3, 's'], [36, 'dangler', 4, 0.5, 'z'], [38, 'puffer', 3, 0.8, 's']] };
+      [22, 'dangler', 1, 0, 0.35], [27, 'dangler', 3, 0.8, 's'], [31, 'drone', 8, 0.3, 's'], [36, 'dangler', 4, 0.5, 'z'], [38, 'puffer', 3, 0.8, 's'],
+      [46, 'angler', 1, 0, 0.5], [52, 'angler', 2, 1.5, 'v'], [54, 'dangler', 2, 0.6, 's'],
+      [64, 'parrot', 1, 0, 0.5], [71, 'parrot', 2, 0.8, 'v'], [74, 'drone', 6, 0.3, 'r'],
+      [84, 'cuckoo', 1, 0, 0.5], [92, 'cuckoo', 3, 0.4, 's'], [98, 'parrot', 1, 0, 0.5], [99, 'puffer', 3, 0.8, 's'], [102, 'dangler', 2, 0.6, 'v']] };
   SP.PROBEN.push({ id: 'pr-typen', art: 'probe', name: 'New Foes', eigen: true, sonder: true, m: 3, karte: PROBE });
 })();
