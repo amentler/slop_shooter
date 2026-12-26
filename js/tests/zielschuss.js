@@ -57,8 +57,9 @@
         G.stop(); return r;
       });
     };
-    const l = [flug('schuetze', 'rail:5'), flug('schuetze', 'photon:5'), flug('stachel', null)];
-    t.ok('Z ohne Linie: Strahl, Schuss und Stachel laden sichtbar, stehen dabei still und zeichnen keine Linie ' + JSON.stringify(l), l.every(function (r) { return r.schuss > 2 && r.laden > 20 && !r.linien && !r.wandert; }));
+    const traegt = []; SP.ARMS.carry.forEach(function (z) { Object.keys(z || {}).forEach(function (k) { z[k].slice(1).forEach(function (w) { traegt.push(w); }); }); });
+    const lade = traegt.filter(function (w) { return sys.armKind(SP.buildWeapon(w)) === 'charge'; })[0], l = [flug('schuetze', 'rail:5'), flug('stachel', null)]; if (lade) l.push(flug('schuetze', lade));
+    t.ok('Z ohne Linie: Strahl, Schuss und Stachel laden sichtbar, stehen dabei still und zeichnen keine Linie, dazu ' + lade + ' ' + JSON.stringify(l), l.every(function (r) { return r.schuss > 2 && r.laden > 20 && !r.linien && !r.wandert; }));
     SP.importSave(keep); SP.saveReadonly = ro;
   });
 })();

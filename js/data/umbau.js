@@ -146,7 +146,7 @@
             { kind: 'gang', t: 17, speed: 80, step: 110, color: '#ff7a5a', walls: [[0.1, 0.1], [0.26, 0.12], [0.3, 0.26], [0.14, 0.32], [0.28, 0.3], [0.32, 0.14], [0.14, 0.14]], guns: [[1, 'l'], [2, 'r'], [3, 'r'], [4, 'l']] },
             { kind: 'brocken', t: 40, n: 4, every: 1.8 }
           ],
-          waves: [[1, 'glutling', 6, 0.35, 's'], [5, 'panzer', 2, 0.8, 'v'], [6.5, 'angler', 1, 0, 0.5], [11, 'brutschiff', 1, 0, 0.5], [14, WYRMLING, 1, 0, 0.3], [20, 'glutling', 7, 0.35, 0.5], [26, WYRMLING, 1, 0, 0.5], [30, 'glutling', 5, 0.35, 0.5],
+          waves: [[1, 'glutling', 6, 0.35, 's'], [1.5, 'angler', 1, 0, 0.5], [5, 'panzer', 2, 0.8, 'v'], [11, 'brutschiff', 1, 0, 0.5], [14, WYRMLING, 1, 0, 0.3], [20, 'glutling', 7, 0.35, 0.5], [26, WYRMLING, 1, 0, 0.5], [30, 'glutling', 5, 0.35, 0.5],
             [35, 'panzer', 2, 0.6, 'v'], [37, 'hueter', 2, 1, 'v'], [39, 'angler', 2, 1.4, 'v'], [40, 'kamikaze', 6, 0.4, 'r'], [42, WYRMLING, 2, 0.8, 'v'], [45, 'brutschiff', 1, 0, 0.5], [49, 'panzer', 2, 0.6, 'v']] },
         { name: alt('schlund').stages[2].name, dmg: 0.95,
           einfluege: [[6, 'kette', 'glutling', 5, 0.6], [17, 'heck', 'drone', 3, 'treppe'], [34, 'keil', 'glutling', 5, 0.4]],
@@ -157,17 +157,18 @@
     }),
     /* 11: das Finale der alten Kampagne mit dem Lohn dieses Platzes (GELDKURVE.md), etwas weniger Schaden seit die Aegis schwächer ist (BALANCE.md 30).
        Seit Kronos den stärksten Stoff besser aushält, hat er weniger Leben und trifft härter: Der Kampf bleibt unter 70 s, wird aber nicht leichter (BALANCE.md 33). */
+    /* Cuckoos kennen kein Gelände: nur zwischen den Toren und Plattformen, mit Luft danach */
     herzwerk: Object.assign({}, alt('herzwerk'), { ohneLinie: true, dmgMul: 23, wand: 0.6, bossHp: 0.7, bossDmg: 0.3, creditMul: 200, reward: 1080000, first: 160000,
       stages: alt('herzwerk').stages.map(function (s, i) { return Object.assign({}, s, { waves: [
         [
-          [1, 'zahnling', 4, 0.5, 's'], [6, 'koppler', 2, 1.4, 'v'], [11, 'cuckoo', 3, 0.5, 's'], [15, 'bollwerk', 2, 0.8, 'v'], [19, 'zahnling', 4, 0.4, 'z'], [23, 'stachel', 5, 0.5, 'r'], [28, 'zahnling', 4, 0.35, 's'],
-          [32, 'koppler', 2, 1.4, 'v'], [36, WINDUP, 2, 0.8, 'v'], [41, 'cuckoo', 3, 0.5, 'z'], [45, 'stachel', 5, 0.4, 's'], [49, 'zahnling', 3, 0.4, 's']
+          [1, 'zahnling', 4, 0.5, 's'], [6, 'koppler', 2, 1.4, 'v'], [11, 'cuckoo', 1, 0, 0.2], [11.5, 'cuckoo', 1, 0, 0.46], [15, 'bollwerk', 2, 0.8, 'v'], [19, 'zahnling', 4, 0.4, 'z'], [23, 'stachel', 5, 0.5, 'r'], [28, 'zahnling', 4, 0.35, 's'],
+          [32, 'koppler', 2, 1.4, 'v'], [36, WINDUP, 2, 0.8, 'v'], [41, 'stachel', 5, 0.4, 's'], [45, 'cuckoo', 3, 0.5, 'z'], [49, 'zahnling', 3, 0.4, 's']
         ], [
-          [1, 'zahnling', 4, 0.4, 's'], [6, 'bollwerk', 2, 0.8, 'v'], [10, 'cuckoo', 3, 0.5, 's'], [14, 'koppler', 2, 1.4, 'v'], [18, 'zahnling', 4, 0.4, 'z'], [23, 'stachel', 5, 0.5, 'r'], [31, 'cuckoo', 3, 0.5, 's'],
-          [35, WINDUP, 2, 0.8, 'v'], [38, 'zahnling', 3, 0.4, 'z'], [43, 'koppler', 2, 1.4, 'v'], [47, 'stachel', 5, 0.4, 's']
+          [1, 'zahnling', 4, 0.4, 's'], [6, 'bollwerk', 2, 0.8, 'v'], [10, 'cuckoo', 3, 0.5, 's'], [14, 'koppler', 2, 1.4, 'v'], [18, 'zahnling', 4, 0.4, 'z'], [23, 'stachel', 5, 0.5, 'r'], [31, 'koppler', 2, 1.4, 'v'],
+          [35, WINDUP, 2, 0.8, 'v'], [38, 'zahnling', 3, 0.4, 'z'], [43, 'stachel', 5, 0.4, 's'], [47, 'cuckoo', 3, 0.5, 's']
         ], [
-          [1, 'koppler', 2, 1.4, 'v'], [4, 'zahnling', 5, 0.4, 's'], [9, 'stachel', 4, 0.5, 'r'], [13, 'bollwerk', 2, 0.8, 'v'], [18, 'cuckoo', 3, 0.5, 'z'], [22, 'koppler', 2, 1.4, 'v'], [26, WINDUP, 2, 0.8, 'v'],
-          [29, 'zahnling', 5, 0.4, 's'], [34, 'stachel', 5, 0.4, 'z']
+          [1, 'koppler', 2, 1.4, 'v'], [4, 'zahnling', 5, 0.4, 's'], [9, 'stachel', 4, 0.5, 'r'], [13, 'bollwerk', 2, 0.8, 'v'], [18, 'cuckoo', 2, 0.6, 'v'], [22, 'koppler', 2, 1.4, 'v'], [26, WINDUP, 2, 0.8, 'v'],
+          [29, 'zahnling', 4, 0.4, 's'], [31, 'cuckoo', 1, 0, 0.5], [34, 'stachel', 5, 0.4, 'z']
         ]
       ][i] }); }) })
   };
