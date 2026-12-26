@@ -191,6 +191,25 @@ anderem und wandert mit der Etappe oder einzeln in jede andere: `[Zeit ab Etappe
 - Im Endlosmodus gibt es sie noch nicht. Ein fertiger Plan kann das Feld `einfluege` tragen, die Engine liest es wie bei einer Mission.
 - Prüfung: `js/tests/einfluege.js` (Plan, Bahnen, Gelände, Verfolger), `js/tests/ansage.js` (Ausweichen).
 
+### 3.5 Jede Mission hat ihre eigenen Gegner
+
+Vorgabe des Auftraggebers (26.12.2026): Es ist langweilig, wenn immer die gleichen Gegner kommen. Darum gilt für umgestellte Missionen:
+
+- Vier bis sechs Typen tragen die Mission, dazu einzelne Begleiter. Ab Mission 6 stellen Drone, Fighter und Kamikaze nicht mehr die Masse; der Strafer fliegt dort nicht mit.
+- Gruppen kommen überwiegend von oben, höchstens ein Drittel von der Seite (`js/tests/einfluege.js`, Liste `OBEN`).
+- Gesamtleben und Credits je Mission bleiben ungefähr gleich; die Einnahmen gleicht `creditMul` aus.
+- Anteile und Geschosse je Minute misst `tools/balance/gegner.js` (`?m=gegner`).
+
+| Mission | trägt die Mission | Begleiter | Platz für neue Typen |
+|---|---|---|---|
+| 6 Mine Belt | Puffer, Gunner, Stinger, Dangler | Mine, Minelayer, Coupler, Magpie, wenige Drones von hinten | besetzt |
+| 8 The Maw | Emberling, Kamikaze, Tank, Bulwark | Guardian, Brood Ship, wenige Drones von hinten | `WYRMLING`, `ANGLER` |
+| 11 Heartworks | Toothling, Stinger, Splitter | Coupler, Bulwark | `CUCKOO`, `WINDUP` |
+
+Die freien Plätze sind Konstanten über `SP.UMBAU` in `js/data/umbau.js`; bis der neue Typ da ist, steht dort ein vorhandener.
+
+Ein Dangler hängt rund zehn Sekunden an seinem Faden und kennt kein Gelände: Er kommt nur, wenn in dieser Zeit keine Mauer und keine Plattform durch die obere Bildhälfte fährt. Puffer stehen gern neben Minen, denn ihre Stacheln zünden sie.
+
 ---
 
 ## 4. Die fünf Zwischengegner
