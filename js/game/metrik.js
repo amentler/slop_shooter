@@ -18,6 +18,7 @@
    Am Flug, nur mit Resistenz: res [Stoff, sein Anteil am möglichen Dauerschaden in %, Abzug in %]. Ältere Berichte haben weder rs noch res.
      wi [betäubt: wie oft, s; Waffe ausgefallen: wie oft, s] durch Treffer (impact.js), in älteren Berichten nicht enthalten
      wk {"Name|stun, slow, jam, short oder hook": [wie oft, s]}: Angriffe mit eigener Wirkung (wirkung.js), zählen nicht in wi
+   Am Flug, nur mit Gummiband: band [mittlerer, höchster Faktor auf das Leben normaler Gegner] (js/game/gummiband.js)
    Am Flug, nur im Schleichflug: ko {Koloss: [erschienen, geweckt, getötet]}. Hier nur abgelesen an e.def.koloss, e.def.name, e.wach und e.gast
      (zieht nur im Schlussbild mit und zählt nicht); js/game/schleichflug.js braucht dafür nichts zu melden. */
 (function () {
@@ -160,6 +161,7 @@
     const v = { v: 2, teile: M.teile.map(knapp), dps: Math.round(M.dps), geld: { gesammelt: S.credits, praemie: L.reward || 0, erst: L.first || 0, bergung: L.salvage || 0 }, funde: f, offen: S.queue.length - S.qi,
       wing: S.wings.length, tasten: M.taste > dt / 2 ? 'Keys' : { touch: 'Touch', mouse: 'Mouse', pen: 'Pen' }[finger] || 'none', verlauf: { alle: TAKT, w: M.verlauf } };
     if (S.schl) v.ko = M.ko;
+    if (S.band && S.band.n) v.band = [Math.round(100 * S.band.summe / S.band.n) / 100, Math.round(100 * S.band.hoechst) / 100];
     const res = sys.resStand(); if (res && res.stoff) v.res = [res.stoff, Math.round(100 * res.anteil), Math.round(100 * SP.RESISTENZ.minus)];
     const b = bildrate(M.bilder); if (b) v.bild = b; if (SP.gfx.quality) v.grafik = SP.gfx.quality.stufe().name;
     return v;

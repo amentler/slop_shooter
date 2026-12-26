@@ -2482,3 +2482,25 @@ Geschosse je Minute und Anteile je Typ misst `?m=gegner&flug=<Kennung,…>` (`to
 - Mission 9 hat nach dieser Messung fünf Likeness weniger bekommen. Mission 10 hat danach zwei Fighter-Reihen gegen Splitter getauscht, auch in späteren Fassungen der Durchgänge.
 - Mission 5 ist nicht mit dem Piloten gemessen: Für sie gibt es kein Szenario, und Fenris wird neu gebaut.
 - Sechs Reihen streuen um etwa einen halben Versuch, drei um mehr. Kleinere Unterschiede sagen nichts.
+
+## 41. Gummiband: zähere Gegner für starke Schiffe (26.12.2026)
+
+Anlass: In Mission 6 bekam der Auftraggeber vor dem Boss in keiner der drei Etappen einen Treffer. Mit einer Falcon wie seiner (1 518 Schaden/s, zielsuchend und
+streuend) lebt ein Gegner im Mittel nur 0,3 s, nachdem er im Bild ist.
+
+Der mögliche Dauerschaden taugt nicht als Maß: Die Szenarien der Mission 6 haben auf dem Papier das Doppelte, treffen aber schlechter. Gemessen wird deshalb im Flug,
+was ankommt, je Sekunde mit Gegnern im Bild und je `hpMul`. Flüge des Auftraggebers: M1 27 · M2 68 und 83 · M4 50 und 59 · M6 135, 276 und 181.
+Über `SP.BAND.ref` (50) wächst das Leben neuer Gegner mit der Hochzahl 0,7, höchstens auf das Doppelte. Regeln und Ausnahmen: `js/game/gummiband.js`.
+
+Seine Ausrüstung in Mission 6, Pilot 6, sechs Reihen zu drei Etappen, ohne → mit:
+
+| Wert | ohne | mit |
+|---|---|---|
+| Faktor auf das Leben im Mittel | 1 | 1,3 bis 1,8 |
+| Lebenszeit im Bild | 0,29 s | 0,37 s (ohne Treffer am Schiff 0,28 → 0,39 s) |
+| Treffer in 18 Etappen | 73 | 79 |
+| verlorene Etappen | 6 | 6 |
+
+Versuche der Szenarien, drei Reihen, vorher → nachher: m1-knapp 1,3 → 1,3 · m2-passend 2,0 → 1,7 · m4-passend 3,0 → 3,0 · m6-knapp 3,7 → 3,0 · m6-passend 3,7 → 3,3 ·
+m8-knapp >4,7 → >4,7 · m8-passend 1,3 → 2,3 · m11-passend 1,3 → 1,0. Das liegt in der Streuung. Mission 3, 5, 7, 9 und 10 haben eigene Regeln und kein Gummiband.
+Der Flugbericht nennt den Faktor als `band` [Mittel, höchster].

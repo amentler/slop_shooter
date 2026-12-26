@@ -30,6 +30,7 @@
     if (e.wund && S.t < e.wund.bis) d *= e.wund.x;   // angeschlagen, z. B. nach dem Bruch des Schilds
     if (e.schMax && !(d = sys.schildNimmt(e, d))) return;
     if (S.ber) sys.mSchaden(e, d);
+    if (S.band) sys.bandTreffer(e, d);   // Maß für die Zähigkeit der nächsten Gegner (gummiband.js)
     e.hp -= d; e.acc += d; if (!still) FX.mark(e, d, S.t); if (crit) e.accCrit = true;
     if (e.hp <= 0) kill(e);
   }

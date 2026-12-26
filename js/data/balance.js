@@ -141,6 +141,12 @@
   SP.ENEMY_SPEED = 1.485;   // dazu je Mission SP.FOE.flug
   /* Schaden des Spielers an normalen Gegnern, Faktor je Mission: gleicht mehr Gegner aus, ohne dass Bosse und Wächter schneller fallen. Gilt für alle
      Waffen gleich, Feuerrate und Hitze bleiben. Im Endlosmodus und im Testgelände 1. */
+  /* Gummiband (js/game/gummiband.js): Wer viel mehr Schaden macht, als die Etappe erwartet, trifft auf zähere normale Gegner und Wächter. Nur mehr Leben, nie mehr
+     Schaden oder Feuer; Bosse bleiben, wie sie sind.
+     ref = wirklich angerichteter Schaden je Sekunde mit Gegnern im Bild und je hpMul, bis zu dem nichts geschieht · hoch = Hochzahl auf das Verhältnis darüber ·
+     max = höchster Faktor auf das Leben · start = Anteil des möglichen Dauerschadens, der vor der ersten Messung gilt, ruhe = sein Gewicht in Sekunden ·
+     tau = Gedächtnis der Messung in Sekunden · heil = [von, bis] Anteil von Hülle + Schild: unter von kein Aufschlag, ab bis der volle */
+  SP.BAND = { ref: 50, hoch: 0.7, max: 2, start: 0.3, ruhe: 5, tau: 12, heil: [0.5, 0.9] };
   SP.SCHADEN_NORMAL = [1.2, 1, 1, 1, 1, 1, 1, 1, 1, 1];
   /* Gegnerzahl je Welle gegenüber den Wellen in levels.js (creditMul gleicht die Erträge aus) */
   SP.ENEMY_MORE = 1.1;

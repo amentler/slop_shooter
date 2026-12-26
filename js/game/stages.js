@@ -12,9 +12,9 @@
     kreuz: function (w) { return [W / 2 + Math.sin(w * 0.55) * 140, 152 + Math.cos(w * 1.3) * 36]; }
   };
   function spawnGuard() {
-    const S = G.S, q = S.L.guard, base = SP.ENEMIES[q.type], z = SP.ARMS.elite.size;
+    const S = G.S, q = S.L.guard, base = SP.ENEMIES[q.type], z = SP.ARMS.elite.size, hp = q.hp * (S.band ? sys.zaeh(base) : 1);
     const e = sys.spawnEnemy(q.type, W / 2, -50);
-    sys.arm(Object.assign(e, { elite: true, guard: true, r: base.r * z * SP.SIZE.guard, R: base.r * z, z: z * SP.SIZE.guard, hp: q.hp, maxhp: q.hp, callT: q.every || 0, w: 0, gx: 0, gy: 0 }), q.arm);
+    sys.arm(Object.assign(e, { elite: true, guard: true, r: base.r * z * SP.SIZE.guard, R: base.r * z, z: z * SP.SIZE.guard, hp: hp, maxhp: hp, callT: q.every || 0, w: 0, gx: 0, gy: 0 }), q.arm);
     e.def = Object.assign({}, base, { name: q.name, ai: 'guard', zeit: q.zeit || SP.BOSS_PANZER.wacheZeit, credits: q.cr / (S.L.creditMul * SP.ARMS.elite.credits), fire: null, split: null });
     S.guard = e;
     S.banner = { txt: 'GUARDIAN · ' + q.name.toUpperCase(), life: 2.2, warn: true };

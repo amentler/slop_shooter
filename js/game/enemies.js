@@ -73,7 +73,7 @@
   /* e.z = Größenfaktor des Gegners, e.R = Radius davor (Stufe der Explosion, Klang), e.r = Trefferfläche. */
   function spawnEnemy(type, x, y) {
     const S = G.S;
-    const d = daten(type), hp = d.hp * S.L.hpMul;
+    const d = daten(type), hp = d.hp * S.L.hpMul * (S.band ? sys.zaeh(d) : 1);   // zaeh: Gummiband (gummiband.js)
     const e = { type: type, def: d, x: x, y: y == null ? -30 : y, x0: x, hp: hp, maxhp: hp, r: d.r * K.foe, R: d.r, z: K.foe, hit: d.hit, t: 0,
       fireT: d.fire ? rand(0.4, 1) * d.fire.every : 0, burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false,
       ty: rand(90, 240), vx: SP.rng() < 0.5 ? 45 : -45, ang: Math.PI / 2, rot: 0 };
