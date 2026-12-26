@@ -115,6 +115,7 @@
     for (const f of S.efronts) foeFront(c, f, t);
     for (const b of S.ebeams) {
       const on = SP.game.sys.beamHot(b), k = Math.min(1, b.t / b.warn), ef = effectOf(b.hit);
+      if (!on && b.stumm) continue;   // Mission mit ohneLinie: Das glühende Rohr sagt den Strahl an
       c.globalCompositeOperation = 'source-over'; c.lineCap = 'butt'; c.strokeStyle = b.color;
       if (!on) {   // Ankündigung: Bahn getönt, Randlinien laufen zusammen, zuletzt weiß blinkend
         const last = k > SP.ARMS.lock;
@@ -185,7 +186,7 @@
     if (ef) mark(c, ef, mx, my, 5 + 5 * k, m.a, t);
     c.fillStyle = col === FOE ? HELL : m.w.c2; for (let i = 0; i < 4; i++) { const f = (t * 2.2 + i / 4) % 1, a = i * TAU / 4 + t * 2, d = 20 * (1 - f); c.globalAlpha = f * k; c.beginPath(); c.arc(mx + Math.cos(a) * d, my + Math.sin(a) * d, 1.5, 0, TAU); c.fill(); }
     c.globalAlpha = 1;
-    if (m.kind === 'aim' && !e.boss && SP.game.S.L.ohneLinie) return;   // Mission mit ohneLinie: Das stehende, glühende Rohr sagt den Zielschuss an (enemy-weapons.js)
+    if (SP.game.sys.ohneLinie(e, m)) return;   // Mission mit ohneLinie: Das stehende, glühende Rohr sagt den Schuss an (enemy-weapons.js)
     if (m.kind === 'aim' || m.kind === 'flame' || m.kind === 'charge') {   // Richtung ansagen: Linie bzw. Flammenkegel
       const lock = k > SP.ARMS.lock; c.strokeStyle = lock ? '#ffffff' : col; c.globalAlpha = lock ? 0.85 : 0.45; c.lineWidth = lock ? 1.8 : 1.2; if (!lock) c.setLineDash([7, 7]);
       const s = m.kind === 'flame' ? 0.3 : 0, L = m.kind === 'flame' ? 150 : m.kind === 'aim' || m.linie ? 900 : 130; c.beginPath();

@@ -315,7 +315,7 @@ Strikter Modus, je Datei eine umschließende Funktion, Kommentare deutsch. Kopfk
 | Effekt, Todesart | `SP.fx.<name> = function …`; Todesarten je Gegnertyp in `FX.deaths` | `js/gfx/fx.js`, `js/gfx/deaths.js` |
 | Datentabellen | `SP.ENEMIES`, `SP.BOSSES`, `SP.SHIPS`, `SP.MODULES`, `SP.ITEMS`, … : neue Gruppe = neue Datei unter `js/data/`, die die Tabelle anlegt oder ergänzt | `js/data/*` |
 
-Reihenfolge-empfindlich sind `MODULES`, `BASE_ORDER`, `SHIPS` und `LEVELS` (Abschnitt 1): dort nur hinten ergänzen bzw. die Ladereihenfolge der Dateien beachten.
+Reihenfolge-empfindlich sind `MODULES`, `SP.BAU`, `SHIPS` und `LEVELS` (Abschnitt 1): dort nur hinten ergänzen bzw. die Ladereihenfolge der Dateien beachten.
 
 ### 2.12 Leistung
 

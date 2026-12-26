@@ -114,10 +114,12 @@
   }
 
   /* ---------- Träger: laden, einrasten, feuern ---------- */
+  /* Mission mit ohneLinie: Zielschuss, Strahl und aufgeladener Schuss normaler Gegner werden nicht mit einer Linie angesagt. Bosse, Nyx und das Ebenbild (e.mehr) behalten ihre. */
+  sys.ohneLinie = function (e, m) { return !!G.S.L.ohneLinie && !e.boss && !e.mehr && (m.kind === 'aim' || m.kind === 'beam' || m.kind === 'charge'); };
   function updateArm(e, dt) {
     const S = G.S, m = e.arm, p = S.p, T = sys.ansageArm(e, m);   // js/game/ansage.js
     m.x = e.x + m.mx; m.y = e.y + m.my;
-    const steht = m.kind === 'aim' && S.L.ohneLinie;   // Zielschuss ohne Linie: Träger und Rohr bleiben ab dem Laden stehen, das ist die ganze Ansage
+    const steht = sys.ohneLinie(e, m);   // ohne Linie: Träger und Rohr bleiben ab dem Laden stehen, dazu glüht die Mündung; das ist die ganze Ansage
     const aim = e.type === 'geschuetz' ? e.ang : m.kind === 'beam' ? sys.aimFrom(m.x, m.y) : sys.leadFrom(m.x, m.y, A.speed[m.kind], 0.8);
     if (m.n > 0) {   // laufende Salve
       m.nt -= dt;
@@ -129,7 +131,7 @@
       if (m.t > 0 || e.block || S.test || p.dead || e.y < 14 || e.y > V.H * 0.62 || S.over || (S.endlos && sys.endlosDicht())) return;
       m.k = 0.001; if (steht) e.hold = S.t + 0.05; sys.wirkArm(e, m);   // Zeichen der Wirkung an Mündung und Geschoss (wirkung.js)
       const q = (e.def.solid ? 26 : 14) * e.z;   // Geschütz: Strahl beginnt außerhalb des Sockels
-      if (m.kind === 'beam') beams(e, m.w, function () { return [m.x + Math.cos(m.a) * q, m.y + Math.sin(m.a) * q, m.a]; }, { beam: { warn: T, hit: m.hit || null } });
+      if (m.kind === 'beam') beams(e, m.w, function () { return [m.x + Math.cos(m.a) * q, m.y + Math.sin(m.a) * q, m.a]; }, { beam: { warn: T, hit: m.hit || null, stumm: steht } });
       if (m.kind === 'front') eFront({ w: m.w, src: e, x: m.x, y: m.y, a: m.a, warn: T, hit: m.hit || null, at: function (f) { f.x = m.x; f.y = m.y; if (f.t < f.warn * A.lock) f.a = m.a; } });
       return;
     }

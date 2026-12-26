@@ -19,9 +19,9 @@
     schleich: Object.assign({}, SP.SCHLEICH, { stufe: 3, konzept: true, frei: 3, creditMul: 3.4, muenze: 1000, friede: 14000, reward: 25000, first: 6000, gabe: 'glimmer' }),
     'ez-morgenstern': karte(satz, { id: 'ez-morgenstern', desc: 'Five borrowed weapons, all to be charged. Fenris pauses after each attack.',
       leih: 'ez-morgenstern', konzept: true, stufe: 5, dmgMul: 5.6, boss: 'fenris', bossHp: 0.17, bossDmg: 1.35, bossGeld: 20000, creditMul: 37, reward: 72000, first: 14000, gabe: 'leihwaffe' }),
-    kernschmelze: Object.assign({}, SP.KERNWERK, { stufe: 7, dmgMul: 10, bossDmg: 0.8, bossHp: 30000, konzept: true, reward: 240000, first: 36000, gabe: 'kuehler', desc: 'Every shot heats the reactor. Take out the missile launchers, dodge the rest.' }),
-    spiegelbild: karte(bild, { kulisse: undefined, dmgMul: 9.2, wand: 0.6, bossDmg: 0.36, konzept: true, stufe: 9, bossVon: 'narziss', creditMul: 150, reward: 610000, first: 90000, gabe: 'ebenbild' }),
-    echo: Object.assign({}, SP.ECHO_LEVEL, { stufe: 9, dmgMul: 26, bossDmg: 0.85, probe: false, konzept: true, creditMul: 130, bossGeld: 200000, reward: 910000, first: 120000, gabe: 'doppel', lohn: '', desc: 'It remembers every move. Your light flies again where you have been: be elsewhere.' })
+    kernschmelze: Object.assign({}, SP.KERNWERK, { ohneLinie: true, stufe: 7, dmgMul: 10, bossDmg: 0.8, bossHp: 30000, konzept: true, reward: 240000, first: 36000, gabe: 'kuehler', desc: 'Every shot heats the reactor. Take out the missile launchers, dodge the rest.' }),
+    spiegelbild: karte(bild, { ohneLinie: true, kulisse: undefined, dmgMul: 9.2, wand: 0.6, bossDmg: 0.36, konzept: true, stufe: 9, bossVon: 'narziss', creditMul: 150, reward: 610000, first: 90000, gabe: 'ebenbild' }),
+    echo: Object.assign({}, SP.ECHO_LEVEL, { ohneLinie: true, stufe: 9, dmgMul: 26, bossDmg: 0.85, probe: false, konzept: true, creditMul: 130, bossGeld: 200000, reward: 910000, first: 120000, gabe: 'doppel', lohn: '', desc: 'It remembers every move. Your light flies again where you have been: be elsewhere.' })
   };
   /* Zusatzeinsatz mit zwei Gesichtern: Jedes Feld liest sich nach dem Spielstand aus der alten oder der starken Mission */
   const STARK = { traeger: [6.2, 0.26], spiegelmeer: [2.4, 0.25], zwielicht: [1.6, 0.29], treibjagd: [2, 0.3] };   // Leben des Bosses, bossDmg
@@ -30,7 +30,7 @@
     const S = Object.assign({}, L, { stufe: 10, hpMul: 14, dmgMul: 23.5, bossHp: q[0], bossDmg: q[1], creditMul: 200, reward: 900000, first: 120000,
       stages: L.stages && L.stages.map(function (s) { return s.guard ? Object.assign({}, s, { guard: Object.assign({}, s.guard, { hp: 13000, cr: 45000 }) }) : s; }) }), o = {};
     Object.keys(S).forEach(function (k) { Object.defineProperty(o, k, { enumerable: true, get: function () { return (SP.root && SP.root.completed[SP.FINALE] ? S : L)[k]; } }); });
-    return o;
+    o.ohneLinie = true; return o;
   };
   const extra = {}; K.zusatz[2].forEach(function (id) { extra[id] = doppelt(id); });
   const mission = function (id) { return (K.aktiv > 1 && (SP.UMBAU[id] || extra[id])) || ALT.filter(function (l) { return l.id === id; })[0] || SP.MISSION[id]; };

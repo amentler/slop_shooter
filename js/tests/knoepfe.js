@@ -37,6 +37,10 @@
     /* Drehen im Flug: hud() baut neu; der Streifen, über dem das Schiff bleibt, hängt nicht daran */
     const bot = V.bot; stage.style.width = css0; V.knopf = w0; S.weapons = wahr; S.ship = schiff; SP.save.hand = 'rechts'; sys.hud(true); const z = parseFloat($('hud-block').style.getPropertyValue('--z')); V.knopf = 320; sys.hud(); const z2 = parseFloat($('hud-block').style.getPropertyValue('--z')); V.knopf = w0; sys.hud();
     ok('KN geänderte Bühnenbreite ordnet neu, die Flugfläche bleibt', z2 < z && parseFloat($('hud-block').style.getPropertyValue('--z')) === z && V.bot === bot && !!dreh);
+    /* Benutzbar = 80 % sichtbar, auch geladen und mit dem Schiff darunter; durchsichtiger nur, was gerade nicht geht (hier: lädt noch) */
+    S.weapons = [bau('blase_kanone'), bau('blase_lader'), bau('blase_lader')]; S.weapons[1].ready = true; S.weapons[2].ready = false; S.over = false; sys.weaponButtons(); const p = S.p, px = p.x, py = p.y, sicht = function () { sys.hud(true); return [].map.call($('hud-weapons').children, function (e) { return [e, e.querySelector('canvas'), $('hud-block')].reduce(function (z, x) { return z * +getComputedStyle(x).opacity; }, 1).toFixed(2); }).join(); };
+    p.x = V.W - 40; p.y = V.H * 0.4; const fern = sicht(); p.x = (V.block[0] + V.block[1]) / 2; p.y = V.block[2] + 20; const nah = sicht(); p.x = px; p.y = py; S.weapons = wahr; sys.weaponButtons();
+    ok('KN Benutzbare Waffenknöpfe sind zu 80 % sichtbar, auch geladen und mit dem Schiff darunter, nur Ladende sind blasser (' + fern + ' / ' + nah + ')', fern === '0.80,0.80,0.40' && nah === fern);
     G.setTestMods([]); UI.actions.quit(); SP.importSave(keep); UI.show('menu');
   });
 })();
