@@ -131,6 +131,16 @@ Weitere Vorsilben: Super- = Super, Fern- = Remote, Knick- = Bending, Echo- = Ech
 
 **Bosse:** Goliath, Hydra, Leviathan, Arachne, Matriarch (Matriarchin), Erebos, Narcissus (Narziss), Janus, Fenris, Kronos.
 
+**Gegner mit Charakter** (`js/data/typen-neu.js`):
+
+| Deutsch | Englisch | Kurzbeschreibung im Spiel |
+|---|---|---|
+| Kugelfisch | Puffer | Puffs up with every hit. Pops into a ring of spikes. |
+| Spinne am Faden | Dangler | Spits sticky nets. Cut her thread and down she goes. |
+| Anglerfisch | Angler | That coin is not a coin. |
+| Papagei | Parrot | Swallows your shots. Spits back every single one. |
+| Kuckucksuhr | Cuckoo | Always on time. Every fourth tick, duck. |
+
 **Missionen:** Debris Field (Trümmerfeld), Ion Nebula (Ionennebel), Citadel (Zitadelle), Mine Belt (Minengürtel), Swarm Carrier (Schwarmträger), The Maw (Der Schlund), Mirror Sea (Spiegelmeer), Twilight (Zwielicht), The Hunt (Treibjagd), Heartworks (Herzwerk).
 
 **Einsätze und Proben:** Five Shots (Fünf Schuss), The Swarm (Der Schwarm), Arm's Length (Auf Armlänge), Stealth Flight (Schleichflug), Mirror Image (Spiegelbild), Meltdown (Kernschmelze), Sleeping Giants (Schlafende Riesen), Echo, Wall (Mauer), Bullet Wall (Geschosswand), Asteroid Wall (Felswand).

@@ -102,4 +102,26 @@
     SP.resetSave();
   });
   SP.selftests[SP.selftests.length - 1].fassung = 1;   // rechnet mit den zehn alten Missionen (js/main.js, selftest)
+
+  /* Eigene Gegner je Mission (GEGNER.md 3.5), geprüft an der gültigen Kampagne: Ab Mission 6 tragen Drone, Fighter und Kamikaze die Mission nicht mehr, der Strafer fehlt, kein Typ stellt
+     mehr als soviel, und höchstens ein Drittel der Gruppen kommt von der Seite. Ein Dangler hängt nie im Weg einer Mauer, Plattform oder eines Gangs. */
+  const EIGEN = { guertel: 0.3, schlund: 0.55, herzwerk: 0.4 };
+  SP.selftests.push(function (t) {
+    const falsch = [], alt = ['drone', 'jaeger', 'kamikaze'];
+    Object.keys(EIGEN).forEach(function (id) {
+      const L = SP.missionVon(SP.missionIdx(id)), n = {}; let g = 0, gruppen = 0, seite = 0; if (!L || L.id !== id) { falsch.push(id + ' fehlt'); return; }
+      const dazu = function (typ, k) { if (!SP.ENEMIES[typ]) falsch.push(id + ' unbekannt ' + typ); n[typ] = (n[typ] || 0) + k; g += k; };
+      SP.stagesOf(L).forEach(function (s) {
+        s.waves.forEach(function (w, i) {
+          dazu(w[1], w[2] * SP.ENEMY_MORE); if (i && w[0] < s.waves[i - 1][0]) falsch.push(s.name + ' Reihenfolge bei ' + w[0]);
+          if (w[1] === 'dangler' && s.terrain.some(function (d) { return ['mauer', 'plattform', 'gang'].indexOf(d.kind) >= 0 && d.t > w[0] - (d.kind === 'mauer' && d.stufe > 1 ? 11 : 4) && d.t < w[0] + 9; })) falsch.push(s.name + ' Dangler im Weg bei ' + w[0]);
+        });
+        s.einfluege.map(SP.einflugAus).forEach(function (d) { dazu(d.typ, d.n); gruppen++; if (!SP.EINFLUG.bahn[d.bahn].von) seite++; });
+      });
+      Object.keys(n).forEach(function (k) { if (n[k] / g > EIGEN[id]) falsch.push(id + ' ' + k + ' ' + Math.round(100 * n[k] / g) + ' %'); });
+      const m = alt.reduce(function (a, k) { return a + (n[k] || 0); }, 0) / g; if (m > 0.3) falsch.push(id + ' Drone, Fighter, Kamikaze ' + Math.round(100 * m) + ' %');
+      if (n.querlaeufer) falsch.push(id + ' Strafer'); if (seite > gruppen / 3) falsch.push(id + ' ' + seite + ' von ' + gruppen + ' von der Seite');
+    });
+    t.ok('Y Eigene Gegner je Mission: kein Einheitsgegner, kein Strafer, Gruppen überwiegend von oben, Dangler mit freiem Faden' + (falsch.length ? ': ' + falsch.join(', ') : ''), !falsch.length);
+  });
 })();

@@ -191,6 +191,25 @@ anderem und wandert mit der Etappe oder einzeln in jede andere: `[Zeit ab Etappe
 - Im Endlosmodus gibt es sie noch nicht. Ein fertiger Plan kann das Feld `einfluege` tragen, die Engine liest es wie bei einer Mission.
 - Prüfung: `js/tests/einfluege.js` (Plan, Bahnen, Gelände, Verfolger), `js/tests/ansage.js` (Ausweichen).
 
+### 3.5 Jede Mission hat ihre eigenen Gegner
+
+Vorgabe des Auftraggebers (26.12.2026): Es ist langweilig, wenn immer die gleichen Gegner kommen. Darum gilt für umgestellte Missionen:
+
+- Vier bis sechs Typen tragen die Mission, dazu einzelne Begleiter. Ab Mission 6 stellen Drone, Fighter und Kamikaze nicht mehr die Masse; der Strafer fliegt dort nicht mit.
+- Gruppen kommen überwiegend von oben, höchstens ein Drittel von der Seite (`js/tests/einfluege.js`, Liste `EIGEN`).
+- Gesamtleben und Credits je Mission bleiben ungefähr gleich; die Einnahmen gleicht `creditMul` aus.
+- Anteile und Geschosse je Minute misst `tools/balance/gegner.js` (`?m=gegner`).
+
+| Mission | trägt die Mission | Begleiter | Platz für neue Typen |
+|---|---|---|---|
+| 6 Mine Belt | Puffer, Gunner, Stinger, Dangler | Mine, Minelayer, Coupler, Magpie, wenige Drones von hinten | besetzt |
+| 8 The Maw | Emberling, Kamikaze, Tank, Bulwark | Guardian, Brood Ship, wenige Drones von hinten | `WYRMLING`, `ANGLER` |
+| 11 Heartworks | Toothling, Stinger, Splitter | Coupler, Bulwark | `CUCKOO`, `WINDUP` |
+
+Die freien Plätze sind Konstanten über `SP.UMBAU` in `js/data/umbau.js`; bis der neue Typ da ist, steht dort ein vorhandener.
+
+Ein Dangler hängt rund zehn Sekunden an seinem Faden und kennt kein Gelände: Er kommt nur, wenn in dieser Zeit keine Mauer und keine Plattform durch die obere Bildhälfte fährt. Puffer stehen gern neben Minen, denn ihre Stacheln zünden sie.
+
 ---
 
 ## 4. Die fünf Zwischengegner
@@ -560,3 +579,21 @@ Stand 25.12.2026, als zwei Proben unter „Scenarios“ zu fliegen (`pr-nyx1` Zw
 - **Endgegner:** `boss: 'nyx'`. Beim ersten Sieg fallen alle sechs Waffen, danach zwei. Getragen werden sie auf Stufe 4, damit alle zusammen beim Verkauf höchstens die halbe Prämie bringen; der Selbsttest rechnet es nach.
 - **Ausnahme:** Der Seeker lenkt anders als alle Gegnergeschosse bis zuletzt (`b.nah = 0`), so verlangt vom Auftraggeber für höchstens eine Waffe. Jedem anderen Angriff entkommt das langsamste Schiff (nachgerechnet wie in Selbsttest Z).
 - **Messung** (`tools\balance\szenarien.ps1`, `nur=pr-nyx1,pr-nyx2`, Pilot 6): Zwischengegner 18 s, 1 Versuch; Endgegner mit der Ausrüstung „Mission 6 passend“ (gezielte Waffen) 71 s, 2,2 Versuche. Nur mit suchenden Waffen (`&waffen=…`) dauert der Endkampf rund 140 s, der Rumpf sinkt noch tiefer; der Messpilot gewinnt trotzdem in 1,6 Versuchen, weil er ohne Zielen freier ausweicht. Die Zahl der Versuche hängt steil am Schaden (`bossDmg` 1,25 bis 1,45 heißt 1 bis 4).
+
+### 8.8 Gegner mit Charakter
+
+Stand 26.12.2026. Vorgabe des Auftraggebers: lustige Typen ab Stufe 6, die man wiedererkennt wie die Hydra. Der Witz liegt allein im Verhalten. Aussehen nach Rückmeldung des Auftraggebers („Das Gesicht sollte nur sehr abstrakt sein. Und nicht niedlich.“, „Kein Kinderspiel.“): gefährliche Maschinen oder fremde Wesen, kantig, höchstens ein Sehschlitz, keine Augen, Brauen oder Münder. Was kommt, zeigen Form, Farbe und Licht am Gegner selbst, nie gezeichnete Linien. Werte `js/data/typen-neu.js`, Verhalten `js/game/typen-neu.js`, Bild `js/gfx/typen-neu.js`, Selbsttest T `js/tests/typen-neu.js`. Zu fliegen als Probe „New Foes“ (`pr-typen`) unter „Scenarios“; in die Missionen setzt sie die Kampagne ein. Bildfolgen: Gegnerschau `m=folge`, z. B. `?m=folge&was=puffer&schlag=0.9-1.5:0.8`.
+
+| Kennung | Name | gedacht ab | Leben, Radius, Credits | ersetzt am ehesten |
+|---|---|---|---|---|
+| `puffer` | Puffer | Stufe 6 | 24, 14 (prall 30), 12 | Kamikaze, Jäger |
+| `dangler` | Dangler | Stufe 6 | 16, 13, 13 | Drohne, Schütze |
+| `angler` | Angler | Stufe 8 | 76, 24, 38 | Panzer, Minenleger |
+| `parrot` | Parrot | Stufe 10 | 46, 18, 30 | Schütze, Bollwerk |
+| `cuckoo` | Cuckoo | Stufe 11 | 52, 20, 34 | Bollwerk, Zahnling |
+
+- **Puffer** (Kugelfisch): bläst sich nach dem erlittenen Schaden auf, nicht nach der Zahl der Treffer. Schnellfeuer und Einzelschuss wirken damit gleich. Je praller, desto größer, röter und langsamer, und die Fugen zwischen den Platten glühen. Eine Sekunde ohne Treffer, und er lässt den Druck in vier Strahlen ab und weicht im Zickzack zurück. Beim Abschuss zerplatzt er in 4 bis 12 langsame Stacheln, senkrecht unter ihm bleibt eine Lücke. Die Stacheln verletzen auch andere Gegner und zünden Minen. Wer ihn mit einem Schlag oder eingefroren erledigt, bekommt nur vier. Er schießt nie.
+- **Dangler** (Spinne am Faden): seilt sich ruckweise vom oberen Rand ab, pendelt und klettert nach neun Sekunden wieder hoch. Vor dem Umkehrpunkt zieht sie die Beine an und ihr Warnzeichen glüht (immer mit voller Ansage, sonst lässt sie ihn aus), dann spuckt sie ein langsames Netz schräg zur Mitte (Slowed, 1,4 s). Der Faden ist ein eigenes Ziel (`danglerfaden`, nicht aufzählbar, für Zielsuche unsichtbar): Jeder Treffer trennt ihn. Dann erlischt ihr Licht und sie fällt mit schlagenden Beinen harmlos durchs Bild, reißt kleine Gegner mit und zerschellt an großen; bei einer anderen Spinne reißt dabei auch deren Faden. Der Absturz zählt als Abschuss, ihre Münzen liegen dann unten.
+- **Angler** (Anglerfisch): treibt langsam herab und ist im Dunkeln kaum zu sehen. Vor ihm hängt eine falsche Münze. Sie sieht aus wie die Münzen der Mission, flackert aber, hängt an einer Leine und folgt keinem Magneten. Kommt das Schiff näher, glühen die Sehschlitze und die Kiefer klappen auf wie eine Fangfalle. Wer die Münze berührt, wird gebissen (Schaden, Hooked). Danach mahlt er, ist dunkel und hält das Schiff nicht fest. Sonst greift er nicht an. Beim Abschuss fallen echte Münzen und ein kleines Upgrade.
+- **Parrot** (Papagei): flattert im oberen Drittel. Zwei Sekunden lang ist der Schnabel offen und er schluckt jeden Schuss, ohne Schaden zu nehmen; im Magazin darunter sieht man jeden einzelnen. Dann lädt er 0,8 s und spuckt genau so viele als langsamen Fächer nach unten, höchstens neun. Wer das Feuer einstellt, bekommt nichts zurück. Mit geschlossenem Schnabel und beim Spucken ist er verwundbar. Strahl, Flamme und Schnellfeuer zählen höchstens neunmal je Sekunde.
+- **Cuckoo** (Kuckucksuhr): rückt je Schlag ein Stück vor, einmal je Sekunde; gibt es in der Etappe einen Takt (`takt`), folgt sie ihm mit vier Schlägen je Takt. Das Häuschen ist gepanzert wie das Bollwerk (`e.block`). Vor jedem vierten Schlag zittert es, die Zeiger springen auf zwölf, Zifferblatt und Schacht glühen rot. Dann schnellt der Kuckuck an seiner Feder 165 Einheiten gerade nach unten und bleibt 1,5 s draußen. Nur solange er draußen ist, nimmt die Uhr Schaden, an ihm wie am Häuschen.
