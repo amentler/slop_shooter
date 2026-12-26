@@ -14,6 +14,8 @@
       return box.classList.contains('on') && b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth && ['.dock-stats', '.dock-top', '.dock-stats .hzn', '#panel-credits'].every(function (x) {
         const e = q(x), r = e && e.offsetHeight && e.getBoundingClientRect(); return !r || b.top >= r.bottom || b.bottom <= r.top || b.left >= r.right || b.right <= r.left; });
     };
+    /* Eigene Uhr, immer weit hinter der kurzen Kaufsperre: Ein früherer Test kann eben erst eine Stufe gestellt haben (die Sperre selbst prüfen drossel.js und stufe-senken.js) */
+    const uhr = Date.now; Date.now = function () { return uhr() + 60000; };
     let s = setz('haendler'); const n0 = SP.invCount('kanone:1'), c0 = s.credits, k = tu('buyW', 'kanone');
     ok('MD Nach dem Kauf einer Waffe erscheint keine Meldung, auch nicht über der Hitzeanzeige', k && SP.invCount('kanone:1') === n0 + 1 && s.credits < c0);
     s = setz(); const w = [tu('equipW', 'blase:1') && s.slots.indexOf('blase:1') > 0, tu('raiseW', 'blase:1') && SP.invCount('blase:2') === 1, tu('merge', 'streu:1') && SP.invCount('streu:2') === 1, tu('clearSlot', 0) && !s.slots[0], tu('upAdd', 'rate|streu:2') && s.ups.rate === 1];
@@ -28,6 +30,6 @@
     const orte = ['lager', 'geraete', 'haendler'].map(function (tab) { s = setz(tab); s.credits = 0; UI.render(); return !tu('buyW', 'kanone') && box.textContent === 'Not enough credits' && frei(); });
     s = setz(); s.credits = 0; UI.render(); A.selS(0); orte.push(!tu('raiseW', 'laser:1') && frei());
     ok('MD Zu wenig Credits wird gemeldet und verdeckt weder Hitze und Energie noch Geld (' + orte.map(Number).join('') + ')', orte.every(Boolean));
-    still(); UI.ws.select(null); SP.importSave(keep); UI.show('menu');
+    Date.now = uhr; still(); UI.ws.select(null); SP.importSave(keep); UI.show('menu');
   });
 })();
