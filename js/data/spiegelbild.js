@@ -44,7 +44,7 @@
     karte: {
       id: 'spiegelbild', name: 'Mirror Image', boss: 'spiegelbild', tint: '#8ff0d0', spiegel: true, stages: undefined, muenzrand: false,
       desc: 'Someone is waiting on the ice, armed exactly like you.',
-      hpMul: 10, dmgMul: 13, bossDmg: 0.4, creditMul: 124, reward: 218000, first: 200000, druck: { every: 5, boss: 999, art: ['flanke', 'jagd', 'zange'] },
+      hpMul: 10, dmgMul: 13, bossDmg: 0.4, creditMul: 124, reward: 218000, first: 200000, druck: { every: 10, boss: 999, art: ['jagd'] },
       /* Schollen, die jeden Schuss einmal zurückwerfen: erst eine, dann Paare, zwischen denen die Ebenbilder fliegen */
       terrain: [{ kind: 'spiegel', t: 13, x: 0.5, w: 110, a: 50, speed: 60 }, { kind: 'spiegel', t: 34, x: 0.24, w: 110, a: 50, speed: 60 }, { kind: 'spiegel', t: 34, x: 0.76, w: 110, a: -50, speed: 60 }, { kind: 'spiegel', t: 57, x: 0.35, w: 120, a: -55, speed: 62 }, { kind: 'spiegel', t: 61, x: 0.65, w: 120, a: 55, speed: 62 }, { kind: 'spiegel', t: 78, x: 0.5, w: 120, a: 0, speed: 66 }],
       einfluege: [[14, 'quer', 'jaeger', 4, 'l'], [30, 'heck', 'jaeger', 3, 'treppe'], [44, 'schraeg', 'jaeger', 5, 'r'], [58, 'zange', 'jaeger', 6, 'b'], [72, 'heck', 'jaeger', 3, 'schiff'], [84, 'schwenk', 'schuetze', 3, 'l']],

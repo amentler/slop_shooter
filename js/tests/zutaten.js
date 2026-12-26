@@ -16,6 +16,7 @@
       const w0 = JSON.stringify([s.inv, s.slots, s.credits, s.bought]), r = act.research('kanone', 'flamme');
       ok('ZU Probieren nie besessener Grundzutaten kostet und bringt nichts, das Rezept ist danach bekannt', r.ok && r.fresh && SP.knows(r.id) && JSON.stringify([s.inv, s.slots, s.credits, s.bought]) === w0);
       ok('ZU Unbekannte spätere Zutaten sind nicht dabei', spaet.length > 0 && !spaet.some(SP.isPart) && act.research('kanone', spaet[0]).why === 'none' && SP.quote({ make: spaet[0] + ':1' }).why === 'locked');
+      SP.save.completed[SP.LEVELS[0].id] = true; const ab1 = spaet.filter(function (id) { return M[id].unlock <= 1; }); ok('ZU Nach der ersten Mission liegt auf der Werkbank, was der Händler dann führt, auch nie Besessenes (Suchdrohnen, Gummi)', ab1.indexOf('drohne') >= 0 && ab1.indexOf('gummi') >= 0 && ab1.every(SP.isPart)); delete SP.save.completed[SP.LEVELS[0].id];
 
       SP.learn(drei); ok('ZU Ein bloß bekanntes Rezept gibt keine späteren Grundwaffen her', SP.isPart(drei) && !fremd.some(SP.isPart) && SP.quote({ make: drei + ':1' }).why === 'locked');
 

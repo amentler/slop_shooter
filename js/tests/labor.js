@@ -20,7 +20,7 @@
 
     /* Zutaten: je Waffe eine Kachel, auch Verkauftes, Verbrauchtes und nie Gebautes */
     let s = set({ 'blase:1': 1, 'gewehr:2': 1, 'gewehr:1': 2 }, ['blase:1'], ['laser']); SP.learn('photon'); UI.render();
-    ok('L Zutaten sind Grundzutaten, alles je Besessene samt Bausteinen und jedes bekannte Rezept, je Waffe eine Kachel ohne Stufe; Vorhandenes trägt die Anzahl', SP.parts().sort().join() === SP.grundzutaten().concat(['laser', 'photon', 'strahl']).sort().join() && all('.b-grid .tile') === SP.parts().length && all('.b-grid .t-lv') === 0 && q('.b-grid [data-arg="gewehr"] .t-n').textContent === '×3' && !q('.b-grid [data-arg="laser"] .t-n'));
+    ok('L Zutaten sind alle Bausteine, die der Händler führt, alles je Besessene samt Bausteinen und jedes bekannte Rezept, je Waffe eine Kachel ohne Stufe; Vorhandenes trägt die Anzahl', SP.parts().sort().join() === roh.filter(function (id) { return M[id].unlock <= SP.completedCount(); }).concat(['laser', 'photon']).sort().join() && all('.b-grid .tile') === SP.parts().length && all('.b-grid .t-lv') === 0 && q('.b-grid [data-arg="gewehr"] .t-n').textContent === '×3' && !q('.b-grid [data-arg="laser"] .t-n'));
     SP.invAdd('streu', 1, 1); act.sell('streu:1', 1); const weg = !n('streu:1') && SP.isPart('streu');
     const alt = JSON.parse(SP.exportSave()), innen = alt.save || alt; innen.inv = { 'blase:1': 1, 'puls:3': 1 }; delete innen.had; delete innen.tried; delete innen.used;
     ok('L Verkauftes bleibt Zutat; ein alter Spielstand füllt sich aus Lager und Rezeptbuch', weg && SP.importSave(JSON.stringify(alt)) && ['blase', 'puls', 'photon'].every(SP.isPart));
@@ -52,7 +52,7 @@
     ok('L Zweimal dieselbe Zutat ist die nächste Stufe', g1 && n('laser:2') === 1 && !n('laser:1') && s.credits === 90000);
     s = set({ 'blase:1': 1 }, ['blase:1'], ['laser', 'gewehr'], 0); tile('laser'); tile('gewehr');
     ok('L Ohne Geld ist das Rezept entdeckt, der Bauknopf aus und der fehlende Betrag genannt', SP.knows('rail') && !tap('[data-act="benchGo"]') && /short/.test(q('.b-msg').textContent) && act.labBuild('laser', 'gewehr', 1).why === 'credits' && !n('rail:1'));
-    ok('L Gebaut und erforscht wird nur mit bekannten Zutaten', act.labBuild('laser', 'eis', 1).why === 'none' && act.research('laser', 'eis').why === 'none');
+    ok('L Gebaut und erforscht wird nur mit bekannten Zutaten', !SP.isPart('explosiv') && !!SP.fusionOf('laser', 'explosiv') && act.labBuild('laser', 'explosiv', 1).why === 'none' && act.research('laser', 'explosiv').why === 'none');
 
     /* Kein Schlupfloch: jede Fusion, mit und ohne eigene Zutaten, auf drei Stufen */
     let gewinn = '', zahl = 0;

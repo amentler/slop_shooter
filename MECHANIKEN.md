@@ -64,7 +64,7 @@ Inhalt: 1 Kurzfassung · 2 Was es schon gibt · 3 Die vier gewünschten Mechanik
 | | nur Konzept | Köcher mit Ableger „Spürer": abschießbar, lenkt 1,6 rad/s, brennt nach 4 s aus | `GEGNER.md` 4.3 und G5 |
 | Raketen des Spielers | als Fusion | Brandrakete fliegt geradeaus; mit Suchdrohnen lenkt sie (4,2 rad/s). Die Grundwaffe wurde entfernt. | `weapons.js` 107; `combat.js` 256–287, 346 |
 | Übriges Gelände | ja | `gang` Engstelle · `plattform` mit Geschützen, mit `hub` springend · `meteore` · `spiegel` lenkt Schüsse einmal um · `sturm` Glutwand, Schutz nur hinter Schilden · `nacht` · `grenze` kühlt oder heizt · `takt` Taktgeber | `terrain.js`, `umfeld.js`, `umfeld-end.js` 63–75 |
-| Druck von der Seite | ja | Randgeschütze, Zange, Peilung, Jagd – angesagt, Geschütze vorher zerstörbar | `druck.js` |
+| Druck von der Seite | nein | seit dem 26.12.2026 gestrichen; geblieben sind die Jagd (Kette von einem Gegner im Feld) und die Geschütze an den Gangwänden in Mission 4 | `druck.js` |
 
 Folge: M4 ist eine **Erweiterung**, M2 greift einen vorhandenen Entwurf auf, M3 baut den Spürer aus `GEGNER.md` und macht ihn wendiger. Neu ist M1.
 
