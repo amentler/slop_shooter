@@ -50,6 +50,6 @@
     }
   });
   G.TER.randwrack = {
-    step: function (b, dt) { b.t += dt; if ((b.rt -= dt) > 0) return; b.rt = b.t < 2 ? 0.1 : 0.35; FX.part(FX.EMBER, b.x - b.s * 6, b.y + FX.fr(-8, 8), -b.s * FX.fr(4, 26), FX.fr(-46, -18), FX.fr(0.5, 1), { g: -30, c: b.t < 2 ? '#ffb84d' : '#8a7468', r0: 2.2 }); }
+    step: function (b, dt) { b.t += dt; if ((b.rt -= dt) > 0) return; b.rt = b.t < 2 ? 0.1 : 0.35; FX.part(FX.EMBER, b.x - b.s * 12, b.y + FX.fr(-8, 8), -b.s * FX.fr(4, 26), FX.fr(-46, -18), FX.fr(0.5, 1), { g: -30, c: b.t < 2 ? '#ffb84d' : '#8a7468', r0: 2.8 }); }
   };
 })();

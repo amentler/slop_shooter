@@ -132,12 +132,12 @@ schlüpft hindurch und holt die Reihe. Einen zweiten Weg gibt es nicht: Ist das 
 | Ansage | Banner „GATE CLOSING“, darunter „Fly through before it shuts“; Streifen am Flügel und eine Linie dort, wo er anschlägt, 1,0 s vor der Bewegung |
 | Bestehen | Gleich zur Öffnung und nach vorn hindurch. Mit `gasse: 1` in der Zeile bleibt am anderen Rand eine grün umrandete Gasse (76 breit) offen; so stehen die beiden letzten Tore in Mission 4, Etappe 2. |
 | Zu spät | Das Tor ist immer zu, bevor es den Startplatz erreicht. Der Aufprall kostet wie ein Zusammenstoß mit einem mittleren Gegner (`SP.RAMM`: Schild und 15 % der Hülle, ohne Schild 25 %), das Schiff prallt ab, das Tor zerbricht und gibt den Weg frei. Tore mit Gasse und Takttore: **einmal** 8 × `dmgMul`, dann rutscht man hindurch. |
-| Gegner | Niemand fliegt gegen ein Tor: Wer auf eines zufliegt, dreht rechtzeitig zur Öffnung oder wartet davor, bis sie aufgeht oder das Tor fort ist (`js/game/mech-schott-gegner.js`). Einflüge warten vorher bis 2 s auf eine freie Bahn. |
+| Gegner | Niemand fliegt gegen ein Tor: Wer auf eines zufliegt, dreht rechtzeitig zur Öffnung oder wartet davor, bis sie aufgeht oder das Tor fort ist (`js/game/mech-schott-gegner.js`). Einflüge warten vorher bis 2 s auf eine freie Bahn, Gruppen von hinten bis etwa 4 s. |
 | Finger | Alles spielt sich über dem Schiff ab, nichts wird verdeckt. |
 
 Startwerte [V]: Tempo 60, Höhe 24; von links feste Wand 200 (mit Gasse: Gasse 76, Wand 124), Öffnung 200 (oder gespiegelt). Die Streifen beginnen bei 25 % der Feldhöhe, der Flügel braucht 4 s. Rechnung für das
 langsamste Schiff, das nach 0,4 s losfliegt: Am 700 hohen Feld ist die Öffnung beim Durchflug noch rund 110 breit, am 860 hohen rund 76. Kürzer als 4 s darf es deshalb nicht werden.
-Der Selbsttest fliegt es mit dem langsamsten Schiff aus allen Spalten und misst, wie lange man höchstens zögern darf.
+Der Selbsttest fliegt es mit dem langsamsten Schiff aus allen Spalten und misst, wie lange man höchstens zögern darf: mindestens 2 s auf 600 hohem Feld, 3,5 s auf 700, 2 bis 2,5 s auf 860.
 
 | Variante | Regel | Ab |
 |---|---|---|

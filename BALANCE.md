@@ -2254,3 +2254,18 @@ Gemessen in Mission 1 mit unveränderten Gegnern und unverändertem Goliath (470
 
 Rechnerisch: 4700 Leben bei 78 Schaden/s und 79 % Treffern sind 76 s, ohne Kanone 160 s. Der Messpilot löst die Kanone sofort aus, wenn sie voll ist. Pilot 4 verliert jeden ersten
 Versuch und ist im zweiten verstärkt, darum ist sein Bosskampf kürzer.
+
+## 36. Mission 4: Tore ohne zweiten Weg, Zielschuss ohne Linie, Seitengeschütze mit Fortschritt (26.12.2026)
+
+`?m=k2`, Pilot 6, sechs Reihen, höchstens sieben Niederlagen, `SP.ZIEHEN` 1,4; vorher / nachher:
+
+| Ausrüstung | Versuche | Boss s | Wächter s | Einbruch % | Treffer/min |
+|---|---|---|---|---|---|
+| `m4-knapp` | 1,8 / 1,0 | 35 / 37 | 20 / 20 | 69 / 84 | 6,1 / 4,8 |
+| `m4-passend` | 2,7 / 2,5 | 44 / 40 | 24 / 24 | 77 / 66 | 7,3 / 7,3 |
+| `m4-stark` | 1,0 / 1,0 | 27 / 27 | 20 / 19 | 58 / 57 | 5,5 / 4,3 |
+
+- Die Mission bleibt etwa gleich schwer. Der Unterschied bei `m4-knapp` liegt bei sechs Reihen im Rahmen des Zufalls. Verloren wird weiter nur in Etappe 2, fast immer an Leviathan.
+- Grenze der Messung: Der Pilot fliegt sofort los und kommt in Etappe 1 durch jedes Tor. Wie oft ein Mensch zu spät ist, sagt sie nicht. Ein Aufprall kostet den Schild und 15 % der Hülle.
+- Seitengeschütze (`SP.DRUCK_BOSS`): drei Mal so viel Leben, höchstens die Hälfte davon je Auftritt, Kette 3 statt 4. Abstand der Angriffe 1,1-mal so lang, solange noch eins steht, danach 1,4-mal; dann schießt nur
+  noch der Boss selbst, dafür öfter als vorher (vorher war nur jeder dritte Angriff seiner).
