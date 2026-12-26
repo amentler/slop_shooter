@@ -2071,6 +2071,7 @@ Der Auftraggeber (Pilot 6) soll Goliath nicht leichter finden. Schaden und Leben
 - **Verstärkung in Mission 1** (`SP.RUN.hilfe.frueh`) schon ab der ersten Niederlage: +70 %, dann +105 %, höchstens +140 %. Ab Mission 2 wie bisher.
 - **Ankündigungen Goliaths** in Mission 1 mit voller Grundzeit statt 80 % (`SP.ANSAGE.neuling`), die Breitseite also 1,3 statt 1,04 s. Lichtbahnen unter den geladenen
   Stückpforten zeigen, wo sie fliegt; die Lücke bleibt dunkel. Den Nutzen der Bahnen kann kein Pilot messen.
+  **Beides seit dem 26.12.2026 zurückgenommen:** Der Auftraggeber fand die Bahnen unnötig; Goliath kündigt wieder überall gleich an (80 %).
 
 Sechzehn Reihen, Versuche und Einbruch (tiefster Stand von Hülle und Schild, 100 = zerstört):
 

@@ -114,8 +114,7 @@
       && an(ks(5), 0.5) === 0.35 && an(k, 0.3) === 0.3 && A.min.ziel >= 0.35 && A.min.voll >= 0.55 && nah(SP.game.sys.abstand(k, 3, 1), 2.65));
     SP.game.S = S9;
     SP.resetSave();
-    { const G = SP.game, S = G.S; G.start(0); const m1 = an(g, 1.1, 'voll'), a1 = an(k, 1.1, 'voll'); G.S.stufe = 3; const m3 = an(g, 1.1, 'voll'); G.S.stufe = 1; G.S.endlos = {}; const en = an(g, 1.1, 'voll'); G.S.endlos = null; G.stop(); G.S = S;
-      t.ok('Z Ansagen: Goliath kündigt in Mission 1 die volle Grundzeit an, sonst und im Endlosmodus wie bisher', nah(m1, 1.1) && nah(m3, 0.88) && nah(en, 0.88) && nah(a1, 1.1 * 0.65)); }
+    { const G = SP.game, S = G.S; G.start(0); const m1 = an(g, 1.1, 'voll'); G.stop(); G.S = S; t.ok('Z Ansagen: Goliath kündigt in Mission 1 an wie überall', nah(m1, 0.88)); }
     let zu = [], n = 0; const min = {}, still = [];
     Object.keys(SP.BOSSES).forEach(function (id) {
       let m = 0;
