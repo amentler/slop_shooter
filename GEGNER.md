@@ -568,5 +568,7 @@ Stand 26.12.2026. Vorgabe des Auftraggebers: lustige Typen ab Stufe 6, die man w
 | Kennung | Name | gedacht ab | Leben, Radius, Credits | ersetzt am ehesten |
 |---|---|---|---|---|
 | `puffer` | Puffer | Stufe 6 | 24, 14 (prall 30), 12 | Kamikaze, Jäger |
+| `dangler` | Dangler | Stufe 6 | 16, 13, 13 | Drohne, Schütze |
 
 - **Puffer** (Kugelfisch): bläst sich nach dem erlittenen Schaden auf, nicht nach der Zahl der Treffer. Schnellfeuer und Einzelschuss wirken damit gleich. Je praller, desto größer, röter, langsamer und empörter. Eine Sekunde ohne Treffer, und er lässt die Luft ab, erleichtert und im Zickzack rückwärts. Beim Abschuss zerplatzt er in 4 bis 12 langsame Stacheln, senkrecht unter ihm bleibt eine Lücke. Die Stacheln verletzen auch andere Gegner und zünden Minen. Wer ihn mit einem Schlag oder eingefroren erledigt, bekommt nur vier. Er schießt nie.
+- **Dangler** (Spinne am Faden): seilt sich ruckweise vom oberen Rand ab, pendelt und klettert nach neun Sekunden wieder hoch. Am Umkehrpunkt zieht sie die Beine an und spuckt ein langsames Netz schräg zur Mitte (Slowed, 1,4 s). Der Faden ist ein eigenes Ziel (`danglerfaden`, nicht aufzählbar, für Zielsuche unsichtbar): Jeder Treffer trennt ihn. Dann fällt sie zappelnd und harmlos durchs Bild, reißt kleine Gegner mit und zerschellt an großen; bei einer anderen Spinne reißt dabei auch deren Faden. Der Absturz zählt als Abschuss, ihre Münzen liegen dann unten.

@@ -67,4 +67,51 @@
     else { c.lineWidth = 1.2; c.beginPath(); c.ellipse(0, 6.4, 1.9, 1.3 + 0.3 * Math.sin(t * 5 + e.x0), 0, 0, TAU); c.fill(); c.stroke(); }
     c.restore();
   };
+
+  /* ---------- Dangler: Spinne am Faden. Runder Leib, acht dünne Beine, zwei große und zwei kleine Augen ---------- */
+  const DA = SP.ENEMIES.dangler.color;
+  gfx.SHAPES.dangler = kreis(12, 12.5); MAP.dangler = 'verpuffen';
+  art.part('dangler', 14, 15, function (c) {
+    art.body(c, art.mir([0, 12, 6, 11, 10.5, 6, 12, -1, 9.5, -8, 4.5, -11.6, 0, -12.2]), DA, [[[0, 12, 6, 11, 10.5, 6, 6, 3, 0, 5], 0.55], [[10.5, 6, 12, -1, 9.5, -8, 5, -3, 6, 3], 0.4], [[0, -12.2, 4.5, -11.6, 9.5, -8, 5, -3, 0, -5], 0.75], [[0, 5, 6, 3, 5, -3, 0, -5], 0.3]], null, { lw: 1.5 });
+    c.fillStyle = '#ffe07a'; art.path(c, [0, -10.4, 2.2, -8.4, 0, -6.6, -2.2, -8.4]); c.fill();   // Fleck auf dem Rücken
+  });
+  /* Ein Bein: Hüfte (x, y), Knie und Fuß; Winkel 0 zeigt nach außen, positiv nach unten */
+  function bein(c, x, y, s, a, b, l) { const kx = x + s * Math.cos(a) * l, ky = y + Math.sin(a) * l; c.moveTo(x, y); c.lineTo(kx, ky); c.lineTo(kx + s * Math.cos(b) * l * 1.15, ky + Math.sin(b) * l * 1.15); }
+  E.dangler = function (c, e, t, fl) {
+    const s = e.seil, F = e.sturz, z = e.z || 1, an = s ? s.an : 0, sp = s ? s.spuck : 0, zapp = F ? 1 : 0, klett = s && s.hoch ? 1 : 0;
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = '#d8dcff';
+    if (s) {   // Faden bis zur Aufhängung, leicht durchhängend, solange sie sich ruckweise herablässt
+      const ax = (s.ax - e.x) / z, ay = (s.ay - e.y) / z, bg = cap(-s.v * 0.02, -5, 5);
+      c.globalAlpha = 0.85; c.lineWidth = 1.1; c.beginPath(); c.moveTo(0, -12); c.quadraticCurveTo(ax / 2 + bg, (ay - 12) / 2, ax, ay); c.stroke(); c.globalAlpha = 1;
+    } else if (F) {   // der Rest flattert hinterher
+      c.globalAlpha = 0.85; c.lineWidth = 1.1; c.save(); c.rotate(-e.rot); const hx = Math.sin(e.rot) * 12, hy = -Math.cos(e.rot) * 12, l = F.l / z / 4;
+      c.beginPath(); c.moveTo(hx, hy); for (let i = 1; i <= 4; i++) c.lineTo(hx + Math.sin(t * 24 - i * 1.4) * 1.6 * i, hy - l * i); c.stroke(); c.restore(); c.globalAlpha = 1;
+    }
+    c.save(); if (s) c.rotate(-s.w * 0.8); c.translate(0, -2 * an + 2.5 * sp);
+    /* Beine: hängen lässig, werden zum Spucken angezogen, schnellen auseinander, zappeln im Fall */
+    c.strokeStyle = mix('#070a14', DA, 0.9); c.lineWidth = 1.7; c.beginPath();
+    for (let i = 0; i < 4; i++) for (let q = -1; q <= 1; q += 2) {
+      const ph = i * 1.7 + (q > 0 ? 0.9 : 0), wippt = 0.12 * Math.sin(t * 2.6 + ph) + (s ? s.w * q * 0.5 : 0);
+      let a = -0.95 + i * 0.5 + wippt, b = 0.75 + i * 0.28 + wippt * 1.4;
+      if (an > 0) { a += (-0.7 + i * 0.32 - a) * an; b += (2.35 - i * 0.1 - b) * an; }
+      if (sp > 0) { a -= 0.3 * sp; b -= 0.95 * sp; }
+      if (klett) { a = -1.25 + i * 0.42 + 0.4 * Math.sin(t * 16 + ph * 2); b = a + 0.9 + 0.5 * Math.cos(t * 16 + ph * 2); }
+      if (zapp) { a = -1.0 + i * 0.6 + 0.75 * Math.sin(t * 29 + ph * 3.1); b = a + 1.1 * Math.sin(t * 34 + ph * 2.3); }
+      bein(c, q * (8 - 0.5 * i), -5 + i * 3.6, q, a, b, 9.5 - 0.6 * i);
+    }
+    c.stroke();
+    art.put(c, 'dangler', 0, 0, 0, 1 + 0.07 * an - 0.05 * sp, 1 - 0.07 * an + 0.06 * sp, fl);
+    /* Gesicht: gelassen → kneift die Augen zu → entsetzt im Fall */
+    const blinzelt = !F && !an && (t * 0.6 + e.x0) % 2.7 < 0.11, r = F ? 4.9 : 4.5, zi = F ? 0.7 * Math.sin(t * 47) : 0;
+    c.fillStyle = WEISS; for (let q = -1; q <= 1; q += 2) { c.beginPath(); c.arc(q * 7.4, -6, 1.2, 0, TAU); c.fill(); }
+    if (F) for (let q = -1; q <= 1; q += 2) { c.fillStyle = DUNKEL; c.beginPath(); c.arc(q * 4.8, 0, r * 1.17, 0, TAU); c.fill(); c.fillStyle = WEISS; c.beginPath(); c.arc(q * 4.8, 0, r, 0, TAU); c.fill(); c.fillStyle = DUNKEL; c.beginPath(); c.arc(q * 4.8 + Math.cos(t * 21 * q) * 2.4, Math.sin(t * 21 * q) * 2.4, 1.2, 0, TAU); c.fill(); }   // die Pupillen kullern
+    else for (let q = -1; q <= 1; q += 2) auge(c, e, q * 4.6, 0, r, 2.1, blinzelt ? 1 : 0.62 * an + (klett ? 0.3 : 0.12), klett ? -0.25 : 0.3 * an + 0.05, DA, zi);
+    c.fillStyle = '#05060c'; c.strokeStyle = '#ffd0e4'; c.lineWidth = 1;
+    if (F) { c.beginPath(); c.ellipse(0, 7.6, 2.6, 2.4 + 0.5 * Math.sin(t * 38), 0, 0, TAU); c.fill(); c.stroke(); }   // schreit
+    else if (sp > 0.3 || an > 0.55) { c.beginPath(); c.arc(0, 7.4, sp > 0.3 ? 2.1 : 1.2, 0, TAU); c.fill(); c.stroke(); }
+    else { c.strokeStyle = '#ffffff'; c.beginPath(); c.moveTo(-1.8, 6.6); c.lineTo(-1.4, 8.8); c.moveTo(1.8, 6.6); c.lineTo(1.4, 8.8); c.stroke(); }   // zwei Zähnchen
+    c.restore();
+  };
+  E.danglerfaden = function () { };   // zeichnet die Spinne mit
 })();

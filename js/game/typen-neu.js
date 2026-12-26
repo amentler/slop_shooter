@@ -1,5 +1,6 @@
 /* Verhalten der Gegner mit Charakter (Werte: js/data/typen-neu.js, Bild: js/gfx/typen-neu.js).
-     Puffer   bläst sich nach dem erlittenen Schaden auf (e.luft), lässt die Luft wieder ab und zerplatzt in einen Stachelring, der alle trifft */
+     Puffer   bläst sich nach dem erlittenen Schaden auf (e.luft), lässt die Luft wieder ab und zerplatzt in einen Stachelring, der alle trifft
+     Dangler  seilt sich ab, pendelt und spuckt Netze; ist der Faden ab, fällt sie harmlos durchs Bild und reißt andere mit */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, TAU = Math.PI * 2;
@@ -44,4 +45,59 @@
       break;
     }
   });
+
+  /* ---------- Dangler ---------- */
+  /* e.seil: ax, ay = Aufhängung · l = Länge, soll = Ziel des Rucks, ende = volle Länge · w = Ausschlag, uhr = Zeit des Pendels · hoch = klettert · an = Beine angezogen 0..1 · spuck = kurz nach dem Spucken 1..0
+     e.sturz: Der Faden ist ab: v = Falltempo, zeit */
+  const FADEN = 9;   // Abstand der Trefferkreise auf dem Faden
+  function abseilen(e, d) {
+    const q = d.seil, l = V.H * (q.tief[0] + (q.tief[1] - q.tief[0]) * (e.ty - 90) / 150);   // ty: Zufall aus spawnEnemy
+    e.x = e.x0 = cap(e.x, 60, W - 60); e.seil = { ax: e.x, ay: -14, l: Math.max(4, e.y + 14), v: 0, soll: 20, ende: l, ruck: 0, w: 0, uhr: e.x < W / 2 ? 0 : 0.5, hoch: false, an: 0, spuck: 0, n: 0 };
+    const f = sys.spawnBrood('danglerfaden', e.x, 0); f.von = e; f.z = 1; f.r = f.R = 4; f.tarn = true; e.faden = f;
+  }
+  /* Der Faden liegt als Kette kleiner Kreise zwischen Aufhängung und Spinne */
+  G.AI.danglerfaden = function (f) {
+    const e = f.von; if (!e || e.dead || !e.seil) { f.dead = f.gone = true; return; }
+    const s = e.seil, dx = e.x - s.ax, dy = e.y - s.ay, l = Math.sqrt(dx * dx + dy * dy) - e.r, n = Math.max(1, Math.floor(l / FADEN)), h = []; f.x = s.ax + dx / 2; f.y = s.ay + dy / 2;
+    for (let i = 0; i < n; i++) { const k = (i + 0.5) / n * l / (l + e.r) - 0.5; h.push([dx * k, dy * k, 4]); }
+    sys.setHits(f, h);
+  };
+  SP.ENEMIES.danglerfaden.nah = function () { };   // hält niemanden auf
+  SP.ENEMIES.danglerfaden.treffer = function (f) { if (f.von && !f.dead && f.y > -200) { f.dead = f.gone = true; reisst(f.von); } return 0; };
+  function reisst(e) {
+    if (e.dead || !e.seil) return;
+    e.sturz = { v: -60, zeit: 0, l: Math.min(46, e.seil.l), s: e.seil.w > 0 ? 1 : -1 }; e.seil = null; if (e.faden) e.faden.dead = e.faden.gone = true;
+    SP.audio.play('energyEmpty', { vol: 0.7 }); FX.ring(e.x, e.y - e.r - 6, 14, '#ffffff', 0.2);
+  }
+  function faellt(e, dt, d) {
+    const S = G.S, q = d.sturz, F = e.sturz, tempo = sys.gegnerTempo(); F.zeit += dt; F.v = Math.min(q.v, F.v + q.g * dt); e.y += F.v / tempo * dt; e.x += F.s * 14 * dt; e.rot += F.s * 2.6 * dt;
+    for (const o of S.enemies) {   // was im Weg ist, kommt mit
+      if (o === e || o.dead || o.boss || o.zu || o.def.solid || o.sturz || !sys.near(o, e.x, e.y, e.r)) continue;
+      if (o.seil) { reisst(o); continue; }
+      sys.damage(o, q.wucht * S.L.hpMul, false); if (!o.dead) { sys.kill(e); return; }
+    }
+    if (e.y > V.H - 6) sys.kill(e);   // unten angekommen: Der Abschuss zählt
+  }
+  G.AI.dangler = function (e, dt, d) {
+    if (e.sturz) { faellt(e, dt, d); return; }
+    if (!e.seil) abseilen(e, d);
+    const s = e.seil, q = d.seil, n = d.netz; s.spuck = Math.max(0, s.spuck - dt / 0.35);
+    if (e.t > q.hang) s.hoch = true;
+    if (s.hoch) { s.l -= q.hoch * (0.55 + 0.45 * Math.sin(e.t * 16)) * dt; s.w *= 1 - 1.5 * dt; s.an = Math.max(0, s.an - 4 * dt); if (s.l < -10) { e.dead = e.gone = true; return; } }
+    else {
+      if (s.soll < s.ende && (s.ruck -= dt) <= 0) { s.ruck = q.takt; s.soll = Math.min(s.ende, s.soll + q.ruck); }
+      s.v += ((s.soll - s.l) * 150 - s.v * 13) * dt; s.l += s.v * dt;   // federt am Ende jedes Rucks
+      const da = s.soll >= s.ende; s.auf = Math.min(1, (s.auf || 0) + dt * (da ? 0.7 : 0.12));
+      const alt = s.uhr; s.uhr += dt / q.dauer; s.w = q.schwung * s.auf * Math.sin(s.uhr * TAU);
+      /* Umkehrpunkte bei einem und bei drei Vierteln: Vorher zieht sie die Beine an, dort spuckt sie */
+      const bis = (0.75 - (s.uhr + 0.25) % 0.5 - 0.25) * q.dauer, vor = Math.min(sys.ansage(e, n.vor), q.dauer * 0.4), will = da && s.auf > 0.6 && !e.arm && darf(e) && e.y > 30;
+      s.an = will && bis < vor ? 1 - bis / vor : Math.max(0, s.an - dt * 6);
+      if (will && Math.floor((alt + 0.25) * 2) !== Math.floor((s.uhr + 0.25) * 2)) {
+        s.spuck = 1; s.an = 0; s.v -= 90; const a = Math.PI / 2 + (e.x > s.ax ? 1 : -1) * n.schraeg;
+        const b = sys.eShot(e.x, e.y + e.r, a, n.speed, { dmg: n.dmg, r: n.r, hit: n.hit, look: 'ring' }); b.wer = d.name; SP.audio.play('shotOrb', { vol: 0.5, k: 0.7 });
+      }
+    }
+    e.x = cap(s.ax + Math.sin(s.w) * s.l, 14, W - 14); e.y = s.ay + Math.cos(s.w) * s.l;
+  };
+  SP.ENEMIES.dangler.nah = function (e, dt) { if (!e.sturz) sys.rammen(e, dt); };   // im Fall tut sie niemandem etwas
 })();

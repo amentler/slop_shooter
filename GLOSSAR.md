@@ -136,6 +136,7 @@ Weitere Vorsilben: Super- = Super, Fern- = Remote, Knick- = Bending, Echo- = Ech
 | Deutsch | Englisch | Kurzbeschreibung im Spiel |
 |---|---|---|
 | Kugelfisch | Puffer | Puffs up with every hit. Pops into a ring of spikes. |
+| Spinne am Faden | Dangler | Spits sticky nets. Cut her thread and down she goes. |
 
 **Missionen:** Debris Field (Trümmerfeld), Ion Nebula (Ionennebel), Citadel (Zitadelle), Mine Belt (Minengürtel), Swarm Carrier (Schwarmträger), The Maw (Der Schlund), Mirror Sea (Spiegelmeer), Twilight (Zwielicht), The Hunt (Treibjagd), Heartworks (Herzwerk).
 
