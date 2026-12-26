@@ -92,9 +92,9 @@
       return n;
     });
     ok('U Druck: wer an einer Stelle stehen bleibt, wird überall getroffen – auch in den Ecken (' + steh.join() + ')', steh.every(function (n) { return n >= 3; }));
-    let ansage = 9, luecke = 9;
-    LV.forEach(function (L) { if (L.druck) { ansage = Math.min(ansage, SP.DRUCK.spaet.warn * SP.ANSAGE.alle[1] - (L.druck.every < 2 ? 1 : 0)); L.druck.art.forEach(function (a) { if (!sys.druckStart[a]) ansage = 0; }); } });
-    luecke = SP.DRUCK.gasse; ok('U Druck: Ansage mindestens 0,6 s, danach steht die Linie mindestens 0,35 s still, Bahnen im Abstand von mindestens 70', ansage >= 0.6 && SP.DRUCK.spaet.fest >= 0.35 && luecke >= 70);
+    let ansage = 9;
+    LV.forEach(function (L) { if (L.druck) { ansage = Math.min(ansage, SP.DRUCK.spaet.warn * SP.ANSAGE.alle[1] - (L.druck.every < 2 ? 1 : 0)); } });
+    ok('U Druck: Ansage mindestens 0,6 s, danach steht die Linie mindestens 0,35 s still', ansage >= 0.6 && SP.DRUCK.spaet.fest >= 0.35);
 
     /* Narziss */
     D = leer(M7); S = D.S; let b = boss(D, 'narziss'); lauf(D, 6, function (s) { s.p.inv = 1; }); const plat = S.ter.filter(function (q) { return q.kind === 'spiegel'; }).length;

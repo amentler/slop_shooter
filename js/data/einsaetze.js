@@ -27,7 +27,7 @@
       }),
       waffen: ['gewehr_laser_lader:4:1:1', 'blase_flamme_lader:4:1:1', 'lader_stoss:4:1:1', 'kanone_lader:4:1:1', 'drohne_lader_blitz:4:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:2', 'kapgen:2'], attr: 4, m: 2,
       karte: {
-        name: 'Five Shots', boss: 'leviathan', bossHp: 1.45, hpMul: 3.4, dmgMul: 4.2, bossDmg: 0.6, druck: { every: 6, art: ['flanke', 'jagd'] }, terrain: [],
+        name: 'Five Shots', boss: 'leviathan', bossHp: 1.45, hpMul: 3.4, dmgMul: 4.2, bossDmg: 0.6, druck: { every: 12, art: ['jagd'] }, terrain: [],
         waves: [
           /* Linien für den Donnerkeil: Jäger hintereinander, dann Panzer mit Schützen dahinter */
           [1, 'jaeger', 6, 0.35, 0.3], [5, 'jaeger', 6, 0.35, 0.7], [10, 'panzer', 2, 0.9, 0.5], [11.5, 'schuetze', 3, 0.5, 0.5],
@@ -58,7 +58,7 @@
       }),
       waffen: ['blase_flamme_drohne:5:1:1', 'kanone_drohne_blitz:5:1:1', 'streu_welle_drohne:5:1:1', 'kanone_drohne_lader:5:1:1', 'drohne_eis:5:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:3'], attr: 3, m: 4,
       karte: {
-        name: 'The Swarm', boss: 'hydra', bossHp: 1.75, tempo: 1.25, hpMul: 3.2, dmgMul: 7, bossDmg: 0.6, druck: { every: 5, boss: 5, art: ['jagd', 'flanke'] }, terrain: [],
+        name: 'The Swarm', boss: 'hydra', bossHp: 1.75, tempo: 1.25, hpMul: 3.2, dmgMul: 7, bossDmg: 0.6, druck: { every: 10, boss: 10, art: ['jagd'] }, terrain: [],
         waves: [
           /* Schützen und Jäger, die erste Gruppe von der Seite */
           [1, 'jaeger', 8, 0.3, 'r'], [6, 'schuetze', 4, 0.4, 's'], [12, 'querlaeufer', 6, 0.4, 'v'],
@@ -87,7 +87,7 @@
       }),
       waffen: ['drachenfaecher:4:1:1', 'eis_stoss:4:1:1', 'kanone_stoss:4:1:1', 'flamme_lader:4:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:3', 'panzer:3', 'panzer:3', 'kapgen:3'], attr: 4, m: 3,
       karte: {
-        name: 'Arm\'s Length', boss: 'goliath', bossHp: 1.9, hpMul: 3.6, dmgMul: 7, bossDmg: 0.8, druck: { every: 6, boss: 6, art: ['jagd', 'flanke'] },
+        name: 'Arm\'s Length', boss: 'goliath', bossHp: 1.9, hpMul: 3.6, dmgMul: 7, bossDmg: 0.8, druck: { every: 12, boss: 12, art: ['jagd'] },
         terrain: [{ kind: 'meteore', t: 40, dur: 14, every: 1.1, size: [14, 30], fest: 0.2, speed: [55, 85] }],
         waves: [
           /* Was herankommt, verbrennt: Jäger und Drohnen, dann die ersten Verfolger */

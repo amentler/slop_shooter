@@ -7,7 +7,8 @@
   /* Schreibt sec Sekunden mit. make(D) stellt die Gegner auf, each(k) läuft vor jedem Schritt. Je Strahl der Art 'beam' eine Zeile:
      g Angriff (im selben Schritt entstanden) · t Beginn der Ankündigung, end letztes Bild · ph Bossphase · from Abstand der Mündung vom Träger ·
      x, y, a Lage · tele Sekunden angekündigt · hot Sekunden gefährlich · start Versatz im ersten gefährlichen Bild gegen das
-     letzte der Ankündigung · move, turn größte Abweichung davon, solange er gefährlich ist · trail Spuren der Railgun an dieser Stelle. alien = Spuren ohne Strahl. */
+     letzte der Ankündigung · move, turn größte Abweichung davon, solange er gefährlich ist · trail Spuren der Railgun an dieser Stelle. alien = Spuren ohne Strahl,
+     ende = Zeit des letzten Bilds: Eine Ansage, die dort noch läuft, hatte ihren Strahl noch vor sich. */
   function watch(idx, seed, hz, sec, make, each) {
     const G = SP.game, keep = SP.rng, dt = 1 / hz, rows = [], seen = new Map(), trails = new Set(); let n = seed >>> 0, alien = 0;
     SP.rng = function () { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; };
@@ -33,7 +34,7 @@
         if (r) r.trail = 1; else alien++;
       });
     }
-    G.stop(); SP.rng = keep; return { rows: rows, alien: alien };
+    const ende = S.t; G.stop(); SP.rng = keep; return { rows: rows, alien: alien, ende: ende };
   }
   /* Ganzer Bosskampf: 14 s je Phase, um seed versetzt; am Ende die letzte Zerstörungsstufe */
   SP.strahlProbe = function (id, seed, hz) {
@@ -60,7 +61,7 @@
     r.rows.forEach(function (b, i) {
       if (b.from > reach) say(b, 'kommt nicht aus dem Träger');
       if (b.hot && b.tele < 0.45) say(b, 'nicht angekündigt');
-      if (!b.hot && b.end - b.t > b.warn - 0.05) say(b, 'angekündigt, aber kein Strahl');
+      if (!b.hot && b.end < r.ende && b.end - b.t > b.warn - 0.05) say(b, 'angekündigt, aber kein Strahl');
       if (b.hot && (b.start > 8 || (!b.sweep && (b.turn > 0.001 || b.move > still)))) say(b, 'nicht an der angekündigten Stelle (' + Math.max(b.start, b.move).toFixed(0) + ' px)');
       if (b.hot && b.trail !== (SP.buildWeapon(b.w + ':1').rail && !b.sweep ? 1 : 0)) say(b, b.trail + ' Spuren');
       const twin = r.rows.filter(function (o) { return o.g === b.g; });

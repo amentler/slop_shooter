@@ -53,10 +53,10 @@
          jeder Schuss im Zickzack läuft – Geröll und letztes Plattenpaar – Narziss, der selbst mit Platten und Ebenbild kämpft. */
       id: 'spiegelmeer', name: 'Mirror Sea', boss: 'narziss', tint: '#7fe3ff',
       desc: 'A frozen sea of mirror floes: every shot bounces once, including your own. Narcissus loves only his likeness.',
-      hpMul: 5, dmgMul: 10, bossDmg: 0.28, creditMul: 52, reward: 80000, first: 100000, druck: { every: 2.7, boss: 4.1, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      hpMul: 5, dmgMul: 10, bossDmg: 0.28, creditMul: 52, reward: 80000, first: 100000, druck: { every: 9, boss: 9, art: ['jagd'] },
       stages: [
         {
-          name: 'Drift Ice', welt: 0, druck: { every: 4, boss: 5, art: ['flanke', 'jagd', 'peilung'] }, guard: { type: 'schuetze', name: 'Ice Warden', arm: 'photonenlanze:6', hp: 2600, cr: 10000, way: 'acht', call: 'spiegler', every: 7 },
+          name: 'Drift Ice', welt: 0, druck: { every: 9, boss: 10, art: ['jagd'] }, guard: { type: 'schuetze', name: 'Ice Warden', arm: 'photonenlanze:6', hp: 2600, cr: 10000, way: 'acht', call: 'spiegler', every: 7 },
           terrain: [
             { kind: 'spiegel', t: 7, x: 0.5, w: 110, a: 50, speed: 60 },
             { kind: 'spiegel', t: 18, x: 0.25, w: 110, a: 50, speed: 60 }, { kind: 'spiegel', t: 18, x: 0.75, w: 110, a: -50, speed: 60 },
@@ -100,7 +100,7 @@
          Waffen – die Dämmerung zwingt zur Wahl der Seite – Janus, der beides zugleich ist. */
       id: 'zwielicht', name: 'Twilight', boss: 'janus', tint: '#ff8f5a',
       desc: 'A planet that always shows its sun the same side: solar storms, then night, then dusk. Janus has two faces.',
-      hpMul: 7, dmgMul: 12.4, bossDmg: 0.55, creditMul: 81, reward: 132000, first: 165000, druck: { every: 2.7, boss: 3.7, art: ['peilung', 'flanke', 'jagd', 'zange'] },
+      hpMul: 7, dmgMul: 12.4, bossDmg: 0.55, creditMul: 81, reward: 132000, first: 165000, druck: { every: 9, boss: 9, art: ['jagd'] },
       stages: [
         {
           name: 'Day Side', welt: 0, guard: { type: 'panzer', name: 'Sun Servant', arm: 'napalm:7', hp: 4200, cr: 16500, way: 'kreuz', call: 'glutling', every: 5 },
