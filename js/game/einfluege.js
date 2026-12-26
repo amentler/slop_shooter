@@ -44,8 +44,9 @@
 
   /* ---------- Gelände ---------- */
   /* Liegt (x, y) mit Radius r in dt Sekunden im Gelände, das heute im Bild ist? Alles Gelände zieht gerade nach unten. */
-  function belegt(x, y, r, dt) {
+  function belegt(x, y, r, dt, ohneTor) {
     for (const b of G.S.ter) {
+      if (b.kind === 'schott') { if (!ohneTor && !b.bruch && Math.abs(y - b.y - b.w.tempo * dt) < b.h / 2 + r + 6) { const o = sys.schottOffen(b, r, dt, dt); if (!o || x < o[0] || x > o[1]) return true; } continue; }
       const v = b.speed * dt;
       if (b.kind === 'rock') { const dx = x - b.x, dy = y - b.y - v, z = b.r + r; if (dx * dx + dy * dy < z * z) return true; }
       else if (b.kind === 'plattform') { if (Math.abs(x - b.x) < b.w / 2 + Math.abs(b.hub || 0) + r && Math.abs(y - b.y - v) < b.h / 2 + r) return true; }
@@ -56,8 +57,8 @@
     return false;
   }
   /* Ist die ganze Bahn aller Mitglieder frei, wenn sie nach warn Sekunden losfliegen? */
-  function frei(d, liste, warn) {
-    if (!G.S.ter.some(function (b) { return b.kind !== 'einflug' && b.speed; })) return true;
+  function frei(d, liste, warn, ohneTor) {
+    if (!G.S.ter.some(function (b) { return b.kind === 'schott' || b.kind !== 'einflug' && b.speed; })) return true;
     const v = tempo(), r = SP.ENEMIES[d.typ].r + 4;
     return liste.every(function (q) {
       let x = q.x, y = q.y, t = warn + q.nach / v;
@@ -65,7 +66,7 @@
         const a = BAHN[d.bahn](u, q); if (a === null) return true;
         x += Math.cos(a) * q.s * 14; y += Math.sin(a) * 14; t += 14 / v;
         if (y > V.H * 0.62 || x < -40 || x > W + 40) return true;
-        if (x > -10 && x < W + 10 && belegt(x, y, r, t)) return false;
+        if (x > -10 && x < W + 10 && belegt(x, y, r, t, ohneTor)) return false;
       }
       return true;
     });
@@ -99,9 +100,10 @@
       if (!b.liste) {
         if ((b.warte += dt) < E.warte && voll()) return;
         if (b.probe > S.t) return;
+        const ohneTor = b.warte > E.warteTor;   // länger wartet keiner auf ein Tor: Er kommt und hält davor (mech-schott-gegner.js)
         const h0 = d.hoch || E.bahn[d.bahn].hoch || 0;
-        for (const h of h0 ? [0, 0.06, -0.06, 0.12, 0.18] : [0]) { const l = h0 + h < 0.06 ? null : mitglieder(d, h0 + h); if (l && frei(d, l, b.warn)) { b.liste = l; break; } }
-        if (!h0 && !b.liste) { const l = mitglieder(d, 0); if (frei(d, l, 0)) b.liste = l; }
+        for (const h of h0 ? [0, 0.06, -0.06, 0.12, 0.18] : [0]) { const l = h0 + h < 0.06 ? null : mitglieder(d, h0 + h); if (l && frei(d, l, b.warn, ohneTor)) { b.liste = l; break; } }
+        if (!h0 && !b.liste) { const l = mitglieder(d, 0); if (frei(d, l, 0, ohneTor)) b.liste = l; }
         if (!b.liste) { b.probe = S.t + 0.25; return; }
       }
       b.t += dt; const weg = (b.t - b.warn) * tempo();
@@ -137,7 +139,7 @@
     if (b.i >= d.n) { b.dead = true; return; }
     if (!b.i && (b.warte += dt) < E.warte && voll()) return;
     /* nie zugleich mit etwas, das selbst eine Stelle im Feld vorschreibt, und höchstens drei Bahnen */
-    if (S.ter.some(function (q) { return q.kind === 'sturm' || q.kind === 'biss' || q.kind === 'tor' || q.kind === 'peilung'; }) || S.ter.filter(function (q) { return q.kind === 'spur'; }).length > 2) { b.nt = 0.2; return; }
+    if (S.ter.some(function (q) { return q.kind === 'sturm' || q.kind === 'biss' || q.kind === 'tor'; }) || S.ter.filter(function (q) { return q.kind === 'spur'; }).length > 2) { b.nt = 0.2; return; }
     const w = sys.ansage(null, SP.TERRAIN.renner.warn, 'voll'), x = spalte(cap(heckOrt(d, b.i) * W, 26, W - 26), w);
     if (x === null) { b.nt = 0.2; return; }
     b.i++; b.nt = E.heck.every; sys.spur(x, d.typ, null, { halten: E.heck.halten, ruhig: true, zahm: zahm });

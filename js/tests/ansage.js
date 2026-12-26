@@ -136,7 +136,7 @@
     SP.LEVELS.forEach(function (L, i) { const c = SP.ARMS.carry[L.stufe - 1]; Object.keys(c).forEach(function (typ) { if (SP.ENEMIES[typ].solid !== 'turret') c[typ].slice(1).forEach(function (a) { fall(typ + ' ' + a, i, stell(typ, typ === 'querlaeufer' ? 40 : 200, 90, a)); }); }); });
     const M9 = SP.missionIdx('treibjagd'), M10 = SP.missionIdx('herzwerk'); [0, 2, M10].forEach(function (i) {
       fall('stachel', i, stell('stachel', 150, 40)); fall('mine', i, function (sys, S, D) { D.spawnEnemy('mine', 200, SP.gfx.view.H - 260); });   // auf jeder Höhe gleich weit über dem Schiff
-      ['flanke', 'zange', 'peilung', 'jagd'].forEach(function (a) { fall(a, i ? i : 1, function (sys, S, D) { D.spawnEnemy('panzer', 200, 60); D.update(1 / 60); sys.druckStart[a](S.p); }, 6); });
+      ['flanke', 'zange', 'jagd'].forEach(function (a) { fall(a, i ? i : 1, function (sys, S, D) { D.spawnEnemy('panzer', 200, 60); D.update(1 / 60); sys.druckStart[a](S.p); }, 6); });
       fall('koppler', i, function (sys, S, D) { D.spawnEnemy('koppler', 100, 420); D.spawnEnemy('koppler', 300, 420); }, 14);
     });
     fall('hetzer', M9, stell('hetzer', 40, 0)); fall('hetzer', M10, stell('hetzer', 360, 0)); fall('zahnling', M10, stell('zahnling', 200, 90)); fall('welpe', M9, stell('welpe', 200, 100), 14);

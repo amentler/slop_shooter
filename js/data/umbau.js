@@ -20,12 +20,12 @@
                  abschießen: schaden an Goliath (mal hpMul, nur solange es hängt), sein Turm steht lahm Sekunden still. Danach fällt es mit tempo auf die Stelle zu, an der das Schiff gerade ist,
                  seitlich höchstens mit quer; am Schiff kostet es eigen (mal dmgMul). warn = so lange blinkt es vor dem Fall
        hydra     alle = Sekunden zwischen zwei Bissen von unten, vor = Ansage der Bahn, hoch = so weit kommt der Kopf (Anteil der Feldhöhe), halt = so lange bleibt er offen, mal = Schaden darin
-       leviathan offen, zu = Sekunden der Rippen, mal = Schaden durch die Lücke ins Herz
+       leviathan offen, zu = Sekunden der Rippen, mal = Schaden durch die Lücke ins Herz, eile = um so viel kürzer sind die Pausen zwischen Sonarring und Maulstrahl (0,1: Uhr läuft 1,1-mal so schnell)
        arachne   ab, alle = Sekunden bis zur ersten und zwischen zwei gesponnenen Mauern */
   SP.ZUGABE = {
     goliath: { ab: 2.5, alle: 7.5, halt: 4, warn: 1, lahm: 6, schaden: 330, eigen: 10, tempo: 115, quer: 60 },
     hydra: { ab: 6, alle: 10, vor: 1.2, hoch: 0.52, halt: 2.2, mal: 2, dmg: 12 },
-    leviathan: { offen: 4.2, zu: 3.2, fahrt: 0.5, mal: 2.2 },
+    leviathan: { offen: 4.2, zu: 3.2, fahrt: 0.5, mal: 2.2, eile: 0.1 },
     arachne: { ab: 9, alle: 24 }
   };
   /* Schild normaler Gegner und Wächter (Felder: js/game/schild.js) */
@@ -34,6 +34,10 @@
      korona = Anteil, den ein Brocken vom Schild eines Bosses oder Wächters nimmt, eigen = am Schiff (mal dmgMul), loch = Ort des Lochs (Anteile des Felds) */
   SP.BROCKEN = { name: 'Falling Rock', vor: 1.3, flug: 1.5, r: 24, schaden: 60, korona: 0.4, eigen: 5, loch: [0.5, 0.17] };
   SP.TERRAIN.warn.brocken = 'ROCKFALL';
+
+  /* Jede Mission hat ihre eigenen Gegner (GEGNER.md 3.5): vier bis sechs Typen, davon ein bis zwei als Masse, dazu einzelne Begleiter. Vier Plätze warten auf neue Typen; bis sie da sind,
+     steht hier ein vorhandener. Zum Einsetzen genügt die Kennung in dieser Zeile, danach Zahl und Lohn der Wellen nachrechnen (die Neuen haben mehr Leben). */
+  const WYRMLING = 'bollwerk', ANGLER = 'hueter', CUCKOO = 'spalter', WINDUP = 'bollwerk';
 
   SP.UMBAU = {
     /* 1: Treibstofftanks. Erst einzeln neben Drohnen, dann eine Kette mitten in Schützen; Goliath trägt sie neben seinen Türmen und lässt sie fallen. */
@@ -72,11 +76,12 @@
           ] }
       ]
     }),
-    /* 4: Schließtore. Erst eins mit offener Gasse, dann Tore im Takt in einem Gang, dann beides eng hintereinander. Leviathans Rippen öffnen und schließen genauso.
+    /* 4: Schließtore. Etappe 1: Ist das Tor zu, ist es zu; wer gleich losfliegt, kommt durch. Etappe 2: Tore im Takt in einem Gang, dann zwei eng hintereinander, auch ohne zweiten Weg. Leviathans Rippen öffnen und schließen genauso.
        Hier hält ein Boss zum ersten Mal den stärksten Stoff besser aus; dafür hat Leviathan etwas weniger Leben (1,52 statt 1,6, BALANCE.md 33). */
     zitadelle: bau('zitadelle', {
-      desc: 'The enemy fortress shuts its gates in your face. Rush through or take the green lane. The Leviathan waits inside.',
-      stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.46, bossEndlos: 0.42, bossHp: 1.52, bossGeld: 12000, creditMul: 27, reward: 38000, first: 9000, druck: { every: 4.6, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
+      desc: 'The enemy fortress shuts its gates in your face. See one closing? Go now or hit steel. The Leviathan waits inside.',
+      ohneLinie: true,   // Zielschüsse der Gegner ohne gezeichnete Linie: Das Rohr bleibt kurz stehen, dann schießt es
+      stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.46, bossEndlos: 0.42, bossHp: 1.52, bossGeld: 12000, creditMul: 27, reward: 38000, first: 9000, druck: { every: 9.2, boss: 9.2, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: alt('zitadelle').stages[0].name, dmg: 1.3, guard: wache('zitadelle', 0, { arm: 'ion:3', hp: 1700, cr: 4500 }),
           einfluege: [[7, 'quer', 'jaeger', 4, 'l'], [18, 'heck', 'drone', 3, 'treppe'], [27, 'sturz', 'jaeger', 5, 'r'], [40, 'heck', 'jaeger', 2, 'rand'], [45, 'zange', 'drone', 6, 'b']],
@@ -101,51 +106,70 @@
     /* 6: Mauern. Geröll, dann eine einzelne Mauer, der Wall mit Geschütz und an seinem Ende Nyx, der Rivale (js/data/rivale.js), zuletzt Mauern zwischen Minen. Arachne spinnt sie zwischen sich und das Schiff. */
     guertel: bau('guertel', {
       desc: 'A mined asteroid belt, sealed off by walls. Break the cracked plates. And keep moving: someone very fast is hunting here.',
-      stufe: 6, hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.68, bossEndlos: 0.42, bossHp: 3, bossGeld: 33000, creditMul: 42, reward: 135000, first: 22000, druck: { every: 5, boss: 5, art: ['jagd', 'flanke', 'zange', 'peilung'] },
+      stufe: 6, hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.68, bossEndlos: 0.42, bossHp: 3, bossGeld: 33000, creditMul: 40, reward: 135000, first: 22000, druck: { every: 10, boss: 10, art: ['jagd'] },
       stages: [
         { name: alt('guertel').stages[0].name, dmg: 1.4, guard: wache('guertel', 0, { arm: 'schrot:5', hp: 3000, zeit: 15, cr: 6100 }),
-          einfluege: [[7, 'quer', 'jaeger', 4, 'r'], [18, 'heck', 'drone', 3, 'treppe'], [32, 'schraeg', 'jaeger', 4, 'l'], [41, 'heck', 'jaeger', 2, 'schiff']],
+          einfluege: [[18.5, 'heck', 'drone', 3, 'treppe'], [28, 'schwenk', 'schuetze', 2, 'r'], [47, 'keil', 'stachel', 5, 0.5]],
           terrain: [{ kind: 'meteore', t: 9, dur: 13, every: 1.1, size: [14, 28], fest: 0.25, speed: [55, 85] }, { kind: 'mauer', t: 27, stufe: 1 }, { kind: 'plattform', t: 38, x: 0.26, w: 100, h: 44, speed: 62, color: '#ffb84d', guns: [[-27, 20], [27, 20]] }],
-          waves: [[1, 'jaeger', 8, 0.28, 's'], [5, 'querlaeufer', 4, 0.5, 'v'], [13, 'minenleger', 1, 0, 0.5], [17, 'drone', 14, 0.15, 'r'], [23, 'schuetze', 4, 0.45, 's'], [30, 'drone', 6, 0.3, 's'], [35, 'minenleger', 2, 1, 'v'], [40, 'kamikaze', 9, 0.25, 'r'], [44, 'jaeger', 6, 0.3, 'z']] },
+          /* Dangler nur dort, wo in den nächsten zehn Sekunden keine Mauer und keine Plattform durch ihre Fäden fährt; Puffer gern neben Minen, ihre Stacheln zünden sie */
+          waves: [[1, 'puffer', 4, 0.8, 's'], [4.5, 'schuetze', 3, 0.6, 's'], [8.5, 'dangler', 3, 0.8, 's'], [13, 'minenleger', 1, 0, 0.5], [16, 'puffer', 3, 0.8, 'r'], [17, 'mine', 4, 0.4, 'r'], [20.5, 'koppler', 2, 1.4, 'v'], [24, 'schuetze', 3, 0.5, 's'],
+            [30, 'stachel', 5, 0.4, 'z'], [33, 'elster', 1, 0, 0.2], [35, 'minenleger', 2, 1, 'v'], [40, 'puffer', 4, 0.7, 's'], [44.5, 'dangler', 3, 0.7, 'z']] },
         { name: 'The Bulwark', dmg: 1.2, guard: { type: 'nyx', name: 'Nyx', stufe: 5, hp: 4600, zeit: 18, cr: 9000 },   // der Rivale zum ersten Mal: Er flieht und lässt eine Waffe fallen
-          einfluege: [[6, 'zange', 'jaeger', 4, 'b'], [30, 'heck', 'jaeger', 3, 'treppe'], [39, 'bogen', 'drone', 5, 'l']],
+          einfluege: [[8, 'schwenk', 'schuetze', 2, 'l'], [30, 'heck', 'drone', 3, 'treppe'], [41, 'keil', 'stachel', 4, 0.5]],
           terrain: [{ kind: 'mauer', t: 9, stufe: 1 }, { kind: 'mauer', t: 21, stufe: 2 }, { kind: 'mauer', t: 43, stufe: 2, tempo: 60 }],
-          waves: [[1, 'querlaeufer', 6, 0.4, 'v'], [4, 'spalter', 3, 0.7, 's'], [14, 'schuetze', 4, 0.5, 's'], [17, 'bollwerk', 1, 0, 0.5], [27, 'drone', 14, 0.15, 'r'], [33, 'panzer', 2, 0.9, 'v'], [37, 'kamikaze', 9, 0.24, 'r'], [46, 'jaeger', 6, 0.35, 's'], [52, 'schuetze', 4, 0.4, 'v']] },
+          waves: [[1, 'koppler', 2, 1.2, 'v'], [5, 'puffer', 4, 0.7, 's'], [13, 'schuetze', 3, 0.5, 's'], [17, 'minenleger', 1, 0, 0.5], [24.5, 'puffer', 3, 0.7, 's'], [25, 'mine', 3, 0.5, 's'], [28, 'stachel', 5, 0.35, 'z'],
+            [33, 'dangler', 4, 0.6, 's'], [36, 'schuetze', 3, 0.5, 'v'], [39, 'minenleger', 1, 0, 0.5], [41, 'elster', 1, 0, 0.8], [46, 'puffer', 4, 0.7, 'z'], [49, 'koppler', 1, 0, 0.5], [52, 'schuetze', 3, 0.4, 's']] },
         { name: alt('guertel').stages[1].name, dmg: 1.1,
-          einfluege: [[4, 'schraeg', 'jaeger', 4, 'r'], [15, 'heck', 'jaeger', 3, 'treppe'], [33, 'schwenk', 'schuetze', 3, 'l']],
+          einfluege: [[10, 'schwenk', 'schuetze', 3, 'r'], [25, 'heck', 'drone', 3, 'treppe'], [38, 'keil', 'stachel', 4, 0.4]],
           terrain: [{ kind: 'meteore', t: 5, dur: 12, every: 0.9, size: [16, 36], fest: 0.35, speed: [55, 90] }, { kind: 'mauer', t: 22, stufe: 1, tempo: 60 }, { kind: 'mauer', t: 36, stufe: 2 }],
-          waves: [[1, 'spalter', 4, 0.6, 's'], [7, 'minenleger', 3, 1, 'v'], [12, 'kamikaze', 8, 0.25, 'r'], [18, 'bollwerk', 2, 0.8, 'v'], [26, 'drone', 16, 0.12, 's'], [30, 'panzer', 2, 0.8, 'v'], [34, 'querlaeufer', 6, 0.4, 'v'], [41, 'minenleger', 2, 0.8, 'v'], [45, 'jaeger', 8, 0.25, 'z']] }
+          waves: [[1, 'koppler', 2, 1.2, 'v'], [5, 'mine', 4, 0.4, 's'], [6, 'puffer', 4, 0.7, 's'], [8, 'minenleger', 2, 1, 'v'], [11.5, 'dangler', 3, 0.7, 's'], [16, 'schuetze', 3, 0.5, 's'], [20, 'elster', 1, 0, 0.8], [23, 'puffer', 4, 0.6, 'z'],
+            [27, 'stachel', 6, 0.35, 'z'], [30, 'schuetze', 4, 0.5, 'v'], [34, 'koppler', 2, 1.6, 'v'], [39, 'minenleger', 2, 0.8, 'v'], [40, 'puffer', 5, 0.6, 's'], [44, 'schuetze', 4, 0.4, 's'], [48, 'dangler', 4, 0.6, 's']] }
       ]
     }),
     /* 8: Schilde. Stiller Anflug, dann einzelne Träger, dann Gruppen, dann ein Wächter mit Schild. Brocken stürzen auf gezeigter Bahn ins Loch und zerschlagen jeden Schild, durch den sie fliegen.
        Erebos trägt die Korona. */
     schlund: bau('schlund', {
       desc: 'Everything falls into the hole. The guards wear shields: lasers break them, falling rocks smash them.',
-      stufe: 8, hpMul: 7.5, dmgMul: 12.5, bossDmg: 0.5, bossEndlos: 0.37, bossHp: 2, bossGeld: 99000, creditMul: 74, reward: 360000, first: 58000, druck: { every: 5, boss: 6, art: ['flanke', 'jagd', 'zange', 'peilung'] },
-      schilde: [{ panzer: 1 }, { panzer: 1, schuetze: 2, bollwerk: 1, guard: 1 }, { panzer: 1, schuetze: 2, jaeger: 3, spalter: 2, bollwerk: 2 }],
+      stufe: 8, hpMul: 7.5, dmgMul: 12.5, bossDmg: 0.5, bossEndlos: 0.37, bossHp: 2, bossGeld: 99000, creditMul: 61, reward: 360000, first: 58000, druck: { every: 10, boss: 12, art: ['jagd'] },
+      schilde: [{ panzer: 1 }, { panzer: 1, brutschiff: 2, guard: 1 }, { panzer: 1, brutschiff: 1, glutling: 4 }],
       stages: [
-        { name: alt('schlund').stages[0].name, dmg: 1.1, druck: { every: 7, boss: 6, art: ['flanke', 'jagd'] }, guard: wache('schlund', 0, { arm: 'gauss:7', hp: 6500, zeit: 17, cr: 15000 }),
-          einfluege: [[24, 'quer', 'jaeger', 4, 'l'], [36, 'heck', 'jaeger', 2, 'rand'], [47, 'zange', 'drone', 4, 'b']],
+        { name: alt('schlund').stages[0].name, dmg: 1.1, druck: { every: 14, boss: 12, art: ['jagd'] }, guard: wache('schlund', 0, { arm: 'gauss:7', hp: 6500, zeit: 17, cr: 15000 }),
+          einfluege: [[25, 'keil', 'glutling', 5, 0.5], [36, 'heck', 'drone', 2, 'rand'], [45, 'kette', 'glutling', 4, 0.3]],
           /* die ersten zwanzig Sekunden: nur Geröll, das vorbeizieht, und ein einzelner Schildträger am Ende */
           terrain: [{ kind: 'meteore', t: 3, dur: 15, every: 1.7, size: [14, 32], fest: 0.3, speed: [45, 65] }, { kind: 'brocken', t: 25, n: 1, every: 3 }, { kind: 'brocken', t: 37, n: 2, every: 2.6 }, { kind: 'brocken', t: 49, n: 2, every: 2.2 }],
-          waves: [[13, 'jaeger', 4, 0.6, 's'], [21, 'panzer', 1, 0, 0.5], [28, 'querlaeufer', 6, 0.42, 'v'], [32, 'panzer', 2, 1.2, 'v'], [38, 'schuetze', 4, 0.5, 's'], [43, 'spalter', 3, 0.7, 's'], [46, 'panzer', 2, 0.8, 'v'], [51, 'kamikaze', 9, 0.25, 'r']] },
+          waves: [[13, 'glutling', 5, 0.6, 's'], [21, 'panzer', 1, 0, 0.5], [23, WYRMLING, 1, 0, 0.5], [28, 'kamikaze', 6, 0.5, 'r'], [32, 'panzer', 2, 1.2, 'v'], [33.5, ANGLER, 1, 0, 0.5], [38, 'glutling', 6, 0.35, 's'], [40, WYRMLING, 2, 0.8, 'v'], [42, 'brutschiff', 1, 0, 0.5],
+            [46, 'panzer', 2, 0.8, 'v'], [50, 'glutling', 7, 0.3, 'z']] },
         { name: alt('schlund').stages[1].name, dmg: 0.72, guard: wache('schlund', 1, { arm: 'breit:5', hp: 5000, zeit: 14, cr: 15000, every: 8.5 }),
-          einfluege: [[8, 'schraeg', 'jaeger', 4, 'r'], [38, 'quer', 'jaeger', 4, 'r'], [46, 'heck', 'jaeger', 2, 'schiff']],
+          einfluege: [[8, 'keil', 'glutling', 5, 0.5], [38, 'kette', 'glutling', 4, 0.7], [46, 'heck', 'drone', 2, 'schiff']],
           terrain: [
             { kind: 'brocken', t: 8, n: 3, every: 2 },
             { kind: 'gang', t: 17, speed: 80, step: 110, color: '#ff7a5a', walls: [[0.1, 0.1], [0.26, 0.12], [0.3, 0.26], [0.14, 0.32], [0.28, 0.3], [0.32, 0.14], [0.14, 0.14]], guns: [[1, 'l'], [2, 'r'], [3, 'r'], [4, 'l']] },
             { kind: 'brocken', t: 40, n: 4, every: 1.8 }
           ],
-          waves: [[1, 'schuetze', 4, 0.5, 's'], [6, 'panzer', 3, 0.7, 's'], [11, 'bollwerk', 2, 0.8, 'v'], [20, 'drone', 10, 0.25, 0.5], [25, 'stachel', 4, 0.7, 0.5], [30, 'kamikaze', 7, 0.3, 0.5], [36, 'panzer', 3, 0.6, 's'], [40, 'schuetze', 4, 0.4, 'v'], [44, 'spalter', 4, 0.5, 's'], [49, 'panzer', 2, 0.6, 'v']] },
+          waves: [[1, 'glutling', 6, 0.35, 's'], [5, 'panzer', 2, 0.8, 'v'], [6.5, ANGLER, 1, 0, 0.5], [11, 'brutschiff', 1, 0, 0.5], [14, WYRMLING, 1, 0, 0.3], [20, 'glutling', 7, 0.35, 0.5], [26, WYRMLING, 1, 0, 0.5], [30, 'glutling', 6, 0.35, 0.5],
+            [35, 'panzer', 2, 0.6, 'v'], [37, 'hueter', 2, 1, 'v'], [40, 'kamikaze', 6, 0.4, 'r'], [42, WYRMLING, 2, 0.8, 'v'], [45, 'brutschiff', 2, 1, 'v'], [49, 'panzer', 2, 0.6, 'v']] },
         { name: alt('schlund').stages[2].name, dmg: 0.95,
-          einfluege: [[5, 'aufstieg', 'jaeger', 4, 'b'], [17, 'heck', 'jaeger', 3, 'treppe'], [33, 'welle', 'drone', 5, 'l']],
+          einfluege: [[6, 'kette', 'glutling', 5, 0.6], [17, 'heck', 'drone', 3, 'treppe'], [34, 'keil', 'glutling', 5, 0.4]],
           terrain: [{ kind: 'brocken', t: 6, n: 3, every: 1.8 }, { kind: 'brocken', t: 20, n: 4, every: 1.5 }, { kind: 'brocken', t: 35, n: 5, every: 1.3 }, { kind: 'brocken', boss: 12, wieder: 21, n: 2, every: 2.2 }],
-          waves: [[1, 'jaeger', 9, 0.28, 's'], [5, 'panzer', 3, 0.6, 's'], [10, 'schuetze', 5, 0.4, 'v'], [14, 'brutschiff', 1, 0, 0.5], [19, 'spalter', 5, 0.5, 's'], [22, 'bollwerk', 3, 0.6, 's'], [27, 'querlaeufer', 7, 0.38, 'v'], [31, 'panzer', 4, 0.5, 's'], [36, 'schuetze', 6, 0.35, 's'], [40, 'stachel', 5, 0.5, 'r'], [43, 'jaeger', 10, 0.22, 'z']] }
+          waves: [[1, 'glutling', 7, 0.35, 's'], [5, 'panzer', 3, 0.6, 's'], [8, 'hueter', 2, 0.6, 'v'], [10, 'kamikaze', 6, 0.4, 'r'], [12, WYRMLING, 3, 0.6, 's'], [14, 'brutschiff', 1, 0, 0.5], [19, 'glutling', 7, 0.3, 'z'], [23, WYRMLING, 3, 0.7, 's'], [25, ANGLER, 1, 0, 0.5],
+            [28, 'kamikaze', 7, 0.3, 's'], [32, 'panzer', 3, 0.5, 's'], [36, 'brutschiff', 2, 0.8, 'v'], [39, 'glutling', 6, 0.35, 'r'], [41, WYRMLING, 3, 0.5, 's'], [44, 'panzer', 2, 0.8, 'v'], [45, 'glutling', 8, 0.25, 'z']] }
       ]
     }),
     /* 11: das Finale der alten Kampagne mit dem Lohn dieses Platzes (GELDKURVE.md), etwas weniger Schaden seit die Aegis schwächer ist (BALANCE.md 30).
        Seit Kronos den stärksten Stoff besser aushält, hat er weniger Leben und trifft härter: Der Kampf bleibt unter 70 s, wird aber nicht leichter (BALANCE.md 33). */
-    herzwerk: Object.assign({}, alt('herzwerk'), { dmgMul: 23, wand: 0.6, bossHp: 0.7, bossDmg: 0.3, creditMul: 200, reward: 1080000, first: 160000 })
+    herzwerk: Object.assign({}, alt('herzwerk'), { dmgMul: 23, wand: 0.6, bossHp: 0.7, bossDmg: 0.3, creditMul: 200, reward: 1080000, first: 160000,
+      stages: alt('herzwerk').stages.map(function (s, i) { return Object.assign({}, s, { waves: [
+        [
+          [1, 'zahnling', 5, 0.5, 's'], [6, 'koppler', 2, 1.4, 'v'], [11, CUCKOO, 4, 0.5, 's'], [15, 'bollwerk', 2, 0.8, 'v'], [19, 'zahnling', 5, 0.4, 'z'], [23, 'stachel', 5, 0.5, 'r'], [28, 'zahnling', 5, 0.35, 's'],
+          [32, 'koppler', 2, 1.4, 'v'], [36, WINDUP, 2, 0.8, 'v'], [41, CUCKOO, 5, 0.4, 'z'], [45, 'stachel', 5, 0.4, 's'], [49, 'zahnling', 4, 0.4, 's']
+        ], [
+          [1, 'zahnling', 5, 0.4, 's'], [6, 'bollwerk', 2, 0.8, 'v'], [10, CUCKOO, 4, 0.5, 's'], [14, 'koppler', 2, 1.4, 'v'], [18, 'zahnling', 5, 0.4, 'z'], [23, 'stachel', 5, 0.5, 'r'], [31, CUCKOO, 4, 0.4, 's'],
+          [35, WINDUP, 2, 0.8, 'v'], [38, 'zahnling', 4, 0.4, 'z'], [43, 'koppler', 2, 1.4, 'v'], [47, 'stachel', 5, 0.4, 's']
+        ], [
+          [1, 'koppler', 2, 1.4, 'v'], [4, 'zahnling', 5, 0.4, 's'], [9, 'stachel', 4, 0.5, 'r'], [13, 'bollwerk', 2, 0.8, 'v'], [18, CUCKOO, 5, 0.4, 'z'], [22, 'koppler', 2, 1.4, 'v'], [26, WINDUP, 2, 0.8, 'v'],
+          [29, 'zahnling', 5, 0.4, 's'], [34, 'stachel', 5, 0.4, 'z']
+        ]
+      ][i] }); }) })
   };
 
   /* Endgegner der Mission 8 (SP.KAMPAGNE.schlundBoss in js/data/kampagne.js): 'erebos' oder 'nyx'. Nyx kommt mit Waffen der Beutestufe dieser Mission und Leben für

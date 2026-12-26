@@ -80,6 +80,7 @@
       e.rippT -= dt; if (e.rippT <= 0) { e.offen = !e.offen; e.rippT = e.offen ? q.offen : q.zu; if (e.offen) SP.audio.play('ansage', { d: 0.4, vol: 0.3 }); }
       e.rippe = cap(e.rippe + (e.offen ? dt : -dt) / q.fahrt, 0, 1);
       const s = e.seg[1], o = e.herz; o.x = s.X; o.y = s.Y; o.dreh = s.a; o.offen = e.rippe; o.zu = e.rippe < 0.6; o.r = o.R = s.r * 0.9 * Z + 7;
+      if (e.st === 0 && e.w) e.t1 -= dt * q.eile;   // Ausgleich für die selteneren Geschütze am Rand: seine eigenen Angriffe folgen dichter, die Ansagen bleiben gleich lang
     },
 
     arachne: function (e, dt, S, q) {

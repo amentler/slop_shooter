@@ -51,6 +51,19 @@
     ok('X Zange: jede Bahn hat ihr eigenes Geschütz', flug(6, function (D, S, p) {
       setz(S, 200, 520); sys.druckStart.zange(p); const l = kanone(S); lauf(D, R.zange + 0.3, function (s) { s.p.inv = 1; }); const n = S.ebeams.length; sys.kill(l[0]); lauf(D, 0.1); return l.length >= 2 && n === l.length && S.ebeams.length === n - 1;
     }));
+    /* Wer flanke und zange hat: nur Missionen 2, 4 und 5, höchstens halb so oft wie bis zum 26.12.2026 (alle 4,3 s und mehr), auch in Zusatzeinsätzen, Sondereinsätzen und im Endlosmodus (Platz im alten Zehnerplan) */
+    const seite = function (d) { return !!d && d.art.some(function (a) { return a === 'flanke' || a === 'zange'; }); }, falsch = [], mit = [], stoer = []; let gejagt = 0;
+    const pruef = function (L, nr, wo) { SP.stagesOf(L).concat(L).forEach(function (s) { const d = s.druck; if (!d) return; if (d.art.some(function (a) { return !sys.druckStart[a]; }) || (seite(d) && (nr > 5 || d.every < 8.6 || (d.boss && d.boss < 8.6)))) falsch.push(wo + ' ' + L.id); else if (seite(d) && mit.indexOf(wo + nr) < 0) mit.push(wo + nr); }); };
+    LV.forEach(function (L, i) { pruef(L, i + 1, 'M'); }); SP.ZUSATZ.forEach(function (L) { pruef(L, 99, 'Z'); }); SP.ENDLOS_REIHE.forEach(function (L, i) { pruef(L, i + 1, 'E'); }); SP.EINSAETZE.forEach(function (z) { pruef(z.karte, z.m + 1, 'S'); });
+    ok('X Geschütze vom Bildrand nur in den Missionen 2 bis 5 und selten, ab Mission 6 nirgends (' + mit.join() + ')' + (falsch.length ? ': ' + falsch.join(', ') : ''), !falsch.length && mit.join() === 'M2,M4,M5,E2,E3,S4');
+    SP.missionen().forEach(function (L, idx) { SP.stagesOf(L).forEach(function (s, st) {
+      if (!s.druck || seite(s.druck)) return;
+      flug(idx, function (D, S, p) {
+        S.L.druck = Object.assign({}, s.druck, { every: 1.5 }); S.t = 5; D.spawnEnemy('panzer', 200, 60);
+        lauf(D, 20, function (s) { s.p.inv = 1; s.enemies.forEach(function (e) { e.hp = e.maxhp; if (!e.def.rand) { e.x = 200; e.y = 90; } }); if (s.ter.some(function (b) { return b.kind === 'lauer'; })) gejagt++; if (kanone(s).length || s.ebeams.some(function (b) { return b.style === 'thread'; })) stoer.push(L.id + ' ' + st); });
+      });
+    }); });
+    ok('X ab Mission 6 kommt im Flug nur noch die Jagd, kein Geschütz vom Bildrand und kein Strahl von oben' + (stoer.length ? ': ' + stoer.slice(0, 5).join(', ') : ''), !stoer.length && gejagt > 0 && Object.keys(sys.druckStart).sort().join() === 'flanke,jagd,zange');
     ok('X Zielsuche nimmt nahe Gegner und Bosse vor dem Randgeschütz', flug(5, function (D, S) {
       const e = D.spawnEnemy('randgeschuetz', 0, 400), d = D.spawnEnemy('drone', 200, 300), r = sys.zielRang; const ohne = r(e, 100) === 400 && r(d, 100) === 100; S.boss = d; const mit = r(e, 100) === 1600; S.boss = null; return ohne && mit;
     }));
@@ -81,11 +94,11 @@
     }); };
     let l0 = {}; const schlecht = []; let gaenge = 0;
     SP.missionen().forEach(function (L, idx) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) {
-      if (d.kind !== 'gang') return; gaenge++; const r = enge(idx, d, ''), q = enge(idx, d, 'tot'), x = enge(idx, d, 'eis');
+      if (d.kind !== 'gang') return; if (R.enge.missionen.indexOf(L.id) < 0) { const n = enge(idx, d, ''); if (n.max) schlecht.push(L.id + ' hat Randgeschütze'); return; } gaenge++; const r = enge(idx, d, ''), q = enge(idx, d, 'tot'), x = enge(idx, d, 'eis');
       if (r.paar !== 2 || r.max !== 2 || !r.oben || !r.wand || r.sprung || r.zugleich || !r.lagen || !r.weich || r.prall || r.fremd || !r.leer) schlecht.push(L.id + ' ' + JSON.stringify(r));
       if (q.spaet) schlecht.push(L.id + ' schießt nach dem Abschuss'); if (!x.wand || !x.leer) schlecht.push(L.id + ' eingefroren');
     }); }); });
-    ok('X Engen: zwei Geschütze kommen mit der Wand, schießen nie zugleich, keins springt oder verschwindet; zerstört herrscht Ruhe' + (schlecht.length ? ': ' + schlecht.join(' | ') : ''), gaenge >= 5 && !schlecht.length);
+    ok('X Engen: zwei Geschütze kommen mit der Wand, schießen nie zugleich, keins springt oder verschwindet; zerstört herrscht Ruhe' + (schlecht.length ? ': ' + schlecht.join(' | ') : ''), gaenge >= 1 && !schlecht.length);
     ok('X in der Enge so zäh wie ein Elitegegner, in der Wand nicht angreifbar, Sog und Rückstoß bewegen es nicht', flug(6, function (D, S, p) {
       setz(S, 60, 600); sys.druckStart.flanke(p); const e = kanone(S)[0]; lauf(D, 0.2); sys.damage(e, 1e6); const zu = !e.dead && sys.zielRang(e, 1) === Infinity; lauf(D, 0.7); const x = e.x, h = e.hp; sys.damage(e, 1); const auf = e.hp < h && !e.zu;
       const elite = SP.ENEMIES.schuetze.hp * SP.ARMS.elite.hp, z = e.def.hp * R.enge.leben; return zu && auf && Math.abs(e.x - x) < 0.5 && z > elite * 0.8 && z < elite * 1.3;

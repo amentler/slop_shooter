@@ -123,7 +123,6 @@
     const k = Math.min(1, b.t / b.warn);
     art.glow(c, b.x + Math.cos(b.a) * 12 * b.k, b.y + Math.sin(b.a) * 12 * b.k, 5 + 9 * k, '#ff5a78', b.k * (0.4 + 0.6 * k));
   };
-  D.peilung = function () {};   // zeigt sich nur über seine Strahlen
 
   /* ---------- Glutfleck ---------- */
   part('glut', 36, 36, function (c) {

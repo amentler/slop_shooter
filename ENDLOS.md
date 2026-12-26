@@ -145,7 +145,7 @@ an das Budget an (0,6- bis 1,5-fach, Abstand mindestens 0,1 s). Neue Missionen u
 B(G) = 12 + 4 × (G − 1), höchstens 34 je Sekunde. Zum Vergleich gerechnet aus `levels.js`: Mission 1 hat 12, Mission 2 23, Mission 3 als dichteste 34.
 
 **Entlastung:** Etappe 3 des Laufs hat 3,5 % weniger Gegner, als das Budget ergibt (`SP.ENDLOS.entlasten`). Sie fehlen in Druck und Schluss, Flanken zuerst: Dort trafen
-Angriffe von der Seite auf die Strahlen von oben, und die Ersatzgruppe folgt ohne Pause. Randdruck, Einnahmen und alle anderen Etappen bleiben unverändert.
+Angriffe von der Seite auf die Strahlen von oben (Randdruck; seit dem 26.12.2026 ohne Strahlen von oben, Geschütze vom Bildrand nur noch selten in Etappen aus Mission 2 und 4), und die Ersatzgruppe folgt ohne Pause. Einnahmen und alle anderen Etappen bleiben unverändert.
 
 | Rolle | Typen | Regel |
 |---|---|---|

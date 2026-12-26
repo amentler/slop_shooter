@@ -39,9 +39,9 @@
     geschuetz:   { name: 'Gun',   hp: 60, r: 12, speed: 0,   ai: 'turret',  credits: 22, color: '#ff5a4d', solid: 'turret', gun: { every: 2.4, speed: 165, turn: 2.2, dmg: 16, r: 6, hit: { push: 0.6 } } },
     /* Randgeschütz (js/game/druck.js): fährt vom Seitenrand herein, zeigt seine Schusslinie, feuert eine Kette, bleibt kurz stehen und zieht ab.
        rand: ein – Sekunden sichtbar vor der Linie (zange: bei den drei Bahnen), bleibt – Sekunden nach dem letzten Schuss, aus – Herein- und Hinausfahren, ragt – so weit
-       steht seine Mitte im Bild; enge: Paar in einem Gang – leben mal hp, ab Station der Wand, halt Bildhöhe, takt Sekunden zwischen den Einsätzen beider; das Schiff kommt bis 14 an den Rand und hat es damit vor der Mündung. Nur Kleinstbetrag, kein Abschuss der Bilanz. */
+       steht seine Mitte im Bild; enge: Paar in einem Gang – missionen: nur dort, leben mal hp, ab Station der Wand, halt Bildhöhe, takt Sekunden zwischen den Einsätzen beider; das Schiff kommt bis 14 an den Rand und hat es damit vor der Mündung. Nur Kleinstbetrag, kein Abschuss der Bilanz. */
     randgeschuetz: { name: 'Edge Gun', hp: 30, r: 13, speed: 0, ai: 'rand', credits: 36, color: '#ff4d6e', rand: { ein: 0.85, zange: 0.8, bleibt: 1.2, aus: 0.75, ragt: 22,
-      enge: { leben: 2.6, ab: [1.05, 1.7], halt: [0.34, 0.46], takt: 2.8, warn: 0.8, kette: 3 } } },
+      enge: { missionen: ['zitadelle'], leben: 2.6, ab: [1.05, 1.7], halt: [0.34, 0.46], takt: 2.8, warn: 0.8, kette: 3 } } },
     /* Elster: Diebin. Fliegt zum nächsten kleinen Upgrade, greift es und flieht nach oben; abgeschossen oder entkommen lässt sie es zurück (nie Waffen). */
     elster:      { name: 'Magpie',     hp: 26, r: 15, speed: 125, ai: 'thief',   credits: 24, color: '#cfd6ff' },
     /* Koppler: zwei Knoten, dazwischen ein Lichtbogen (on Sekunden an, off aus); fällt einer, stürzt der andere harmlos ab. */

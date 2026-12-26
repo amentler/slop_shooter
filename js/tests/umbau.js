@@ -43,7 +43,7 @@
       ok('U Arachne spinnt eine Mauer, nie zwei zugleich', a1 && m === 1); stop();
 
       /* ---------- Schildträger und Brocken ---------- */
-      D = start('schlund', false, 1); S = D.S; const e = sys.spawnEnemy('panzer', 260, 300), f = sys.spawnEnemy('schuetze', 60, 200), f2 = sys.spawnEnemy('schuetze', 340, 120); [e, f, f2].forEach(function (x) { x.def = Object.assign({}, x.def, { speed: 0, ai: '', fire: null }); x.arm = null; x.hp = x.maxhp = 1e5; });
+      D = start('schlund', false, 1); S = D.S; const e = sys.spawnEnemy('panzer', 260, 300), f = sys.spawnEnemy('brutschiff', 60, 200), f2 = sys.spawnEnemy('brutschiff', 340, 120); [e, f, f2].forEach(function (x) { x.def = Object.assign({}, x.def, { speed: 0, ai: '', fire: null }); x.arm = null; x.hp = x.maxhp = 1e5; });
       D.update(1 / 60); const s1 = e.sch > 0 && !(f.sch > 0) && f2.sch > 0; sys.baustein({ kind: 'brocken', n: 1, every: 1 }); S.p.x = S.p.tx = 30; S.p.y = S.p.ty = 700; const vor = e.sch;
       let zeit = 0; const t0 = S.t, s2 = lauf(D, 6, function (S) { S.p.inv = 1; zeit = S.t - t0; return !(e.sch > 0); }), s3 = lauf(D, 4, function (S) { S.p.inv = 1; return !S.ter.some(function (q) { return q.kind === 'brocken'; }); });
       ok('U Schlund: jeder n-te trägt einen Schild; der Brocken kommt nach der Ansage (' + zeit.toFixed(1) + ' s), zerschlägt ihn und verschwindet ' + [s1, s2, s3], s1 && vor > 0 && s2 && s3 && zeit > SP.BROCKEN.vor); stop();

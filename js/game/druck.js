@@ -4,10 +4,11 @@
      (in Engen ruhen sie: dort sitzt je Seite ein Randgeschütz an der Wand, sys.engeStart)
      flanke   Randgeschütz am näheren Seitenrand, zielt mit Vorhalt, rastet ein und feuert eine Kette
      zange    drei Randgeschütze mit waagerechten Bahnen abwechselnd von links und rechts, eine davon durch das Schiff
-     peilung  drei senkrechte Strahlen nacheinander dort, wohin das Schiff gerade fliegt
      jagd     Kette mit Vorhalt vom Boss oder von einem Gegner im oberen Feld
+   flanke und zange gibt es nur in den Missionen 2, 4 und 5 und dort selten (Auftraggeber, 26.12.2026), ab Mission 6 nirgends mehr; Strahlen von oben (peilung) sind gestrichen.
+   Im Bosskampf kommen beide von festen Plätzen, deren Geschütze ihren Schaden behalten und zerstört fortbleiben: js/game/druck-boss.js.
    Randgeschütze sind Gegner (Typ randgeschuetz): Wer eins vor dem Feuern zerstört, dem bleibt der Angriff erspart; Eis, Elektro und
-   Blendung halten seine Uhr an. peilung und jagd stehen als Körper in S.ter und haben kein Gerät, das wie ein Ziel aussieht.
+   Blendung halten seine Uhr an. jagd steht als Körper in S.ter und hat kein Gerät, das wie ein Ziel aussieht.
    Alles ist vorher zu sehen: Grundzeit SP.DRUCK.warn (ab Mission 7 spaet.warn), gekürzt nach SP.ANSAGE; danach folgt die Linie dem Schiff nicht mehr. */
 (function () {
   'use strict';
@@ -33,12 +34,13 @@
     const e = sys.spawnEnemy('randgeschuetz', s < 0 ? -20 : W + 20, y);
     e.brood = true; return Object.assign(e, { s: s, y0: y, ang: s < 0 ? 0 : Math.PI, q: 0, ein: e.def.rand.ein, warn: zeit().warn, fest: zeit().fest, n: Q.kette, kette: Q.kette, nt: 0, auf: 0, zu: true }, o);
   }
-  /* Engen (Gelände gang): je Seite ein Geschütz, das mit der Wand von oben ins Bild kommt, dann auf seiner Höhe bleibt und an der Wand entlangfährt.
+  /* Engen (Gelände gang) der Missionen in enge.missionen: je Seite ein Geschütz, das mit der Wand von oben ins Bild kommt, dann auf seiner Höhe bleibt und an der Wand entlangfährt.
      Beide schießen abwechselnd, nie zusammen; ist eins zerstört, bleibt sein Einsatz still. Endet die Enge, fährt es in die Wand ein.
      Solange sie da sind (oder waren), ruht der übrige Druck: Zerstören macht den Rest der Enge ruhig. */
   sys.engeStart = function (b) {
-    if (!G.S.L.druck) return;
-    const E = SP.ENEMIES.randgeschuetz.rand.enge, s0 = SP.rng() < 0.5 ? -1 : 1;
+    const E = SP.ENEMIES.randgeschuetz.rand.enge;
+    if (!G.S.L.druck || E.missionen.indexOf(G.S.L.id) < 0) return;
+    const s0 = SP.rng() < 0.5 ? -1 : 1;
     b.wache = [0, 1].map(function (i) {
       const e = geschuetz(i ? -s0 : s0, -80, { enge: b, ab: E.ab[i], halt: E.halt[i], auf: 1, q: 1, ein: 1e9, n: 0, kette: E.kette, folgt: true, warn: Math.max(sys.ansage(null, E.warn), zeit().warn) });
       e.brood = false; e.hp = e.maxhp = e.hp * E.leben; e.ang = Math.PI / 2; return e;
@@ -106,7 +108,6 @@
       const s = SP.rng() < 0.5 ? -1 : 1, m = p.y > V.H - V.bot - Q.gasse / 2 ? -1 : SP.rng() < 0.5 ? 0 : -1;   // eine Bahn liegt auf der Höhe des Schiffs
       for (let i = 0; i < 3; i++) { const q = (i % 2 ? -s : s), y = p.y + (m + 1 - i) * Q.gasse; if (y > V.H * 0.36 && y < V.H - 12) geschuetz(q, y, { ein: SP.ENEMIES.randgeschuetz.rand.zange, n: Q.kette - 1, kette: Q.kette - 1 }); }
     },
-    peilung: function () { put({ kind: 'peilung', n: 3, nt: 0, warn: zeit('voll').warn }); },
     jagd: function () {
       const S = G.S; let e = S.boss && !S.boss.dead ? S.boss : null;
       if (!e) for (const o of S.enemies) if (!o.dead && !o.def.solid && !o.def.rand && o.y > 30 && o.y < V.H * 0.4 && (!e || o.r > e.r)) e = o;
@@ -129,15 +130,6 @@
       } else b.dead = true;
     }
   };
-  K.peilung = {
-    step: function (b, dt) {
-      const S = G.S, p = S.p; b.nt -= dt;
-      if (b.nt > 0) return;
-      if (!b.n-- || p.dead || S.over) { b.dead = true; return; }
-      b.nt = Q.folge;
-      sys.eBeam({ style: 'thread', color: '#ff5a78', half: Q.strahl, warn: b.warn, fire: 0.22, dmg: Q.dmgStrahl, x: cap(p.x + p.vx * b.warn * 0.5, 14, W - 14), y: 0, a: Math.PI / 2, len: V.H + 60 });
-    }
-  };
   /* Aufruf je Bild aus updateTerrain */
   sys.druck = function (dt) {
     const S = G.S, D = S.L.druck, boss = S.boss && !S.boss.dead;
@@ -147,9 +139,9 @@
     S.druckT -= dt;
     if (S.druckT > 0) return;
     /* Im Sonnensturm und bei vollem Feld wartet er: dort ist der Weg schon vorgegeben */
-    if (S.eb.length > Q.voll || S.ter.some(function (b) { return b.kind === 'sturm' || b.kind === 'wand' || b.kind === 'biss' || b.kind === 'lauer' || b.kind === 'peilung' || (b.kind === 'spur' && b.o.ruhig); }) || S.enemies.some(function (o) { return o.def.rand && gerade(o); })) { S.druckT = 0.3; return; }
+    if (S.eb.length > Q.voll || S.ter.some(function (b) { return b.kind === 'sturm' || b.kind === 'wand' || b.kind === 'biss' || b.kind === 'lauer' || (b.kind === 'spur' && b.o.ruhig); }) || S.enemies.some(function (o) { return o.def.rand && gerade(o); })) { S.druckT = 0.3; return; }
     const art = D.art[S.druckI++ % D.art.length];
-    S.druckT = START[art](S.p) === false ? 0.3 : (boss ? D.boss : D.every) * (0.85 + 0.3 * SP.rng());
+    S.druckT = START[art](S.p) === false ? 0.3 : (boss ? D.boss * sys.druckPause() : D.every) * (0.85 + 0.3 * SP.rng());
   };
-  sys.druckStart = START;   // für den Selbsttest
+  sys.druckStart = START; sys.randGeschuetz = geschuetz;   // für druck-boss.js und die Selbsttests
 })();
