@@ -16,16 +16,18 @@
         2: { name: 'medium', satz: 'two walls, the second one carries a turret', mauern: 2, abstand: 260, riss: 45, dick: 130, tempo: 55, geschuetz: 1 }
       }
     },
-    /* Schließtor: gasse = Breite der immer offenen Gasse am Rand, kante = hier endet die feste Wand und schlägt der Flügel an, mitte = Öffnung des Takttors,
-       streifen = Feldhöhe (Anteil), ab der die Streifen blinken, vor = so lange vor der Fahrt, fahrt = Sekunden bis zu (nicht kürzer: Rechnung in MECHANIKEN.md 3.2),
+    /* Schließtor: gasse = Breite der Gasse am Rand, die nur mit gasse: 1 in der Zeile offen bleibt (dann auch ram), kante = hier endet die feste Wand und schlägt der Flügel an, mitte = Öffnung des Takttors,
+       streifen = Feldhöhe (Anteil), ab der die Streifen blinken, vor = so lange vor der Fahrt, fahrt = Sekunden bis zu (nicht kürzer: Rechnung in MECHANIKEN.md 3.2), ohne Gasse höchstens
+       so lang, dass es vor dem Startplatz des Schiffs zu ist; stoss = Preis des Aufpralls ohne Gasse (Klasse in SP.RAMM), bruch = so lange liegen die Trümmer, hinweis = zweite Zeile der Ansage,
        takt: vor = so früh ist es offen, bevor es den Startplatz des Schiffs erreicht; muenzen, geld = Münzen hinter der Öffnung und Grundwert je Münze */
     schott: {
-      name: 'Closing Gate', typ: 'schott', h: 24, gasse: 76, kante: 200, mitte: 120, streifen: 0.25, vor: 1, ram: 8, muenzen: 5, geld: 8,
+      name: 'Closing Gate', typ: 'schott', h: 24, gasse: 76, kante: 200, mitte: 120, streifen: 0.25, vor: 1, ram: 8, stoss: 'mittel', bruch: 0.9, muenzen: 5, geld: 8, hinweis: 'Fly through before it shuts',
+      gegner: { sicht: 2.4, seite: 230, durch: 90 },   // Gegner vor dem Tor (js/game/mech-schott-gegner.js): so viele Sekunden vorher drehen sie zur Öffnung, seitlich höchstens so schnell, hindurch mindestens so schnell
       takt: { offen: 2.8, fahrt: 0.6, zu: 1.2, vor: 0.4 },
       stufen: {
-        1: { name: 'single', satz: 'one gate, a green lane stays open', tore: 1, abstand: 0, tempo: 60, fahrt: 4 },
+        1: { name: 'single', satz: 'one gate, fly through before it shuts', tore: 1, abstand: 0, tempo: 60, fahrt: 4 },
         2: { name: 'pulsing', satz: 'opens and closes in a steady rhythm', tore: 1, abstand: 0, tempo: 60, takt: 1 },
-        3: { name: 'double', satz: 'two gates, lanes on opposite sides', tore: 2, abstand: 320, tempo: 60, fahrt: 4 }
+        3: { name: 'double', satz: 'two gates, openings on opposite sides', tore: 2, abstand: 320, tempo: 60, fahrt: 4 }
       }
     },
     /* Treibstofftanks: scharf = ab dieser Feldhöhe (Anteil) zu treffen, lunte = Sekunden vom Treffer bis zur Explosion, radius = gezeichneter Wirkungskreis, schaden = an Gegnern (mal hpMul), eigen = am Schiff (mal dmgMul),

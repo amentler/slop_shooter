@@ -66,10 +66,10 @@
           ] }
       ]
     }),
-    /* 4: Schließtore. Erst eins mit offener Gasse, dann Tore im Takt in einem Gang, dann beides eng hintereinander. Leviathans Rippen öffnen und schließen genauso.
+    /* 4: Schließtore. Etappe 1: Ist das Tor zu, ist es zu; wer gleich losfliegt, kommt durch. Etappe 2: Tore im Takt in einem Gang, dann zwei eng hintereinander mit Gasse. Leviathans Rippen öffnen und schließen genauso.
        Hier hält ein Boss zum ersten Mal den stärksten Stoff besser aus; dafür hat Leviathan etwas weniger Leben (1,52 statt 1,6, BALANCE.md 33). */
     zitadelle: bau('zitadelle', {
-      desc: 'The enemy fortress shuts its gates in your face. Rush through or take the green lane. The Leviathan waits inside.',
+      desc: 'The enemy fortress shuts its gates in your face. See one closing? Go now or hit steel. The Leviathan waits inside.',
       stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.46, bossEndlos: 0.42, bossHp: 1.52, bossGeld: 12000, creditMul: 27, reward: 38000, first: 9000, druck: { every: 4.6, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: alt('zitadelle').stages[0].name, dmg: 1.3, guard: wache('zitadelle', 0, { arm: 'ion:3', hp: 1700, cr: 4500 }),
@@ -84,7 +84,7 @@
           terrain: [
             { kind: 'gang', t: 9, speed: 60, step: 120, color: '#ff9ac4', walls: [[0.08, 0.08], [0.14, 0.1], [0.1, 0.16], [0.14, 0.14], [0.16, 0.1], [0.1, 0.14], [0.14, 0.14], [0.08, 0.08]], guns: [[1, 'l'], [5, 'r'], [6, 'l']] },
             { kind: 'schott', t: 13, stufe: 2 }, { kind: 'schott', t: 19, stufe: 2 }, { kind: 'schott', t: 25, stufe: 2 },
-            { kind: 'schott', t: 48, stufe: 3, abstand: 260 }
+            { kind: 'schott', t: 48, stufe: 3, abstand: 260, gasse: 1 }
           ],
           waves: [
             [1, 'jaeger', 8, 0.28, 's'], [4, 'panzer', 2, 0.8, 'v'], [15, 'drone', 6, 0.4, 0.5], [21, 'kamikaze', 5, 0.5, 0.5], [27, 'drone', 8, 0.3, 0.5],
