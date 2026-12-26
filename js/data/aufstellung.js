@@ -16,7 +16,7 @@
   const karte = function (e, mehr) { const B = ALT[e.m]; return Object.assign({}, B, { stages: undefined, terrain: [], einfluege: [], tempo: 1, kulisse: B.id, stufe: e.m + 1 }, e.karte, mehr); };
   const satz = einsatz(SP.EINSAETZE, 'ez-morgenstern'), bild = einsatz(SP.PROBEN, 'spiegelbild');
   SP.MISSION = {
-    schleich: Object.assign({}, SP.SCHLEICH, { stufe: 3, konzept: true, frei: 3, creditMul: 3.4, muenze: 1400, friede: 14000, reward: 25000, first: 6000, gabe: 'glimmer' }),
+    schleich: Object.assign({}, SP.SCHLEICH, { stufe: 3, konzept: true, frei: 3, creditMul: 3.4, muenze: 1000, friede: 14000, reward: 25000, first: 6000, gabe: 'glimmer' }),
     'ez-morgenstern': karte(satz, { id: 'ez-morgenstern', desc: 'Five borrowed weapons, all to be charged. Fenris pauses after each attack.',
       leih: 'ez-morgenstern', konzept: true, stufe: 5, dmgMul: 5.6, boss: 'fenris', bossHp: 0.17, bossDmg: 1.35, bossGeld: 20000, creditMul: 37, reward: 72000, first: 14000, gabe: 'leihwaffe' }),
     kernschmelze: Object.assign({}, SP.KERNWERK, { stufe: 7, dmgMul: 10, bossDmg: 0.8, bossHp: 30000, konzept: true, reward: 240000, first: 36000, gabe: 'kuehler', desc: 'Every shot heats the reactor. Take out the missile launchers, dodge the rest.' }),

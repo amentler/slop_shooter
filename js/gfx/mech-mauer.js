@@ -31,6 +31,7 @@
   });
 
   art.enemy.platte = function (c, e, t, fl) {
+    if (e.look) { art.enemy[e.look](c, e, t, fl); return; }   // Gestalt einer Welt, z. B. Fels der Schlafenden Riesen (js/gfx/koloss.js)
     const art0 = e.platte || 'dick', k = e.hp / e.maxhp;
     if (art0 === 'riss') {
       art.put(c, 'platte-riss-' + (k > 0.66 ? 1 : k > 0.33 ? 2 : 3), 0, 0, 0, 1, 1, fl);
@@ -49,7 +50,7 @@
       const k = b.t / b.warn; c.globalAlpha = 0.25 + 0.35 * k; c.fillStyle = '#ff5a78'; c.fillRect(0, 0, W, 5 + 5 * k);
       c.strokeStyle = '#ffd6de'; c.lineWidth = 3; c.globalAlpha = 0.6 + 0.4 * Math.sin(t * 14); c.beginPath();
       for (let i = 0; i < 5; i++) { const x = (i + 0.5) * W / 5, y = 76 + 6 * Math.sin(t * 9); c.moveTo(x - 11, y); c.lineTo(x, y + 9); c.lineTo(x + 11, y); } c.stroke();
-    } else if (b.pl && b.y > -10) { c.fillStyle = '#03040b'; c.globalAlpha = 0.35; for (let i = 0; i < b.pl.length; i++) if (!b.pl[i].dead) c.fillRect(i * W / 5 + 2, b.y + 14, W / 5 - 4, 6); }
+    } else if (b.pl && !b.w.look && b.y > -10) { c.fillStyle = '#03040b'; c.globalAlpha = 0.35; for (let i = 0; i < b.pl.length; i++) if (b.pl[i] && !b.pl[i].dead) c.fillRect(i * W / 5 + 2, b.y + 14, W / 5 - 4, 6); }
     c.globalAlpha = 1;
   };
 })();

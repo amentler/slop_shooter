@@ -94,6 +94,8 @@ dicke Platte, hinter der eine Kiste schimmert. Bis dahin hält die Mauer das Feu
 | **Ausweg 2, Rammen** | Jede Platte zerbricht bei Berührung und kostet einmal 8 × `dmgMul`. Das ist die vorhandene Rammregel (`enemies.js` 315–322) mit `ram: 8`. |
 | Belohnung | Wer die Rissplatte selbst zerstört, bekommt ihre Münzen; zerbröckelt sie, gibt es nichts. Hinter der Beuteplatte liegt eine Kiste mit kleinem Drop. |
 
+**Mit Öffnung.** `offen: [0, 1]` lässt diese Platten weg (0 links bis 4 rechts): keine Rissplatte, keine Kiste, man umfliegt die Mauer. `look: 'fels'` gibt ihr eine andere Gestalt. So steht sie in den Schlafenden Riesen.
+
 „Durchschießen **muss**" ist damit weich ausgelegt: Schießen ist der schnelle und einträgliche Weg, Warten der langsame. Hart ausgelegt säße ein überhitztes Schiff fest.
 
 | Startwerte [V] | leicht (G 2,5–4) | mittel (G 4–7) | schwer (ab G 7) |

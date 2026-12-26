@@ -1,5 +1,6 @@
 /* Mauer (MECHANIKEN.md 3.1, Werte: SP.MECH.mauer): fünf Platten senken sich über die ganze Breite. Eine hat Risse und bricht schnell; sonst zerbröckelt sie
    von selbst, bevor die Mauer das Schiff erreicht. Jede Platte zerbricht auch beim Rammen, das kostet je Mauer höchstens einmal ram × dmgMul.
+   Mit offen: [Spalten] fehlen dort Platten; dann hat keine Risse, und man umfliegt die Mauer durch die Öffnung (Schlafende Riesen).
    Die Platten sind Gegner (Typ platte), damit jede Waffenform sie trifft. Der Körper in S.ter bewegt sie und hält die Schüsse der Gegner auf. */
 (function () {
   'use strict';
@@ -9,7 +10,7 @@
 
   function platte(b, i) {
     const S = G.S, art = i === b.riss ? 'riss' : i === b.kiste ? 'kiste' : 'dick', e = sys.spawnEnemy('platte', (i + 0.5) * BREIT, b.y);
-    e.def = Object.assign({}, e.def, { credits: M.geld[art], rest: art === 'kiste' ? 'kiste' : null }); e.host = b; e.platte = art; e.nr = i;
+    e.def = Object.assign({}, e.def, { credits: M.geld[art], rest: art === 'kiste' ? 'kiste' : null }); e.host = b; e.platte = art; if (b.w.look) e.look = 'platte_' + b.w.look; e.nr = i;
     e.hp = e.maxhp = (art === 'riss' ? b.w.riss : b.w.dick) * S.L.hpMul; e.z = 1; e.r = e.R = 15; e.mvx = 0; e.mvy = b.w.tempo; sys.setHits(e, [[-26, 0, 14], [0, 0, 14], [26, 0, 14]]);
     return e;
   }
@@ -26,9 +27,9 @@
       if (!b.pl) {
         if (b.y < -20) return;
         const sp = cap(Math.floor(S.p.x / BREIT), 0, M.n - 1);   // Rissplatte: höchstens eine neben der Spalte des Schiffs
-        b.riss = w.x !== undefined ? cap(Math.floor(w.x * M.n), 0, M.n - 1) : cap(sp + Math.floor(SP.rng() * 3) - 1, 0, M.n - 1);
-        b.kiste = (b.riss + 2 + Math.floor(SP.rng() * 2)) % M.n;   // nie direkt daneben
-        b.pl = []; for (let i = 0; i < M.n; i++) b.pl.push(platte(b, i));
+        if (!w.offen) b.riss = w.x !== undefined ? cap(Math.floor(w.x * M.n), 0, M.n - 1) : cap(sp + Math.floor(SP.rng() * 3) - 1, 0, M.n - 1);
+        if (!w.offen) b.kiste = (b.riss + 2 + Math.floor(SP.rng() * 2)) % M.n;   // nie direkt daneben
+        b.pl = []; for (let i = 0; i < M.n; i++) b.pl.push(w.offen && w.offen.indexOf(i) >= 0 ? null : platte(b, i));
         if (w.geschuetz && b.nr === w.mauern - 1) {
           let i = (b.riss + (b.riss < M.n / 2 ? 1 : -1) + M.n) % M.n; if (i === b.kiste) i = (b.riss + (b.riss < M.n / 2 ? -1 : 1) + M.n) % M.n;
           const g = sys.addGun(b.pl[i], 0, 9); g.def = Object.assign({}, g.def, { nah: nah, mech: true });   // rammt nicht selbst: Es zählt die Platte, auf der es sitzt
@@ -49,7 +50,7 @@
     const S = G.S, p = S.p; if (e.dead || p.dead || S.over || p.skill === 'phase' || !sys.near(e, p.x, p.y, 9 * SP.SIZE.ship)) return;
     const q = e.type === 'platte' ? e : e.host; if (!q || q.dead) return;
     const b = q.host;
-    if (p.skill !== 'schild' && !(b && b.gerammt) && p.inv <= 0) { sys.hurt(M.ram * S.L.dmgMul, { wer: 'Wall', hit: { push: 0.4 } }, 0, 1); if (b) b.gerammt = true; }
+    if (p.skill !== 'schild' && !(b && b.gerammt) && p.inv <= 0) { sys.hurt(M.ram * S.L.dmgMul * (S.L.wand || 1), { wer: 'Wall', hit: { push: 0.4 } }, 0, 1); if (b) b.gerammt = true; }
     sys.kill(q);
     if (e !== q) e.dead = e.gone = true;
   }
