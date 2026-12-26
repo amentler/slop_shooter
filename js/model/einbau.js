@@ -125,9 +125,10 @@
     return made(c, o.q, fresh, slot, a, b, null);
   };
   /* Forschen: a und b (Kennungen) probieren. Kostet und verbraucht nichts. Gültig: das Rezept ist für immer entdeckt (fresh =
-     eben erst). Ungültig: nur die Meldung, die Paarung bleibt als probiert vermerkt. */
+     eben erst). Ungültig: nur die Meldung, die Paarung bleibt als probiert vermerkt. Mit einer vollen Waffe (why 'voll') ist es kein Versuch: nichts wird vermerkt. */
   A.research = function (a, b) {
     if (!SP.isPart(a) || !SP.isPart(b)) return { ok: false, why: 'none' };
+    if (a !== b && (SP.voll(a) || SP.voll(b))) return { ok: false, why: 'voll' };
     const id = a === b ? a : SP.fusionOf(a, b), s = SP.save;
     s.used = [b, a].concat(s.used || []).filter(function (x, i, l) { return l.indexOf(x) === i; }).slice(0, 12);
     if (!id) { SP.noteTried(a, b); SP.commit(); return { ok: false, why: 'nofusion', text: 'Combination not possible' }; }

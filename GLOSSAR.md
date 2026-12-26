@@ -60,6 +60,8 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | Waffenplatz | weapon slot |
 | Fassung | Mount |
 | Kanzel | Cockpit |
+| Teil (Baustein einer Waffe) | part |
+| volle Waffe (nichts verbindet sich mehr mit ihr) | full |
 | Basiswaffe | basic weapon |
 | kombinierte Waffe | combined weapon |
 | Geräte | Gear |

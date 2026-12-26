@@ -244,7 +244,7 @@
       const c = SP.combine(comb.k, comb.b), e = SP.MODULES[c.id];
       return '<div class="card detail kombi wahl" id="ws-detail" style="--tint:' + esc(e.color) + '"><button class="x" data-act="combineOff" aria-label="Cancel">✕</button><canvas class="wicon" data-k="' + esc(c.key) + '" width="96" height="96"></canvas><p role="status"><b>' + e.name + '</b><br>' + wname(comb.k) + ' + ' + wname(comb.b) + '</p>' + UI.bench.mixHtml(comb.k, comb.b, 'lager') + '</div>';
     }
-    return '<div class="card detail kombi" id="ws-detail" style="--tint:' + esc(d.color) + '"><canvas class="wicon" data-k="' + esc(comb.k) + '" width="96" height="96"></canvas><p role="status"><b>' + d.name + ' + ?</b><br>Tap a second weapon</p>' + btn('combineOff', '', 'Cancel') + '</div>';
+    return '<div class="card detail kombi" id="ws-detail" style="--tint:' + esc(d.color) + '"><canvas class="wicon" data-k="' + esc(comb.k) + '" width="96" height="96"></canvas><p role="status"><b>' + d.name + ' + ?</b><br>' + (SP.voll(SP.parseKey(comb.k).id) ? UI.bench.vollText(SP.parseKey(comb.k).id) : 'Tap a second weapon') + '</p>' + btn('combineOff', '', 'Cancel') + '</div>';
   }
   /* Drei Anzeigen des Schiffs ohne Zahlen: Wucht aller Waffen, Hitze gegen Kühlung, Energie gegen Bedarf. names = mit Beschriftung */
   function gauges(st, ws, names) {

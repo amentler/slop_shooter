@@ -419,6 +419,35 @@
   SP.weaponIds = function () { return ALL.concat(FUENF); };
   SP.fuenfer = function () { return FUENF.slice(); };
 
+  /* ---------- Teile einer Waffe ----------
+     Gezählt wird, was beim Weiterbauen zählt: Laser und Flammenwerfer sind ein Teil, der Energiestrahl darin verschwindet neben allem anderen.
+       SP.teileZahl(id)   so viele Teile hat sie
+       SP.teileMax(id)    so viele kann sie haben: vier, mit Suchdrohnen fünf. Dass eine Signaturwaffe aus ihr entsteht, zählt erst, wenn der Spieler deren
+                          Rezept kennt – sonst wäre es ein Tipp
+       SP.voll(id)        keine andere Waffe verbindet sich mehr mit ihr (vier Teile allein heißen das nicht: manche nehmen noch Suchdrohnen oder tauschen
+                          den Energiestrahl gegen den Laser)
+       SP.zuViele(a, b)   geht nur wegen der Zahl der Teile nicht: { n, max, drohne } – zusammen n, erlaubt max; drohne = als fünftes Teil gehen nur Suchdrohnen. Sonst null */
+  const bits = function (m) { let n = 0; if (m === (BIT.flamme | BIT.strahl)) return 1; for (; m; m &= m - 1) n++; return n; };
+  const EINZEL = ALL.filter(function (id) { return M[id].einzel; }), PLATZ = {};
+  SP.teileZahl = function (id) { return bits(norm(MASK[id])); };
+  const platz = function (id) {
+    if (SP.has(PLATZ, id)) return PLATZ[id];
+    const p = PLATZ[id] = { max: Math.max(4, SP.teileZahl(id)), voll: true, sig: [] };
+    ALL.concat(FUENF).forEach(function (x) {
+      const r = SP.fusionOf(id, x); if (!r) return;
+      p.voll = false; if (EINZEL.indexOf(r) >= 0) p.sig.push(r); else if (SP.teileZahl(id) > 3) p.max = Math.max(p.max, SP.teileZahl(r));
+    });
+    return p;
+  };
+  SP.voll = function (id) { return SP.teileZahl(id) > 3 && platz(id).voll; };
+  SP.teileMax = function (id) { return SP.teileZahl(id) < 4 ? 4 : platz(id).sig.reduce(function (n, r) { return SP.knows(r) ? Math.max(n, SP.teileZahl(r)) : n; }, platz(id).max); };
+  SP.zuViele = function (a, b) {
+    const m = norm(MASK[a] | MASK[b]), n = bits(m), max = Math.max(SP.teileMax(a), SP.teileMax(b));
+    if (SP.fusionOf(a, b) || (raw(a) && raw(b)) || n < 5 || m === norm(MASK[a]) || m === norm(MASK[b]) || (m & BIT.flamme && m & BIT.eis)) return null;
+    const drohne = n === 5 && !(m & BIT.drohne) && [a, b].some(function (x) { return SP.teileZahl(x) === 4 && SP.fusionOf(x, 'drohne'); });
+    return n > max || drohne ? { n: n, max: max, drohne: !!drohne } : null;
+  };
+
   /* Raketen gibt es nicht mehr. Waffen aus alten Spielständen werden umgewandelt: der Raketenwerfer in die Fusion aus
      Energieblase und Flammenwerfer, eine Raketen-Fusion in ihre Waffe ohne den Raketen-Anteil. Andere Kennungen bleiben. */
   SP.migrateId = function (id) {
