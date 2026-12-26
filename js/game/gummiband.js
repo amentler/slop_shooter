@@ -10,16 +10,15 @@
   const ding = function (d) { return !!(d.solid || d.rand || d.ai === 'mine'); };
 
   function gilt(S) { return !S.test && !S.endlos && !S.hilfe && S.L.id !== 'mech' && !SP.RESISTENZ.ohne.some(function (k) { return S.L[k]; }) && !(S.ship && S.ship.leih); }
-  const terrain0 = sys.initTerrain, wellen0 = sys.updateWaves;
-  sys.initTerrain = function () {
+  const terrain0 = G.huelle('initTerrain', function () {
     terrain0(); const S = G.S, B = SP.BAND; if (!gilt(S)) { S.band = null; return; }
     S.band = { a: S.weapons.reduce(function (n, w) { return n + w.dps; }, 0) * B.start * B.ruhe, z: B.ruhe, n: 0, summe: 0, hoechst: 1 };
-  };
-  sys.updateWaves = function (dt) {
+  });
+  const wellen0 = G.huelle('updateWaves', function (dt) {
     const S = G.S, b = S.band;
     if (b && !S.boss && !S.guard) for (const e of S.enemies) if (!e.dead && e.y > 0 && e.y < V.H && !ding(e.def)) { const f = Math.exp(-dt / SP.BAND.tau); b.a *= f; b.z = b.z * f + dt; break; }
     wellen0(dt);
-  };
+  });
   sys.bandTreffer = function (e, d) { if (!e.boss && !e.guard && !ding(e.def)) G.S.band.a += Math.min(d, Math.max(0, e.hp)) || 0; };
   /* Faktor auf das Leben eines Gegners mit den Daten d, der jetzt erscheint */
   sys.zaeh = function (d) {
