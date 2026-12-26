@@ -102,33 +102,38 @@
   };
   E.danglerfaden = function () { };   // zeichnet die Spinne mit
 
-  /* ---------- Angler: Jäger aus der Tiefe, gebaut wie eine Fangfalle: zwei gezahnte Kiefer unter einer Panzerhaube, davor der Köder ---------- */
+  /* ---------- Angler: Fangmaschine wie eine Bärenfalle: zwei gezahnte Bügel zwischen zwei Gelenken, dahinter ein Schlund, davor am Ausleger der Köder ---------- */
   const AN = SP.ENEMIES.angler.color, AT = '#ff5a3c';
-  gfx.SHAPES.angler = art.mir([0, 21, 12, 19, 21, 11, 24, 0, 20, -12, 11, -20, 5, -21, 9, -30, 0, -26]); MAP.angler = 'mehrfach';
-  const zaehne = function (c, l, s) { l.forEach(function (z) { art.path(c, [z[0] - z[2], z[1], z[0], z[1], z[0] + z[4], z[1] + s * z[3]]); c.fillStyle = '#e6eeff'; c.fill(); art.path(c, [z[0], z[1], z[0] + z[2], z[1], z[0] + z[4], z[1] + s * z[3]]); c.fillStyle = '#7f93c8'; c.fill(); }); };
-  art.part('angler-o', 28, 33, function (c) {   // Haube mit Rückendorn und oberer Zahnreihe
-    art.body(c, art.mir([0, 0, 8, 2, 16, 5, 24, 14, 27, -1, 19, -14, 10, -19, 4, -22, 7, -31, 0, -26]), AN, [[[0, 0, 8, 2, 16, 5, 24, 14, 27, -1, 14, -6, 0, -3], 0.42], [[27, -1, 19, -14, 10, -19, 6, -10, 14, -6], 0.24], [[0, -3, 14, -6, 6, -10, 0, -12], 0.12], [[0, -12, 6, -10, 10, -19, 4, -22, 0, -20], 0.5], [[4, -22, 7, -31, 0, -26, 0, -20], 0.32]], [[14, -6, 27, -1], [10, -19, 6, -10], [16, 5, 14, -6]], { lw: 1.7 });
-    zaehne(c, [[-20, 9.4, 2.6, 9, 1.2], [-12.4, 3.6, 2.9, 10, 0.8], [-4.8, 1, 2.7, 8, 0.4], [4.8, 1, 2.7, 8, -0.4], [12.4, 3.6, 2.9, 10, -0.8], [20, 9.4, 2.6, 9, -1.2]], 1);
+  gfx.SHAPES.angler = kreis(12, 23); MAP.angler = 'mehrfach';
+  function buegel(z) {   // oberer Bügel mit Zähnen an der Innenkante; der untere wird gespiegelt gezeichnet
+    return function (c) {
+      z.forEach(function (q) { const x = q[0], y = q[1], sx = x + q[3], sy = y + q[2]; art.path(c, [x - 3, y - 1, x, y - 1, sx, sy]); c.fillStyle = '#e6eeff'; c.fill(); art.path(c, [x, y - 1, x + 3, y - 1, sx, sy]); c.fillStyle = '#7488c0'; c.fill(); });
+      art.body(c, art.mir([0, -25, 9, -24, 19, -17, 25, -7, 27, 1, 21, 1, 18.5, -6, 13.5, -12.5, 7, -16.5, 0, -17.5]), AN, [[[0, -25, 9, -24, 7, -16.5, 0, -17.5], 0.75], [[9, -24, 19, -17, 13.5, -12.5, 7, -16.5], 0.5], [[19, -17, 25, -7, 18.5, -6, 13.5, -12.5], 0.36], [[25, -7, 27, 1, 21, 1, 18.5, -6], 0.24]], [[9, -24, 7, -16.5], [19, -17, 13.5, -12.5], [25, -7, 18.5, -6]], { lw: 1.6 });
+    };
+  }
+  art.part('angler-o', 29, 27, buegel([[-15.6, -10, 10, 3], [-8, -15.6, 12, 1.6], [0, -17, 13, 0], [8, -15.6, 12, -1.6], [15.6, -10, 10, -3]]));
+  art.part('angler-u', 29, 27, buegel([[-12, -13, 11, 2.4], [-4, -16.6, 12.6, 0.8], [4, -16.6, 12.6, -0.8], [12, -13, 11, -2.4]]));
+  art.part('angler-g', 33, 22, function (c) {   // Grundplatte mit Schlund, links und rechts die Gelenke mit den Federn
+    art.body(c, art.mir([0, -19, 11, -17, 19, -9, 21, 0, 19, 9, 11, 17, 0, 19]), AN, [[[0, -19, 11, -17, 6, -8, 0, -9], 0.16], [[19, 9, 11, 17, 6, 8, 10, 0], 0.1]], [[11, -17, 6, -8], [19, 9, 9, 4], [19, -9, 9, -4], [11, 17, 6, 8]], { lw: 1, base: 0.08, edge: mix('#070a14', AN, 0.4) });
+    c.fillStyle = '#04030a'; art.path(c, kreis(8, 10)); c.fill();
+    [1, -1].forEach(function (q) { c.save(); c.scale(q, 1); art.body(c, [20, -10, 27, -9, 32, -3, 32, 3, 27, 9, 20, 10, 22, 0], AN, [[[20, -10, 27, -9, 32, -3, 32, 0, 22, 0], 0.62], [[22, 0, 32, 0, 32, 3, 27, 9, 20, 10], 0.32]], [[22, 0, 32, 0]], { mirror: false, lw: 1.6 }); c.restore(); });
   });
-  art.part('angler-u', 27, 16, function (c) {   // Unterkiefer, weit vorgeschoben
-    art.body(c, art.mir([0, 9, 6, 8, 13, 14, 21, 12, 23, 4, 16, 3, 8, -1, 0, -3]), AN, [[[0, 9, 6, 8, 8, -1, 0, -3], 0.5], [[6, 8, 13, 14, 21, 12, 23, 4, 16, 3, 8, -1], 0.3]], [[8, -1, 6, 8], [16, 3, 13, 14]], { lw: 1.7 });
-    zaehne(c, [[-16.2, 3.4, 2.6, 8, 0.4], [-8.6, -0.4, 2.8, 9, 0.2], [0, -2.6, 2.6, 7, 0], [8.6, -0.4, 2.8, 9, -0.2], [16.2, 3.4, 2.6, 8, -0.4]], -1);
-  });
-  art.part('angler-f', 13, 11, function (c) { art.body(c, [-9, -2, 11, -9, 5, -1, 9, 6, 0, 3, -9, 3], AN, [[[-9, -2, 11, -9, 5, -1, -9, 0], 0.5], [[-9, 0, 5, -1, 9, 6, 0, 3, -9, 3], 0.24]], [[-9, 0, 5, -1]], { mirror: false, lw: 1.5 }); });
   E.angler = function (c, e, t, fl) {
-    const S = SP.game.S, M = e.maul || { k: 0, wach: 0, lx: 0, ly: 42, zu: -1, satt: 0 }, biss = M.zu >= 0 ? 1 : 0, satt = M.satt > 0, mahlt = satt ? Math.max(0, Math.sin(t * 13)) * Math.min(1, M.satt) : 0;
-    const sicht = 0.3 + 0.7 * Math.max(M.wach, fl), auf = biss ? 1.25 : satt ? 0.1 * mahlt : 0.08 + 0.92 * M.k, vor = biss ? 9 : 0;
-    c.save(); c.translate(0, vor); c.rotate(0.04 * Math.sin(e.t * 1.3)); c.globalAlpha = sicht;
-    const fw = 0.16 * Math.sin(t * (3 + 5 * M.wach)); art.put(c, 'angler-f', 29, -5, fw, 1, 1, fl); art.put(c, 'angler-f', -29, -5, -fw, -1, 1, fl);
-    if (auf > 0.12) { c.fillStyle = '#12020a'; art.path(c, [0, -2, 20, 9, 18, 13 + 14 * auf, 0, 8 + 14 * auf, -18, 13 + 14 * auf, -20, 9]); c.fill(); art.glow(c, 0, 7 + 7 * auf, 15 * auf, AT, 0.75 * auf); }   // Schlund: Glut
-    art.put(c, 'angler-u', 0, 10 + 14 * auf, 0, 1, 1, fl); art.put(c, 'angler-o', 0, -3 * auf, 0, 1, 1, fl);
-    /* ein geknickter Sehspalt unter der Haube: glimmt im Dunkeln, glüht beim Zuschnappen */
-    c.globalAlpha = 0.55 + 0.45 * M.wach; for (let q = -1; q <= 1; q += 2) spalt(c, q * 4.6, -7.6 - 3 * auf, 5.4, 0.8 + 0.5 * M.k, q * -0.34, biss || M.k > 0.3 ? AT : '#9fd0ff', satt ? 0.2 : cap(0.35 + 0.65 * M.k + biss, 0, 1));
-    c.restore();
+    const S = SP.game.S, q = e.def.koeder, M = e.maul || { k: 0, wach: 0, lx: 0, ly: 42, zu: -1, satt: 0 }, biss = M.zu >= 0 ? 1 : 0, satt = M.satt > 0, mahlt = satt ? 0.5 + 0.5 * Math.sin(t * 15) : 0;
+    /* gespannt offen; reißt beim Biss ganz auf, schlägt zu, mahlt und spannt sich am Ende langsam wieder. blitz = Augenblick des Zuschlagens */
+    const auf = biss ? 1.12 : satt ? Math.max(0.1 * mahlt, 1 - M.satt / 0.6) * 0.74 : 0.74 + 0.26 * M.k, zu = 1 - Math.min(1, auf), blitz = satt ? cap(1 - (q.satt - M.satt) / 0.35, 0, 1) : 0;
+    const vor = biss ? 9 : 0, zuck = M.k > 0.5 && !satt ? 0.5 * Math.sin(t * 67) : 0;
+    c.save(); c.translate(zuck, vor); c.rotate(0.04 * Math.sin(e.t * 1.3)); c.globalAlpha = 0.3 + 0.7 * Math.max(M.wach, fl);
+    art.put(c, 'angler-g', 0, 0, 0, 1, 1, fl);
+    const glut = Math.max(blitz, biss, satt ? 0.12 : 0.15 + 0.6 * M.k); art.glow(c, 0, 0, 7 + 13 * glut, AT, glut);
+    const sy = 0.3 + 0.7 * Math.min(1.1, auf), dy = 3.4 * zu; art.put(c, 'angler-u', 0, -dy, 0, 1, -sy, fl); art.put(c, 'angler-o', 0, dy, 0, 1, sy, fl);
+    if (blitz > 0) { c.globalAlpha = blitz; c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.moveTo(-22, 0); c.lineTo(22, 0); c.stroke(); }
+    /* Ausleger: starrer Arm vom rechten Gelenk nach vorn */
+    c.globalAlpha = 0.35 + 0.5 * M.wach; c.strokeStyle = '#9ab8ff'; c.lineCap = 'butt'; c.lineJoin = 'miter'; c.lineWidth = 2; c.beginPath(); c.moveTo(28, 6); c.lineTo(31, 22); c.lineTo(15, 32); c.stroke(); c.restore();
     if (satt && M.satt > 0.45) return;
-    /* Ausleger und Köder: eine Münze wie alle anderen, nur dass sie flackert und an einem Seil hängt */
+    /* Köder: eine Münze wie alle anderen, nur dass sie flackert und an einem Seil hängt */
     const k = satt ? 1 - M.satt / 0.45 : 1, fl2 = (t * 0.9 + e.x0) % 2.3, aus = fl2 < 0.07 || (fl2 > 0.16 && fl2 < 0.21) ? 0.35 : 1;
-    c.globalAlpha = 0.35 + 0.4 * M.wach; c.strokeStyle = '#9ab8ff'; c.lineWidth = 1.5; c.lineCap = 'round'; c.lineJoin = 'miter'; c.beginPath(); c.moveTo(4, -21 + vor); c.lineTo(22, -29 + vor); c.lineTo(34, -8 + vor); c.stroke(); c.lineWidth = 0.9; c.beginPath(); c.moveTo(34, -8 + vor); c.lineTo(M.lx, M.ly - 6); c.stroke();
+    c.globalAlpha = 0.35 + 0.5 * M.wach; c.strokeStyle = '#9ab8ff'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(15, 32 + vor); c.lineTo(M.lx, M.ly - 5); c.stroke();
     c.globalAlpha = aus * k; const art2 = SP.coinKind(Math.max(SP.COINS.round, 12 * (S.L.creditMul || 1))); gfx.drawCoin(c, M.lx, M.ly, art2, t * 3 + e.x0, 1.7 * k); c.globalAlpha = 1;
   };
 
@@ -162,39 +167,44 @@
     c.restore();
   };
 
-  /* ---------- Cuckoo: gepanzertes Uhrwerk mit Pendelklinge. Hinter dem Schott liegt eine Lanze auf einer Feder, geformt wie ein Vogelschädel ---------- */
+  /* ---------- Cuckoo: offenes Uhrwerk. Ein Zahnkranz rückt je Schlag um einen Zahn, darunter schwingt eine schwere Klinge; zur vollen Stunde schießt aus der Mitte eine Lanze auf einer Feder ---------- */
   const CU = SP.ENEMIES.cuckoo.color, CR = '#ff4a34', CV = '#9fd4ff';
-  gfx.SHAPES.cuckoo = art.mir([0, 19, 16, 19, 16, -4, 22, -7, 0, -28]); MAP.cuckoo = 'zersplittern';
-  art.part('cuckoo-h', 25, 32, function (c) {
-    art.body(c, art.mir([0, 20, 9, 20, 16, 13, 14, 2, 17, -8, 0, -22]), CU, [[[0, 20, 9, 20, 16, 13, 14, 2, 0, 6], 0.3], [[14, 2, 17, -8, 0, -22, 0, 6], 0.45]], [[8, 7, 14, 2], [9, 20, 8, 7]], { lw: 1.7 });
-    art.body(c, art.mir([0, -30, 6, -21, 23, -11, 19, -2, 15, -8, 0, -18]), CU, [[[0, -30, 6, -21, 0, -18], 0.95], [[6, -21, 23, -11, 19, -2, 15, -8, 0, -18], 0.65]], [[6, -21, 5, -15], [15, -15, 15, -8]], { lw: 1.7 });   // Haube
-    const z = kreis(12, 11.4); for (let i = 1; i < z.length; i += 2) z[i] -= 4.5; art.path(c, z); c.fillStyle = DUNKEL; c.fill(); c.strokeStyle = '#ffe2b8'; c.lineWidth = 1.6; c.stroke();
-    c.lineWidth = 1.2; c.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, q = i % 3 ? 9.4 : 7.6; c.moveTo(Math.cos(a) * q, -4.5 + Math.sin(a) * q); c.lineTo(Math.cos(a) * 10.4, -4.5 + Math.sin(a) * 10.4); } c.stroke();
+  function kranz(n, r, h) { const p = []; for (let i = 0; i < n; i++) [[-0.32, 0], [-0.2, h], [0.2, h], [0.32, 0]].forEach(function (q) { const a = (i + q[0]) / n * TAU; p.push(Math.cos(a) * (r + q[1]), Math.sin(a) * (r + q[1])); }); return p; }
+  gfx.SHAPES.cuckoo = kranz(12, 20, 4); MAP.cuckoo = 'zersplittern';
+  art.part('cuckoo-r', 27, 27, function (c) {   // Zahnkranz mit Speichen
+    const f = []; for (let i = 0; i < 12; i++) { const a = (i - 0.5) / 12 * TAU, b = (i + 0.5) / 12 * TAU; f.push([[Math.cos(a) * 26, Math.sin(a) * 26, Math.cos(b) * 26, Math.sin(b) * 26, Math.cos(b) * 13, Math.sin(b) * 13, Math.cos(a) * 13, Math.sin(a) * 13], i % 2 ? 0.62 : 0.36]); }
+    art.body(c, kranz(12, 20.5, 4.5), CU, f, null, { mirror: false, lw: 1.6 });
+    c.beginPath(); c.arc(0, 0, 14.6, 0, TAU); c.fillStyle = DUNKEL; c.fill(); c.strokeStyle = mix('#070a14', CU, 0.88); c.lineWidth = 1.4; c.stroke();
+    c.lineWidth = 2; c.strokeStyle = tone(CU, 0.9); c.beginPath(); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; c.moveTo(Math.cos(a) * 5, Math.sin(a) * 5); c.lineTo(Math.cos(a) * 14, Math.sin(a) * 14); } c.stroke();
   });
-  art.part('cuckoo-t', 6, 7, function (c) { art.body(c, [-4, -5, 4, -5, 4, 5, -1, 5, -4, 2], CU, [[[-4, -5, 4, -5, 4, 5], 0.6]], [[-2, 0, 4, 0]], { mirror: false, lw: 1.2 }); });   // Schott
+  art.part('cuckoo-z', 12, 12, function (c) { art.body(c, kranz(8, 8, 3), CU, [[[-12, -12, 12, -12, 0, 0], 0.55], [[12, -12, 12, 12, 0, 0], 0.3], [[-12, 12, -12, -12, 0, 0], 0.4]], null, { mirror: false, lw: 1.3 }); c.beginPath(); c.arc(0, 0, 3, 0, TAU); c.fillStyle = DUNKEL; c.fill(); c.stroke(); });   // kleines Rad
+  art.part('cuckoo-s', 16, 16, function (c) { c.strokeStyle = '#ffe2b8'; c.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, q = i % 3 ? 11.6 : 9.6; c.moveTo(Math.cos(a) * q, Math.sin(a) * q); c.lineTo(Math.cos(a) * 13.4, Math.sin(a) * 13.4); } c.lineWidth = 1.5; c.stroke(); });   // Stundenstriche, stehen still
   art.part('cuckoo-p', 14, 19, function (c) { c.strokeStyle = CU; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -16); c.lineTo(0, 5); c.stroke(); art.body(c, art.mir([0, 2, 2.4, 6, 12, 1, 9, 11, 0, 17]), '#ffe2b8', [[[0, 2, 2.4, 6, 12, 1, 7, 8, 0, 11], 0.35], [[12, 1, 9, 11, 0, 17, 0, 11, 7, 8], 0.95]], null, { lw: 1.3 }); });   // Pendelklinge
   art.part('cuckoo-v', 19, 18, function (c) {   // Lanzenkopf mit zwei Klingenflügeln
     art.body(c, art.mir([0, 16, 3, 7, 7, 3, 9, -2, 17, -12, 7, -8, 3.4, -11, 0, -9]), CV, [[[0, 16, 3, 7, 7, 3, 0, 1], 0.95, '#ffffff'], [[7, 3, 9, -2, 7, -8, 3.4, -11, 0, -9, 0, 1], 0.42], [[9, -2, 17, -12, 7, -8], 0.75]], [[0, 1, 7, 3], [7, -8, 9, -2]], { lw: 1.6 });
   });
   E.cuckoo = function (c, e, t, fl) {
-    const S = SP.game.S, U = e.uhr || { n: 0, i: 0, k: 1, lang: 0, bereit: 0, raus: 0, s: 1, v: 0 }, f = e.def.feder, b = U.bereit, da = U.lang > 0.05, auf = da ? 1 : 0.5 * b, takt = U.k < 1 ? Math.sin(U.k * Math.PI) : 0;
-    c.save(); c.translate(b * 1.1 * Math.sin(t * 71), da ? -3 * Math.min(1, Math.max(0, U.raus - 1.1) * 4) : -2 * takt); c.rotate(U.s * 0.06 * takt);
-    const pw = 0.55 * Math.cos(t * (b ? 12 : 3.14)); art.put(c, 'cuckoo-p', -Math.sin(pw) * 16, 17 + Math.cos(pw) * 14, pw, 1, 1, fl);
-    art.put(c, 'cuckoo-h', 0, 0, 0, 1, 1, fl);
-    c.fillStyle = DUNKEL; c.fillRect(-7.6, 8.4, 15.2, 10.6); if (auf > 0) art.glow(c, 0, 14, 5 + 6 * auf, CR, 0.9 * auf);   // Schacht glüht
-    for (let q = -1; q <= 1; q += 2) art.put(c, 'cuckoo-t', q * (3.9 + 5.4 * auf), 13.7, 0, q * (1 - 0.5 * auf), 1, fl);
-    /* Zifferblatt: Die Zeiger rücken je Schlag und springen vor dem Stoß auf zwölf; das Blatt wird rot */
-    const heiss = Math.max(b, da ? 1 : 0), w1 = (1 - heiss) * (e.t * 0.5 + e.x0) % TAU, w2 = (1 - heiss) * ((U.n % 12) / 12 * TAU);
-    if (heiss > 0.05) art.glow(c, 0, -4.5, 13, CR, 0.7 * heiss);
-    c.strokeStyle = heiss > 0.4 ? '#ffffff' : '#ffd36a'; c.lineCap = 'butt'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -4.5); c.lineTo(Math.sin(w2) * 5.6, -4.5 - Math.cos(w2) * 5.6); c.moveTo(-Math.sin(w1) * 2.5, -4.5 + Math.cos(w1) * 2.5); c.lineTo(Math.sin(w1) * 8.8, -4.5 - Math.cos(w1) * 8.8); c.stroke();
-    if (e.block && e.blockT > S.t) { c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.globalAlpha = 0.9; art.path(c, art.mir([0, -30, 6, -21, 23, -11, 19, -2, 14, 2, 16, 13, 9, 20])); c.stroke(); c.globalAlpha = 1; }   // prallt ab
+    const S = SP.game.S, U = e.uhr || { n: 0, i: 0, k: 1, lang: 0, bereit: 0, raus: 0, s: 1, v: 0 }, f = e.def.feder, b = U.bereit, da = U.lang > 0.05, takt = U.k < 1 ? Math.sin(U.k * Math.PI) : 0;
+    const heiss = Math.max(b, da ? 1 : 0), dreh = (U.n % 12 - 1 + Math.min(1, U.k * 3)) / 12 * TAU, stoss = da ? -3 * Math.min(1, Math.max(0, U.raus - 1.1) * 4) : -2 * takt;
+    c.save(); c.translate(b * 1.1 * Math.sin(t * 71), stoss);
+    const pw = 0.55 * Math.cos(t * (b ? 12 : 3.14)); art.put(c, 'cuckoo-p', -Math.sin(pw) * 21, 15 + Math.cos(pw) * 21, pw, 1.25, 1.25, fl);
+    art.put(c, 'cuckoo-z', -22, 13, -dreh * 1.5 + 0.2, 1.1, 1.1, fl); art.put(c, 'cuckoo-z', 25, 3, -dreh * 1.5, 0.7, 0.7, fl);
+    art.put(c, 'cuckoo-r', 0, 0, dreh, 1, 1, fl);
+    if (heiss > 0.05) { art.glow(c, 0, 0, 19, CR, 0.75 * heiss); c.globalAlpha = heiss; c.strokeStyle = CR; c.lineWidth = 2.4; c.beginPath(); c.arc(0, 0, 17.4, 0, TAU); c.stroke(); c.globalAlpha = 1; }   // der Kranz glüht
+    art.put(c, 'cuckoo-s', 0, 0, 0, 1, 1, fl);
+    /* Zeiger: rücken je Schlag und springen vor dem Stoß auf zwölf */
+    const w1 = (1 - heiss) * (e.t * 0.5 + e.x0) % TAU, w2 = (1 - heiss) * ((U.n % 12) / 12 * TAU);
+    c.fillStyle = heiss > 0.4 ? '#ffffff' : '#ffd36a'; [[w2, 9, 2], [w1, 13, 1.5]].forEach(function (q) { c.save(); c.rotate(q[0]); art.path(c, [0, -q[1], q[2], -5, 0, 3, -q[2], -5]); c.fill(); c.restore(); });
+    /* Nabe: die Mündung der Lanze, öffnet sich vor dem Stoß */
+    c.fillStyle = DUNKEL; c.strokeStyle = heiss > 0.4 ? '#ffd0c0' : CU; c.lineWidth = 1.5; art.path(c, kreis(6, 3.4 + 2.6 * heiss)); c.fill(); c.stroke(); if (heiss > 0.05) art.glow(c, 0, 0, 5, CR, heiss);
+    if (e.block && e.blockT > S.t) { c.strokeStyle = '#ffffff'; c.lineWidth = 2.2; c.globalAlpha = 0.9; c.beginPath(); c.arc(0, 0, 25, 0, TAU); c.stroke(); c.globalAlpha = 1; }   // prallt ab
     c.restore();
     if (!da) return;
     /* Feder und Lanze */
-    const y1 = 14 + U.lang * f.weit, n = 16, wipp = U.raus > 0 ? cap(U.v * 0.05, -1, 1) : 0;
-    c.lineJoin = 'miter'; c.beginPath(); c.moveTo(0, 14); for (let i = 1; i < n; i++) c.lineTo(i % 2 ? 4.6 : -4.6, 14 + (y1 - 22) * i / n); c.lineTo(0, y1 - 8); c.strokeStyle = '#2a3350'; c.lineWidth = 3.6; c.stroke(); c.strokeStyle = '#cfdcff'; c.lineWidth = 1.5; c.stroke();
+    const y1 = 14 + U.lang * f.weit, y0 = stoss + 2, n = 18, wipp = U.raus > 0 ? cap(U.v * 0.05, -1, 1) : 0;
+    c.lineJoin = 'miter'; c.beginPath(); c.moveTo(0, y0); for (let i = 1; i < n; i++) c.lineTo(i % 2 ? 4.6 : -4.6, y0 + (y1 - 8 - y0) * i / n); c.lineTo(0, y1 - 8); c.strokeStyle = '#2a3350'; c.lineWidth = 3.6; c.stroke(); c.strokeStyle = '#cfdcff'; c.lineWidth = 1.5; c.stroke();
     c.save(); c.translate(0, y1); c.scale(1 - 0.08 * wipp, 1 + 0.14 * wipp); art.put(c, 'cuckoo-v', 0, 0, 0, 1, 1, fl);
-    for (let q = -1; q <= 1; q += 2) spalt(c, q * 3.6, -2.4, 2.6, 0.8, q * -0.7, CR, U.raus > 0 ? 1 : 0.4);
+    spalt(c, 0, 0, 6.5, 0.9, Math.PI / 2, CR, U.raus > 0 ? 1 : 0.4);   // Glutrinne
     c.restore();
   };
 })();
