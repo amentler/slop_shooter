@@ -37,7 +37,7 @@
 
   /* Jede Mission hat ihre eigenen Gegner (GEGNER.md 3.5): vier bis sechs Typen, davon ein bis zwei als Masse. Vier Plätze warten auf neue Typen; bis sie da sind,
      steht hier ein vorhandener. Zum Einsetzen genügt die Kennung in dieser Zeile, danach Zahl und Lohn der Wellen nachrechnen (die Neuen haben mehr Leben). */
-  const PUFFER = 'stachel', DANGLER = 'koppler', WYRMLING = 'bollwerk', ANGLER = 'hueter', CUCKOO = 'zahnling', WINDUP = 'bollwerk';
+  const PUFFER = 'stachel', DANGLER = 'koppler', WYRMLING = 'bollwerk', ANGLER = 'hueter', CUCKOO = 'spalter', WINDUP = 'bollwerk';
 
   SP.UMBAU = {
     /* 1: Treibstofftanks. Erst einzeln neben Drohnen, dann eine Kette mitten in Schützen; Goliath trägt sie neben seinen Türmen und lässt sie fallen. */
@@ -135,7 +135,7 @@
           einfluege: [[25, 'keil', 'glutling', 5, 0.5], [36, 'heck', 'drone', 2, 'rand'], [45, 'kette', 'glutling', 4, 0.3]],
           /* die ersten zwanzig Sekunden: nur Geröll, das vorbeizieht, und ein einzelner Schildträger am Ende */
           terrain: [{ kind: 'meteore', t: 3, dur: 15, every: 1.7, size: [14, 32], fest: 0.3, speed: [45, 65] }, { kind: 'brocken', t: 25, n: 1, every: 3 }, { kind: 'brocken', t: 37, n: 2, every: 2.6 }, { kind: 'brocken', t: 49, n: 2, every: 2.2 }],
-          waves: [[13, 'glutling', 5, 0.6, 's'], [21, 'panzer', 1, 0, 0.5], [23, WYRMLING, 2, 0.8, 'v'], [28, 'glutling', 6, 0.4, 'r'], [32, 'panzer', 2, 1.2, 'v'], [33.5, ANGLER, 1, 0, 0.5], [38, 'glutling', 6, 0.35, 's'], [40, WYRMLING, 3, 0.5, 's'], [42, 'brutschiff', 1, 0, 0.5],
+          waves: [[13, 'glutling', 5, 0.6, 's'], [21, 'panzer', 1, 0, 0.5], [23, WYRMLING, 1, 0, 0.5], [28, 'kamikaze', 6, 0.5, 'r'], [32, 'panzer', 2, 1.2, 'v'], [33.5, ANGLER, 1, 0, 0.5], [38, 'glutling', 6, 0.35, 's'], [40, WYRMLING, 2, 0.8, 'v'], [42, 'brutschiff', 1, 0, 0.5],
             [46, 'panzer', 2, 0.8, 'v'], [50, 'glutling', 7, 0.3, 'z']] },
         { name: alt('schlund').stages[1].name, dmg: 0.72, guard: wache('schlund', 1, { arm: 'breit:5', hp: 5000, zeit: 14, cr: 15000, every: 8.5 }),
           einfluege: [[8, 'keil', 'glutling', 5, 0.5], [38, 'kette', 'glutling', 4, 0.7], [46, 'heck', 'drone', 2, 'schiff']],
@@ -144,13 +144,13 @@
             { kind: 'gang', t: 17, speed: 80, step: 110, color: '#ff7a5a', walls: [[0.1, 0.1], [0.26, 0.12], [0.3, 0.26], [0.14, 0.32], [0.28, 0.3], [0.32, 0.14], [0.14, 0.14]], guns: [[1, 'l'], [2, 'r'], [3, 'r'], [4, 'l']] },
             { kind: 'brocken', t: 40, n: 4, every: 1.8 }
           ],
-          waves: [[1, 'glutling', 6, 0.35, 's'], [5, 'panzer', 3, 0.7, 's'], [6.5, ANGLER, 1, 0, 0.5], [11, 'brutschiff', 1, 0, 0.5], [14, WYRMLING, 3, 0.6, 's'], [20, 'glutling', 7, 0.35, 0.5], [26, WYRMLING, 2, 1, 0.5], [30, 'glutling', 6, 0.35, 0.5],
-            [35, 'panzer', 2, 0.6, 'v'], [37, 'hueter', 1, 0, 0.5], [40, 'glutling', 6, 0.3, 'z'], [42, WYRMLING, 3, 0.5, 's'], [45, 'brutschiff', 1, 0, 0.5], [49, 'panzer', 2, 0.6, 'v']] },
+          waves: [[1, 'glutling', 6, 0.35, 's'], [5, 'panzer', 2, 0.8, 'v'], [6.5, ANGLER, 1, 0, 0.5], [11, 'brutschiff', 1, 0, 0.5], [14, WYRMLING, 1, 0, 0.3], [20, 'glutling', 7, 0.35, 0.5], [26, WYRMLING, 1, 0, 0.5], [30, 'glutling', 6, 0.35, 0.5],
+            [35, 'panzer', 2, 0.6, 'v'], [37, 'hueter', 2, 1, 'v'], [40, 'kamikaze', 6, 0.4, 'r'], [42, WYRMLING, 2, 0.8, 'v'], [45, 'brutschiff', 2, 1, 'v'], [49, 'panzer', 2, 0.6, 'v']] },
         { name: alt('schlund').stages[2].name, dmg: 0.95,
           einfluege: [[6, 'kette', 'glutling', 5, 0.6], [17, 'heck', 'drone', 3, 'treppe'], [34, 'keil', 'glutling', 5, 0.4]],
           terrain: [{ kind: 'brocken', t: 6, n: 3, every: 1.8 }, { kind: 'brocken', t: 20, n: 4, every: 1.5 }, { kind: 'brocken', t: 35, n: 5, every: 1.3 }, { kind: 'brocken', boss: 12, wieder: 21, n: 2, every: 2.2 }],
-          waves: [[1, 'glutling', 7, 0.35, 's'], [5, 'panzer', 3, 0.6, 's'], [8, 'hueter', 1, 0, 0.5], [10, 'glutling', 6, 0.35, 'r'], [12, WYRMLING, 3, 0.6, 's'], [14, 'brutschiff', 1, 0, 0.5], [19, 'glutling', 7, 0.3, 'z'], [23, WYRMLING, 3, 0.7, 's'], [25, ANGLER, 1, 0, 0.5],
-            [28, 'glutling', 7, 0.3, 's'], [32, 'panzer', 3, 0.5, 's'], [36, 'brutschiff', 2, 0.8, 'v'], [39, 'glutling', 6, 0.35, 'r'], [41, WYRMLING, 3, 0.5, 's'], [44, 'panzer', 2, 0.8, 'v'], [45, 'glutling', 8, 0.25, 'z']] }
+          waves: [[1, 'glutling', 7, 0.35, 's'], [5, 'panzer', 3, 0.6, 's'], [8, 'hueter', 2, 0.6, 'v'], [10, 'kamikaze', 6, 0.4, 'r'], [12, WYRMLING, 3, 0.6, 's'], [14, 'brutschiff', 1, 0, 0.5], [19, 'glutling', 7, 0.3, 'z'], [23, WYRMLING, 3, 0.7, 's'], [25, ANGLER, 1, 0, 0.5],
+            [28, 'kamikaze', 7, 0.3, 's'], [32, 'panzer', 3, 0.5, 's'], [36, 'brutschiff', 2, 0.8, 'v'], [39, 'glutling', 6, 0.35, 'r'], [41, WYRMLING, 3, 0.5, 's'], [44, 'panzer', 2, 0.8, 'v'], [45, 'glutling', 8, 0.25, 'z']] }
       ]
     }),
     /* 11: das Finale der alten Kampagne mit dem Lohn dieses Platzes (GELDKURVE.md), etwas weniger Schaden seit die Aegis schwächer ist (BALANCE.md 30).
