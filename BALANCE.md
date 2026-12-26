@@ -2254,3 +2254,46 @@ Gemessen in Mission 1 mit unveränderten Gegnern und unverändertem Goliath (470
 
 Rechnerisch: 4700 Leben bei 78 Schaden/s und 79 % Treffern sind 76 s, ohne Kanone 160 s. Der Messpilot löst die Kanone sofort aus, wenn sie voll ist. Pilot 4 verliert jeden ersten
 Versuch und ist im zweiten verstärkt, darum ist sein Bosskampf kürzer.
+
+## 36. Energieausfall im Bosskampf: Ursache, Anzeige, Vorwarnung (26.12.2026)
+
+Anlass: Der Auftraggeber fiel im Kampf gegen Leviathan zweimal aus und wusste nicht, warum. Sein Schiff: Vanguard, voll ausgebaut, ohne Generatorfassung.
+
+**Nachgestellt** mit `?m=szverlauf` (`tools/balance/szenarien.js`), Beginn beim Endgegner, 60 bis 65 s, drei Reihen. Angenommen: ein Daumen, der fast dauernd zieht
+(`&react=0.15&wob=70`, 92 % in Bewegung, eher viel), und alle 12 s ein Treffer, der den halben Schild kostet (`&hieb=12`).
+
+| Vanguard, Thruster 4, Capacity Generator 4, zwei Waffenkühler 4 | je Sekunde |
+|---|---|
+| Erzeugung | 29,6 |
+| Antrieb beim Ausweichen | 11,2 (höchstens 13,6) |
+| Kühlung | 7,8 |
+| Waffen samt Waffenkühlern | 14,8 |
+| Schild, solange er lädt | 9,3 |
+
+Ohne ladenden Schild fehlen 5 bis 6/s. Gut 4 s nach einem Treffer beginnt er zu laden, dann fehlen rund 15/s und der Speicher (150) fällt in 4 s von rund 50 auf 12 %. Der Treffer ist da
+längst vergessen, deshalb wirkt der Ausfall grundlos. Erster Ausfall nach 23 s, 5 bis 6 Ausfälle je Minute, wenn man nichts abschaltet. Der ruhige Messpilot (55 % in Bewegung) fällt mit
+demselben Schiff nicht aus.
+
+**Werkstatt.** Bis hier rechnete sie mit `SP.ENERGY.ueblich` (Antrieb 0,4, Schild 0,3) und nannte 60 s. Alle Anzeigen nehmen jetzt `SP.kampfStrom` mit `SP.ENERGY.kampf` (0,75 und 0,6).
+Geeicht an zwei Schiffen, beide im Selbsttest: Diese Vanguard ist rot (leer nach 15 s), eine ausgebaute Falcon mit Generator 5 „tight“ (gelb): Erzeugung 64,8/s, Bedarf rund 63/s,
+gemessen in Mission 6 ohne Ausfall und nie unter 25 %. `knapp` = weniger als 6 % Reserve. Die Kaufwarnung kam bisher nur, wenn die Farbe wechselte; jetzt auch, wenn der Speicher
+merklich früher leer ist, mit der Zeit vorher und nachher. `ueblich` gilt weiter für die Drosselung der Szenarien, ihre Werte ändern sich also nicht.
+
+**Vorwarnung.** Zu den Schwellen 25 und 10 % kommt die Restzeit beim Verbrauch der letzten 1,5 s: knapp ab 6 s, dringend ab 3 s, beides erst unter 60 % Speicher. Wartet der Schild nach
+einem Treffer noch aufs Laden, zählt sein Bedarf schon mit. Überhitzen meldet sich ab 3,5 s vorher (`SP.HEAT_WARN`). Beide Zeichen blinken 4 s, dann stehen sie blasser und ruhig.
+
+**Vorschlag, nicht gebaut: Schiffe ohne Generatorfassung.** Nach der Werkstattrechnung, zwei Waffenkühler 4:
+
+| Grunderzeugung (`gen`) der Vanguard | Erzeugung | leer mit Stufe 2/2 | leer mit Stufe 4/4 |
+|---|---|---|---|
+| 2,0 (heute) | 29,6 | 21 s | 15 s |
+| 2,3 | 34,0 | 57 s | 27 s |
+| 2,7 | 40,0 | nie | knapp |
+
+Halb so viel Mehrverbrauch je Antriebsstufe (0,6 statt 1,2) brächte bei 4/4 nur 2 s. Empfehlung: `gen` 2,3 und am Gerät ein Satz, dass die Vanguard keine Energiefassung hat und welches
+Schiff eine hat.
+
+**Vorschlag, nicht gebaut: Ausfall im Bosskampf weniger tödlich**, ohne die 2 s zu kürzen. Rechnerisch, nicht gemessen:
+1. Schild lädt schon unter 35 % Speicher nur mit dem Rest des Generators (heute 12 %). Von 35 % an fehlen dann 5 bis 6 statt 15/s: rund 9 s statt 5 bis 6 s bis zum Ausfall.
+2. Hochfahren mit 45 statt 30 % (`SP.AUSFALL.start`): bei 5,5/s Minus und ohne Laden 12 statt 8 s bis zum nächsten Ausfall.
+3. Notschub: In den 2 s bleibt ein Viertel des Tempos. Das nimmt dem Ausfall am meisten Schrecken und widerspricht der Vorgabe „ganz aus“, darum nur auf Wunsch.
