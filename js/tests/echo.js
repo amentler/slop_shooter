@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const SP = window.SP;
-  (SP.selftests = SP.selftests || []).push(function (t) {
+  (SP.selftests = SP.selftests || []).push(function echo(t) {
     const ok = t.ok, G = SP.game, sys = G.sys, Q = SP.ECHO, V = SP.gfx.view, UI = SP.ui, P = SP.pruefstand, Z = SP.szenario, L0 = SP.ECHO_LEVEL, keep = SP.exportSave(), ro = SP.saveReadonly, H0 = V.H;
     const start = function (wer, L, et) {
       SP.save.dev = true; P.betreten(); if (typeof wer === 'string') Z.laden(Z.von(wer)); else P.setze(P.norm({ schiff: 'titan', waffen: wer }), true);
@@ -62,6 +62,22 @@
     lauf(D, 130, function (S, b) { const f = b.lauf + '/' + b.wdh; if (b.modus === 'flug' && faelle[faelle.length - 1] !== f) { faelle.push(f); kette.push(b.plan.length); if (b.wdh === 1) geld = S.credits; } if (b.modus === 'zeigen' && b.m < 0.02) huelle = S.p.hull / S.st.hull; });
     ok('E wer nie im Knoten steht, fliegt denselben Durchgang noch einmal, ohne Niederlage (' + faelle.join(' ') + ')', !S.over && faelle.length >= 5 && faelle.every(function (f, i) { return f === '0/' + i; }));
     ok('E Beute gibt es in einem wiederholten Durchgang nicht noch einmal, die Hülle bleibt, wie sie war', S.credits === geld && geld > 0 && Math.abs(huelle - 0.5) < 0.05 && S.p.shield === S.maxShield); stop();
+
+    /* ---------- Eingezahlte Zeit bleibt ---------- */
+    /* wege: je Durchgang [[von, bis, Knoten], …]; sonst steht das Schiff unten. Liefert je Durchgang den Stand zu Beginn und danach */
+    const zahl = function (L, et, wege, n) {
+      const D = start('m10-passend', L, et), S = D.S, b = S.echo, r = [], nr = function () { return r.length - 1; }; let vor = '';
+      b.lenk = function (S, b) { const p = S.p, w = b.modus === 'flug' && (wege[nr()] || []).filter(function (q) { return b.t >= q[0] && b.t < q[1]; })[0], o = w ? sys.echoKnoten(b, w[2]) : [200, V.H - V.bot - 20]; p.keyMode = false; p.x = p.tx = o[0]; p.y = p.ty = o[1]; p.inv = 1; p.hull = S.st.hull; };
+      lauf(D, 200, function (S, b) { const f = b.lauf + '/' + b.wdh + '/' + b.et; if (b.modus === 'flug' && f !== vor) { if (nr() + 1 >= n) return false; vor = f; r.push({ f: b.lauf + '/' + b.wdh, et: b.et, haelt: b.haelt.slice(), voll: b.voll.slice(), kelch: 0 }); } if (b.kelch) r[nr()].kelch += 1 / 60; if (b.modus === 'offen') r.offen = b.voll.slice(); });
+      stop(); return r;
+    }, ruhe = function (nr) { const E = L0.echo[nr]; return Object.assign({}, L0, { echo: L0.echo.map(function (e, i) { return i === nr ? Object.assign({}, E, { basis: [], samen: E.samen.map(function () { return []; }), neu: E.neu.map(function () { return [[]]; }) }) : e; }) }); }, nahe = function (l, m) { return l.every(function (v, i) { return Math.abs(v - m[i]) < 0.04; }); };
+    let z = zahl(ruhe(0), 0, [[[17.7, 18.5, 0]], [[17.4, 18.2, 0], [18.3, 19.2, 1]], [[17.7, 18.4, 1]]], 4);
+    ok('E Zeit im Knoten zählt über Wiederholungen zusammen: 0,8 + 0,8 s genügen (' + z.map(function (q) { return q.f; }).join(' ') + ')', z[1].f === '0/1' && nahe(z[1].haelt, [0.8, 0]) && z[2].f === '1/0' && z[2].voll[0] === 0);
+    ok('E auch der noch freie Knoten behält seine Zeit über den Durchgang hinweg: 0,9 + 0,7 s öffnen den Weg, die neue Etappe beginnt bei null', nahe([z[2].haelt[1]], [0.9]) && z[2].voll[1] === -1 && !!z.offen && z.offen[1] === 1 && z[3].et === 1 && nahe(z[3].haelt, [0, 0, 0]));
+    z = zahl(ruhe(1), 1, [[[21.7, 23.1, 0], [23.15, 23.95, 1]], [[21.4, 21.6, 0], [21.7, 22.5, 1]], [], []], 4);
+    ok('E zwei bezahlte Knoten: vergeben wird der, in dem das Schiff zuletzt länger stand, der andere bleibt bezahlt und kommt im nächsten Durchgang dran (' + z.map(function (q) { return q.f + ':' + q.voll.join(); }).join(' ') + ')', z[1].f === '0/1' && z[2].f === '1/0' && z[2].voll.join() === '-1,0,-1' && z[2].haelt[0] >= 1.5 && z[3].f === '2/0' && z[3].voll.join() === '1,0,-1');
+    z = zahl(ruhe(2), 2, [[[8.1, 11.1, 0]], [[8.1, 9.9, 0], [10, 14.7, 1]], [[8.1, 12.8, 1]], [[12, 16, 2]]], 5);
+    ok('E Matriarchin: vergebene Knospen gelten im ganzen Fenster als besetzt, auf ist der Kelch, solange das Schiff selbst auf der letzten steht (' + z.map(function (q) { return q.f + ':' + q.voll.join() + ' ' + q.kelch.toFixed(1); }).join(' | ') + ')', z[1].f === '0/1' && z[2].voll.join() === '-1,0,-1' && z[3].f === '2/0' && z[3].voll.join() === '1,0,-1' && !z[2].kelch && Math.abs(z[3].kelch - 4) < 0.1 && z[4].f === '2/1');
 
     /* ---------- Ganzer Flug ---------- */
     const r = SP.withRng(4, function () { return flug('m10-stark', 2, 0, 0); });
