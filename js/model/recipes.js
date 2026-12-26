@@ -91,10 +91,11 @@
   SP.neueTeile = function () { const o = zutaten(), g = SP.save.teile || {}; return Object.keys(M).filter(function (id) { return !M[id].from && has(o, id) && !g[id] && GRUND.indexOf(id) < 0; }); };
   SP.teileGesehen = function (l) { const s = SP.save; if (!l.length) return; if (!s.teile) s.teile = {}; l.forEach(function (id) { s.teile[id] = 1; }); SP.persist(); };
   function pairKey(a, b) { return a <= b ? a + '+' + b : b + '+' + a; }
-  /* Was weiß der Spieler über das Paar? 'level' zwei gleiche · 'known' Ergebnis bekannt · 'nix' schon probiert, geht nicht ·
-     '' noch nicht probiert (die Oberfläche darf dann nichts verraten) */
+  /* Was weiß der Spieler über das Paar? 'level' zwei gleiche · 'known' Ergebnis bekannt · 'nix' schon probiert, geht nicht, oder
+     eine der beiden ist voll (SP.voll, das sieht man ihr an und zählt nicht als Versuch) · '' noch nicht probiert (die Oberfläche darf dann nichts verraten) */
   SP.pairState = function (a, b) {
     if (a === b) return 'level';
+    if (SP.voll(a) || SP.voll(b)) return 'nix';
     const id = SP.fusionOf(a, b);
     return id && SP.knows(id) ? 'known' : !id && SP.save.tried && SP.save.tried[pairKey(a, b)] ? 'nix' : '';
   };
