@@ -113,12 +113,12 @@
           terrain: [{ kind: 'meteore', t: 9, dur: 13, every: 1.1, size: [14, 28], fest: 0.25, speed: [55, 85] }, { kind: 'mauer', t: 27, stufe: 1 }, { kind: 'plattform', t: 38, x: 0.26, w: 100, h: 44, speed: 62, color: '#ffb84d', guns: [[-27, 20], [27, 20]] }],
           /* Dangler nur dort, wo in den nächsten zehn Sekunden keine Mauer und keine Plattform durch ihre Fäden fährt; Puffer gern neben Minen, ihre Stacheln zünden sie */
           waves: [[1, 'puffer', 4, 0.8, 's'], [4.5, 'schuetze', 3, 0.6, 's'], [8.5, 'dangler', 3, 0.8, 's'], [13, 'minenleger', 1, 0, 0.5], [16, 'puffer', 3, 0.8, 'r'], [17, 'mine', 4, 0.4, 'r'], [20.5, 'koppler', 2, 1.4, 'v'], [24, 'schuetze', 3, 0.5, 's'],
-            [30, 'stachel', 5, 0.4, 'z'], [33, 'elster', 1, 0, 0.2], [35, 'minenleger', 2, 1, 'v'], [40, 'puffer', 4, 0.7, 's'], [44.5, 'dangler', 3, 0.7, 'z']] },,
+            [30, 'stachel', 5, 0.4, 'z'], [33, 'elster', 1, 0, 0.2], [35, 'minenleger', 2, 1, 'v'], [40, 'puffer', 4, 0.7, 's'], [44.5, 'dangler', 3, 0.7, 'z']] },
         { name: 'The Bulwark', dmg: 1.2, guard: { type: 'nyx', name: 'Nyx', stufe: 5, hp: 4600, zeit: 18, cr: 9000 },   // der Rivale zum ersten Mal: Er flieht und lässt eine Waffe fallen
           einfluege: [[8, 'schwenk', 'schuetze', 2, 'l'], [30, 'heck', 'drone', 3, 'treppe'], [41, 'keil', 'stachel', 4, 0.5]],
           terrain: [{ kind: 'mauer', t: 9, stufe: 1 }, { kind: 'mauer', t: 21, stufe: 2 }, { kind: 'mauer', t: 43, stufe: 2, tempo: 60 }],
           waves: [[1, 'koppler', 2, 1.2, 'v'], [5, 'puffer', 4, 0.7, 's'], [13, 'schuetze', 3, 0.5, 's'], [17, 'minenleger', 1, 0, 0.5], [24.5, 'puffer', 3, 0.7, 's'], [25, 'mine', 3, 0.5, 's'], [28, 'dangler', 3, 0.8, 's'],
-            [33, 'stachel', 5, 0.35, 'z'], [36, 'schuetze', 3, 0.5, 'v'], [39, 'minenleger', 1, 0, 0.5], [41, 'elster', 1, 0, 0.8], [46, 'puffer', 4, 0.7, 'z'], [49, 'dangler', 3, 0.7, 's'], [52, 'schuetze', 3, 0.4, 's']] },,
+            [33, 'stachel', 5, 0.35, 'z'], [36, 'schuetze', 3, 0.5, 'v'], [39, 'minenleger', 1, 0, 0.5], [41, 'elster', 1, 0, 0.8], [46, 'puffer', 4, 0.7, 'z'], [49, 'dangler', 3, 0.7, 's'], [52, 'schuetze', 3, 0.4, 's']] },
         { name: alt('guertel').stages[1].name, dmg: 1.1,
           einfluege: [[10, 'schwenk', 'schuetze', 3, 'r'], [25, 'heck', 'drone', 3, 'treppe'], [38, 'keil', 'stachel', 4, 0.4]],
           terrain: [{ kind: 'meteore', t: 5, dur: 12, every: 0.9, size: [16, 36], fest: 0.35, speed: [55, 90] }, { kind: 'mauer', t: 22, stufe: 1, tempo: 60 }, { kind: 'mauer', t: 36, stufe: 2 }],

@@ -196,7 +196,7 @@ anderem und wandert mit der Etappe oder einzeln in jede andere: `[Zeit ab Etappe
 Vorgabe des Auftraggebers (26.12.2026): Es ist langweilig, wenn immer die gleichen Gegner kommen. Darum gilt für umgestellte Missionen:
 
 - Vier bis sechs Typen tragen die Mission, dazu einzelne Begleiter. Ab Mission 6 stellen Drone, Fighter und Kamikaze nicht mehr die Masse; der Strafer fliegt dort nicht mit.
-- Gruppen kommen überwiegend von oben, höchstens ein Drittel von der Seite (`js/tests/einfluege.js`, Liste `OBEN`).
+- Gruppen kommen überwiegend von oben, höchstens ein Drittel von der Seite (`js/tests/einfluege.js`, Liste `EIGEN`).
 - Gesamtleben und Credits je Mission bleiben ungefähr gleich; die Einnahmen gleicht `creditMul` aus.
 - Anteile und Geschosse je Minute misst `tools/balance/gegner.js` (`?m=gegner`).
 
