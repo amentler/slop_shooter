@@ -13,16 +13,17 @@
 
     ok('F nur Mission 5 trägt die Ketten, „The Hunt“ behält den freien Fenris', M5 >= 0 && SP.missionen()[M5].boss === 'fenris' && flug(SP.missionIdx('treibjagd'), function (D, S, e) { D.update(1 / 60); return !e.kh; }));
     const a = flug(M5, function (D, S, e) {
-      const r = { lang: 0, art: {}, offen: [0, 0, 0], weg: [0, 0, 0], fest: [], ziel: [] };
+      const r = { lang: 0, art: {}, offen: [0, 0, 0], weg: [0, 0, 0], fest: [], ziel: [], haengt: 0 };
       [0.9, 0.5, 0.2].forEach(function (hp, i) {
         lauf(D, S, e, hp, i ? 1 : 3); r.fest.push(fest(e)); r.ziel.push(ziele(S)); let x = e.x, y = e.y;
         lauf(D, S, e, hp, 22, function () {
-          if (e.satz) r.art[e.satz.art] = 1; if (e.wund && S.t < e.wund.bis) r.offen[i] += 1 / 60; r.weg[i] += Math.hypot(e.x - x, e.y - y); x = e.x; y = e.y;
+          if (e.satz) r.art[e.satz.art] = 1; if (i === 2) e.kh.k.forEach(function (k) { const n = k.X.length - 1, px = k.s < 0 ? F.pfeiler.x : V.W - F.pfeiler.x; k.nah = Math.hypot(k.X[n] - px, k.Y[n] - F.pfeiler.y) < 2 ? (k.nah || 0) + 1 : 0; r.haengt = Math.max(r.haengt, k.nah); }); if (e.wund && S.t < e.wund.bis) r.offen[i] += 1 / 60; r.weg[i] += Math.hypot(e.x - x, e.y - y); x = e.x; y = e.y;
           e.kh.k.forEach(function (k) { let l = 0; for (let j = 1; j < k.X.length; j++) l += Math.hypot(k.X[j] - k.X[j - 1], k.Y[j] - k.Y[j - 1]); r.lang = Math.max(r.lang, l / k.L); if (!isFinite(l)) r.lang = 1e9; });
         });
       }); return r;
     });
     ok('F je Phase eine Kette weniger, und nur gespannte sind Ziele: ' + a.fest.join('/') + ', ' + a.ziel.join('/'), a.fest.join() === '2,1,0' && a.ziel.join() === '2,1,0');
+    ok('F einmal los, hängt er in Phase 3 nie wieder am Pfeiler (' + a.haengt + ' Bilder)', a.haengt < 6);
     ok('F er wird mit jeder Kette beweglicher (' + a.weg.map(Math.round).join(', ') + ' Pixel in 22 s)', a.weg[1] > a.weg[0] * 1.15 && a.weg[2] > a.weg[1] * 1.15);
     ok('F Satz, Schwung, Kettenschlag und Jagd kommen vor; jede Phase hat offene Augenblicke (' + a.offen.map(function (x) { return x.toFixed(1); }).join(', ') + ' s in 22 s)', ['vor', 'schwung', 'schlag', 'jagd'].every(function (k) { return a.art[k]; }) && a.offen.every(function (x) { return x > 2.5; }));
     ok('F die Ketten halten ihre Länge, auch im Ruck (höchstens ' + a.lang.toFixed(2) + ' der Länge)', a.lang < 1.3);
