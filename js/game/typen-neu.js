@@ -1,6 +1,7 @@
 /* Verhalten der Gegner mit Charakter (Werte: js/data/typen-neu.js, Bild: js/gfx/typen-neu.js).
      Puffer   bläst sich nach dem erlittenen Schaden auf (e.luft), lässt die Luft wieder ab und zerplatzt in einen Stachelring, der alle trifft
-     Dangler  seilt sich ab, pendelt und spuckt Netze; ist der Faden ab, fällt sie harmlos durchs Bild und reißt andere mit */
+     Dangler  seilt sich ab, pendelt und spuckt Netze; ist der Faden ab, fällt sie harmlos durchs Bild und reißt andere mit
+     Angler   lauert im Dunkeln hinter einer falschen Münze und beißt zu, wenn jemand sie holen will */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, TAU = Math.PI * 2;
@@ -35,7 +36,7 @@
     for (let i = 0; i < n; i++) { const a = Math.PI / 2 + (i + 0.5) / n * TAU, b = sys.eShot(e.x + Math.cos(a) * e.r * 0.7, e.y + Math.sin(a) * e.r * 0.7, a, q.speed, { dmg: q.dmg }); b.stachel = q.wucht * S.L.hpMul; b.wer = e.def.name; }
     FX.ring(e.x, e.y, e.r * 2.2, '#fff2d0', 0.25);
   }
-  const rest = G.huelle('rest', function (e) { if (e.def.rest === 'puffer') stacheln(e); else rest(e); });
+  const rest = G.huelle('rest', function (e) { if (e.def.rest === 'puffer') stacheln(e); else if (e.def.rest === 'angler') { if (!G.S.test && !G.S.over && e.y > 0) sys.dropSmall(e.x, cap(e.y, 20, V.H - 120)); } else rest(e); });
   /* Stacheln treffen auch andere Gegner. Eine Mine zünden sie; jeder Stachel steckt nur einmal. */
   const flug = G.huelle('updateEnemyShots', function (dt) {
     flug(dt); const S = G.S;
@@ -100,4 +101,26 @@
     e.x = cap(s.ax + Math.sin(s.w) * s.l, 14, W - 14); e.y = s.ay + Math.cos(s.w) * s.l;
   };
   SP.ENEMIES.dangler.nah = function (e, dt) { if (!e.sturz) sys.rammen(e, dt); };   // im Fall tut sie niemandem etwas
+
+  /* ---------- Angler ---------- */
+  /* e.maul: k = Maul offen 0..1 · wach = 0 kaum zu sehen, 1 ganz da · lx, ly = Köder (Grundmaß) · zu = Sekunden bis zum Biss, −1 = keiner · satt = kaut noch so lange */
+  G.AI.angler = function (e, dt, d, p) {
+    const q = d.koeder, M = e.maul || (e.maul = { k: 0, wach: 0, lx: 0, ly: q.y, zu: -1, satt: 0, hp: e.hp, schreck: 0 }), S = G.S;
+    e.y += d.speed * (M.zu >= 0 || M.satt > 0 ? 0.3 : 1) * dt; e.x = cap(e.x + Math.cos(e.t * 0.7 + e.x0) * 16 * dt, e.r + 4, W - e.r - 4);
+    M.lx = 7 * Math.sin(e.t * 1.7 + e.x0); M.ly = q.y + 2.5 * Math.sin(e.t * 2.9);
+    if (e.hp < M.hp - 1e-5) M.schreck = 1.2; M.hp = e.hp; M.schreck = Math.max(0, M.schreck - dt);
+    const x = p.x - e.x - M.lx * e.z, y = p.y - e.y - M.ly * e.z, l = Math.sqrt(x * x + y * y), da = !p.dead && !S.over && !S.test && !sys.blind(e) && e.y > 0;
+    const nah = da && M.satt <= 0 ? cap(1.5 - l / q.seh * 1.5, 0, 1) : 0, ziel = M.satt > 0 || M.zu >= 0 ? 1 : Math.max(nah > 0 ? 0.35 + 0.65 * nah : 0, M.schreck > 0 ? 1 : 0);
+    M.wach += (ziel - M.wach) * Math.min(1, dt * (ziel > M.wach ? 7 : 1.6)); M.k += ((M.satt > 0 ? 0 : nah) - M.k) * Math.min(1, dt * 9);
+    if (M.satt > 0) { M.satt -= dt; return; }
+    const r = q.r * e.z + 9 * SP.SIZE.ship;
+    if (M.zu < 0) { if (da && l < r) { M.zu = q.schnapp; SP.audio.play('shotCannon', { vol: 0.9, k: 0.8 }); } return; }
+    if ((M.zu -= dt) > 0) return;
+    M.zu = -1; M.satt = q.satt; M.k = 0; SP.audio.play('hit', { vol: 1 }); S.shake = Math.max(S.shake, 4); FX.ring(e.x + M.lx * e.z, e.y + M.ly * e.z, 30, '#ffffff', 0.25);
+    if (da && l < r + 12) sys.hurt(q.dmg * S.L.dmgMul, { wer: d.name + ' Bite', hit: q.hit }, 0, 1);
+  };
+  SP.ENEMIES.angler.nah = function (e, dt) {   // Während er kaut, hält er das Schiff nicht auf: Der Haken zieht es an sein Maul, von dort kommt es sofort weg
+    if (e.y > V.H + 60) { e.dead = e.gone = true; return; }
+    if (!(e.maul && (e.maul.satt > e.def.koeder.satt - 1.4 || e.maul.zu >= 0))) sys.rammen(e, dt);
+  };
 })();

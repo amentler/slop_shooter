@@ -114,4 +114,41 @@
     c.restore();
   };
   E.danglerfaden = function () { };   // zeichnet die Spinne mit
+
+  /* ---------- Angler: dunkler Tiefseefisch, fast nur Maul. Zu sehen sind zuerst die Münze und ein Paar matte Augen ---------- */
+  const AN = SP.ENEMIES.angler.color;
+  gfx.SHAPES.angler = art.mir([0, 21, 12, 19, 21, 11, 24, 0, 20, -12, 11, -20, 5, -21, 9, -30, 0, -26]); MAP.angler = 'mehrfach';
+  const zaehne = function (c, l, s) { c.fillStyle = '#eef4ff'; l.forEach(function (z) { c.beginPath(); c.moveTo(z[0] - z[2], z[1]); c.lineTo(z[0] + z[2], z[1]); c.lineTo(z[0] + z[4], z[1] + s * z[3]); c.closePath(); c.fill(); }); };
+  art.part('angler-o', 27, 32, function (c) {   // Schädel mit Schwanz und oberer Zahnreihe
+    art.body(c, art.mir([0, 6, 9, 5, 17, 7, 23, 6, 24, -2, 20, -12, 11, -20, 5, -21, 9, -30, 0, -26]), AN, [[[0, 6, 9, 5, 17, 7, 23, 6, 24, -2, 13, -4, 0, -5], 0.34], [[24, -2, 20, -12, 11, -20, 7, -11, 13, -4], 0.22], [[0, -5, 13, -4, 7, -11, 0, -20], 0.4]], [[5, -21, 7, -11], [13, -4, 23, 2]], { lw: 1.7 });
+    zaehne(c, [[-19, 6, 2.2, 6, 1], [-13, 6, 2.6, 9, 0.6], [-6.4, 5, 2.5, 6.5, 0.4], [0, 5, 2.7, 9.5, 0], [6.4, 5, 2.5, 6.5, -0.4], [13, 6, 2.6, 9, -0.6], [19, 6, 2.2, 6, -1]], 1);
+  });
+  art.part('angler-u', 26, 16, function (c) {   // Unterkiefer, weit vorgeschoben
+    art.body(c, art.mir([0, 12, 11, 10.5, 20, 4, 24, -6, 19, -2, 9, 1, 0, 1.5]), AN, [[[0, 12, 11, 10.5, 9, 1, 0, 1.5], 0.42], [[11, 10.5, 20, 4, 24, -6, 19, -2, 9, 1], 0.28]], null, { lw: 1.7 });
+    zaehne(c, [[-16, -0.5, 2.3, 7, 0.4], [-9.6, 1, 2.6, 9, 0.3], [-3.2, 1.6, 2.3, 6, 0], [3.2, 1.6, 2.3, 6, 0], [9.6, 1, 2.6, 9, -0.3], [16, -0.5, 2.3, 7, -0.4]], -1);
+  });
+  art.part('angler-f', 10, 9, function (c) { art.body(c, [-8, -1, 2, -7, 8, -5, 5, 0, 8, 5, 1, 6, -8, 2], AN, [[[-8, 0, 8, -5, 2, -7], 0.4]], [[-4, 0, 6, -3], [-4, 1, 5, 4]], { mirror: false, lw: 1.3 }); });
+  E.angler = function (c, e, t, fl) {
+    const S = SP.game.S, M = e.maul || { k: 0, wach: 0, lx: 0, ly: 42, zu: -1, satt: 0 }, biss = M.zu >= 0 ? 1 : 0, satt = M.satt > 0, kaut = satt ? Math.max(0, Math.sin(t * 15)) * Math.min(1, M.satt) : 0;
+    const sicht = 0.3 + 0.7 * Math.max(M.wach, fl), auf = biss ? 1.25 : satt ? 0.14 * kaut : 0.16 + 0.84 * M.k, vor = biss ? 9 : 0;
+    c.save(); c.translate(0, vor); c.rotate(0.05 * Math.sin(e.t * 1.3)); c.globalAlpha = sicht;
+    const fw = 0.4 * Math.sin(t * (5 + 9 * M.wach)); art.put(c, 'angler-f', 27, -4, fw, 1, 1, fl); art.put(c, 'angler-f', -27, -4, -fw, -1, 1, fl);
+    if (auf > 0.1) { c.fillStyle = '#12020a'; c.beginPath(); c.ellipse(0, 8 + 5 * auf, 19.5, 5 + 9 * auf, 0, 0, TAU); c.fill(); if (auf > 0.5) { c.fillStyle = '#a02848'; c.beginPath(); c.ellipse(0, 11 + 11 * auf, 8.5, 4.5, 0, 0, TAU); c.fill(); } }   // Rachen und Zunge
+    art.put(c, 'angler-u', 0, 9 + 14 * auf, 0, 1, 1, fl); art.put(c, 'angler-o', 0, -3 * auf, 0, 1, 1, fl);
+    /* Augen: matt im Dunkeln, gierig, wenn jemand anbeißt, selig beim Kauen */
+    c.globalAlpha = 0.55 + 0.45 * M.wach; const y = -7 - 3 * auf;
+    for (let s = -1; s <= 1; s += 2) {
+      if (satt) { c.strokeStyle = '#f2ffd0'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.arc(s * 10.5, y + 1.5, 4, Math.PI * 1.12, Math.PI * 1.88); c.stroke(); continue; }
+      const r = 3.6 + 1.6 * M.k + 0.8 * biss; c.fillStyle = '#05070f'; c.beginPath(); c.arc(s * 10.5, y, r * 1.25, 0, TAU); c.fill(); c.fillStyle = M.wach > 0.3 ? '#f2ffd0' : '#b9d08a'; c.beginPath(); c.arc(s * 10.5, y, r, 0, TAU); c.fill();
+      /* schielt auf die eigene Münze */
+      const a = Math.atan2(M.ly - y, M.lx - s * 10.5); c.fillStyle = '#05070f'; c.beginPath(); c.arc(s * 10.5 + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.45, r * (0.5 - 0.22 * M.k), 0, TAU); c.fill();
+    }
+    if (satt) { c.globalAlpha = 0.75; c.fillStyle = '#ff9ab0'; for (let s = -1; s <= 1; s += 2) { c.beginPath(); c.ellipse(s * 17, 3 + kaut, 3.4 + kaut, 2.4, 0, 0, TAU); c.fill(); } }
+    c.restore();
+    if (satt && M.satt > 0.45) return;
+    /* Rute und Köder: eine Münze wie alle anderen, nur dass sie flackert und an einer Leine hängt */
+    const k = satt ? 1 - M.satt / 0.45 : 1, fl2 = (t * 0.9 + e.x0) % 2.3, aus = fl2 < 0.07 || (fl2 > 0.16 && fl2 < 0.21) ? 0.35 : 1;
+    c.globalAlpha = 0.35 + 0.4 * M.wach; c.strokeStyle = '#9ab8ff'; c.lineWidth = 1.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -17 + vor); c.bezierCurveTo(30, -30, 34, 24, M.lx, M.ly - 6); c.stroke();
+    c.globalAlpha = aus * k; const art2 = SP.coinKind(Math.max(SP.COINS.round, 12 * (S.L.creditMul || 1))); gfx.drawCoin(c, M.lx, M.ly, art2, t * 3 + e.x0, 1.7 * k); c.globalAlpha = 1;
+  };
 })();

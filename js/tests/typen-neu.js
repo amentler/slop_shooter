@@ -43,6 +43,16 @@
       /* ---------- Alle ---------- */
       const tempo = ['puffer', 'dangler', 'angler', 'parrot', 'cuckoo'].filter(function (k) { return SP.has(SP.ENEMIES, k); }).map(function (k) { return [k, Math.max.apply(null, [1, 2, 3, 4].map(function (n) { return SP.gegnerBahn(k, n, 60)[0]; })), Math.max(160, SP.ENEMIES[k].speed * 4)]; });
       ok('T keiner springt: ' + tempo.map(function (q) { return q[0] + ' ' + q[1].toFixed(0) + ' von ' + q[2]; }).join(', '), tempo.every(function (q) { return q[1] <= q[2]; }));
+
+      /* ---------- Angler ---------- */
+      const angeln = function (holt) {
+        const D = start(), S = D.S, e = stell(D, 'angler', 200, 260); S.p.shield = S.maxShield; let biss = 0, offen = 0; lauf(D, 1);
+        const hurt = sys.hurt; sys.hurt = function (d, o) { if (o && /Bite/.test(o.wer)) biss++; hurt.apply(null, arguments); };
+        try { for (let i = 0; i < 150; i++) { const M = e.maul; S.p.inv = biss ? 1 : 0; if (!biss) { S.p.x = S.p.tx = holt ? e.x + M.lx * e.z : e.x + 90; S.p.y = S.p.ty = Math.max(e.y + M.ly * e.z, 700 - i * 8); } offen = Math.max(offen, M.k); D.update(1 / 60); } } finally { sys.hurt = hurt; }
+        return { biss: biss, offen: offen, wk: S.p.wkRuhe > 0, e: e, S: S, D: D };
+      };
+      const a1 = angeln(false), a0 = angeln(true), vorM = a0.S.coins.length + a0.S.pickups.length; a0.S.smallT = 0; a0.S.coins.length = 0; sys.kill(a0.e); let wert = 0; a0.S.coins.forEach(function (m) { wert += m.v; });
+      ok('T Angler: Wer die falsche Münze berührt, wird einmal gebissen und hängt am Haken; wer vorbeifliegt, nicht. Vorher reißt er das Maul auf; seine Beute ist mehr wert als der Köder ' + [a0.biss, a0.wk, a1.biss, a0.offen.toFixed(2), wert], a0.biss === 1 && a0.wk && a1.biss === 0 && a0.offen > 0.8 && wert >= 30 * a0.S.L.creditMul && a0.S.pickups.length > 0);
     } finally { SP.rng = rng; V.H = hv; G.stop(); SP.importSave(keep); SP.saveReadonly = ro; }
   });
 })();
