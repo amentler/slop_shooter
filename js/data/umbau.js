@@ -42,8 +42,8 @@
   SP.UMBAU = {
     /* 1: Treibstofftanks. Erst einzeln neben Drohnen, dann eine Kette mitten in Schützen; Goliath trägt sie neben seinen Türmen und lässt sie fallen. */
     truemmer: bau('truemmer', {
-      bossDmg: 0.42, funde: [['blase', 'blase_streu', 'explosiv']],
-      feuer: { drone: { every: 1.7, type: 'down', speed: 130, dmg: 5 }, jaeger: { every: 1.6, type: 'aim', speed: 135, dmg: 6 }, schuetze: { every: 1.7, type: 'aim', speed: 150, dmg: 7 }, panzer: { every: 2.4, type: 'fan3', speed: 135, dmg: 12, r: 6.5, hit: { push: 0.8 } } },
+      dmgMul: 1.45, bossDmg: 0.42, funde: [['blase', 'blase_streu', 'explosiv']],
+      feuer: { drone: { every: 1.55, type: 'down', speed: 130, dmg: 5 }, jaeger: { every: 1.45, type: 'aim', speed: 135, dmg: 6 }, schuetze: { every: 1.55, type: 'aim', speed: 150, dmg: 7 }, panzer: { every: 2.2, type: 'fan3', speed: 135, dmg: 12, r: 6.5, hit: { push: 0.8 } } },
       desc: 'Wreckage of an old fleet, and its fuel still drifts between the hulls. Shoot a tank and it takes everyone nearby with it.',
       terrain: [{ kind: 'tank', t: 7, stufe: 1, liste: [[0, 0.3], [2.6, 0.68]] }, { kind: 'tank', t: 21, stufe: 1 }, { kind: 'tank', t: 34, stufe: 2 }, { kind: 'tank', t: 47, stufe: 1, tempo: 60 }, { kind: 'tank', t: 56, stufe: 2 }],
       waves: [

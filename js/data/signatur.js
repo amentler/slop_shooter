@@ -51,8 +51,9 @@
      bogen, ring = Schaden eines Blitzbogens und eines Rings vor dem Schadensfaktor der Mission. */
   SP.SIG = { wieder: 0.25, verkauf: { hydrabiss: 0.7, tiefenecho: 0.5, glutbrut: 0.8, schwarzesonne: 0.32, kaleidoskop: 0.29, zwillingsgestirn: 0.3, fenrisrudel: 0.12, stundenschlag: 0.19 }, erst: 5, alle: 13, warn: 1.1, nach: 0.65, spaet: { ab: 6, nach: 0.95 }, bogen: 12, ring: 14,
     /* Goliaths Schmiedeschlag ab Phase 2: Wellen der drei Bahnen hin, her und wieder hin. warn = Grundzeit der Ankündigung, schritt = Sekunden zwischen zwei Wellen,
-       wende = zusätzliche Pause, bevor dieselbe Bahn ein zweites Mal drankommt, ruhe = danach greift er so lange nicht an, alle = Sekunden bis zum nächsten, dmg = Schaden je Welle */
-    schmiede: { bahnen: [-1, 0, 1, 1, 0, -1, -1, 0, 1], warn: 0.66, schritt: 0.4, wende: 0.4, ruhe: 0.7, alle: 18, dmg: 8 } };
+       wende = zusätzliche Pause, bevor dieselbe Bahn ein zweites Mal drankommt, ruhe = danach greift er so lange nicht an, alle = Sekunden bis zum nächsten, dmg = Schaden je Welle.
+       einzeln = in Phase 1 so viele Wellen nacheinander in dieselbe Richtung, im selben Abstand schritt */
+    schmiede: { bahnen: [-1, 0, 1, 1, 0, -1, -1, 0, 1], warn: 0.66, schritt: 0.4, wende: 0.4, ruhe: 0.7, alle: 18, dmg: 8, einzeln: 6 } };
 
   Object.keys(SP.SIGNATUR).forEach(function (b) { A.boss[b].unshift(SP.SIGNATUR[b].key); });
 })();

@@ -142,7 +142,9 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [A] Die Kanone bekommt keine neue Bedienung: Sie wird über ihren vorhandenen Waffenknopf angezeigt und ausgelöst, kein Tippen aufs Spielfeld (26.12.2026, gebaut). [V] Startwaffen sind Rapid Fire und Cannon; die Kanone lädt von selbst.
 - [A] Goliath bringt häufiger Treibstofffässer hervor. Man hat 4 Sekunden, sie an ihm abzuschießen, was ihm schadet und den Kampf verkürzt. Sonst lässt er sie auf den Spieler fallen (26.12.2026, gebaut).
 - [A] Der Dreifachschuss in Wellen soll nicht so lange angekündigt werden (26.12.2026, gebaut). Gemeint ist Goliaths Wellenkanone (Forge Blow). Sie soll dreimal schießen: links Mitte rechts, rechts Mitte links, links Mitte rechts.
-- [A] Goliath ist verwundbar gegen die Skillshot-Kanone: Sie macht an ihm 20 % mehr Schaden (26.12.2026, gebaut).
+- [A] Goliath hat keine Schwäche gegen die Kanone mehr, damit war er zu leicht (26.12.2026, gebaut).
+- [A] Schießt Goliath seine Wellenkanone nur in eine Richtung (Phase 1), kommen sechs Wellen hintereinander statt einer. Seine dicke Kanone macht 35 % mehr Schaden (26.12.2026, gebaut).
+- [A] Mission 1: Die Gegner schießen ein klein wenig öfter (rund 10 %), ihre Treffer schaden etwas mehr (rund 12 %), ein Zusammenstoß kostet insgesamt 35 % mehr (26.12.2026, gebaut).
 - [A] In Mission 1 nur einen Rohstoff wie Licht zu finden, fühlt sich nutzlos an (26.12.2026). [V] Vor Goliath findet man sicher mindestens eine sofort nutzbare Waffe, und Rohstoffe sagen beim Einsammeln, wofür sie gut sind. Automatisch eingebaut wird nur, was allein brauchbar ist, nie ein Rohstoff (gebaut).
 - [V] Reihenfolge und Endgegner: 1 Trümmerfeld (Goliath), 2 Ionennebel (Hydra), 3 Schlafende Riesen (Schleichflug, ohne Boss), 4 Zitadelle (Leviathan), 5 Leihflug „Five Shots“ (Fenris), 6 Minengürtel (Nyx als Zwischengegner, Arachne), 7 Kernschmelze (Janus), 8 Schlund (Erebos, umschaltbar auf Nyx), 9 Spiegelbild (Narziss), 10 Echo (Matriarchin), 11 Herzwerk (Kronos). Trägerschiff, Spiegelmeer, Zwielicht und Treibjagd sind Zusatzeinsätze.
 - [V] Sentinel gibt es ab Mission 5, Banshee ab 6, Seraph ab 8. Alte Spielstände werden umgerechnet: Besitz und Geld bleiben, übersprungene neue Missionen sind offen und als „New“ markiert.
@@ -312,7 +314,7 @@ Gebaut sind heute diese Typen. [V] Das Leben ist der Grundwert vor dem Faktor de
 | Thema | Regel [V] |
 |---|---|
 | Schaden am Schiff | Schild leer, dazu Hülle in Anteilen der höchsten Hülle: klein 0 %, mittel 15 %, Zwischengegner 30 %, Boss 40 %; war der Schild leer (höchstens 10 % gefüllt) oder aus, mindestens 25 %. Unabhängig von Mission, Ausbau und dem Höchstschaden je Treffer |
-| Anfang | in Stufe 1 und 2 nur der halbe Hüllenschaden (`SP.RAMM.mild`) |
+| Anfang | in Stufe 2 nur der halbe Hüllenschaden, in Stufe 1 zwei Drittel (`SP.RAMM.mild`) und dazu bis zu 25 % der Hülle, wenn der volle Schild bricht (`SP.RAMM.durch`): zusammen 35 % mehr Verlust als mit den Werten aus Stufe 2 |
 | Klassen | mittel: Radius ab 17, Leben ab 55 (Grundwerte) oder eigener Schild; alles darunter ist klein. Meteoriten, Wände und Tanks sind Gelände, Randgeschütze rammen nicht |
 | Abprall | rund 80 Einheiten in 0,25 s vom Gegner weg, dorthin, wo Platz ist, solange ohne Steuerung; Bosse schleudern weiter. Mittlere Gegner weichen bis zu 52 Einheiten und kehren weich auf ihre Bahn zurück, Zwischengegner zucken, Bosse und ortsfeste stehen |
 | Schutz danach | 2 s unverwundbar ohne Waffen und Fähigkeit, bei kleinen Gegnern 0,8 s ohne Feuerstopp. Wer weiter drückt, bleibt am Rand des Gegners stehen; hält die Berührung danach an, zählt ein neuer Zusammenstoß |

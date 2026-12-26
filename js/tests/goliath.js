@@ -1,4 +1,4 @@
-/* Selbsttest Goliath (?selftest=1): Fässer am Turm und im Fall, Schwäche gegen die Kanone, Schmiedeschlag in drei Durchgängen und eine Flugbahn ohne Treffer
+/* Selbsttest Goliath (?selftest=1): Fässer am Turm und im Fall, keine Schwäche, Schmiedeschlag in eine Richtung und in drei Durchgängen und eine Flugbahn ohne Treffer
    durch alles zugleich. SP.flugbahn schreibt einen Kampf mit und sucht auf einem Raster eine Bahn, der vom ersten bis zum letzten Bild nichts in die Quere kommt. */
 (function () {
   'use strict';
@@ -54,11 +54,11 @@
       const ein = Q.eigen * SP.LEVELS[0].dmgMul, puffer = SP.shipStats('vanguard'); ok('GO Fass am Schiff: kostet ' + ein.toFixed(0) + ' von ' + (puffer.hull + puffer.shield) + '; alle Fässer von 50 s zusammen zerstören die Vanguard nicht', ein >= 0.08 * (puffer.hull + puffer.shield) && ein * Math.ceil(50 / Q.alle) < puffer.hull + puffer.shield);
 
       /* ---------- Schwäche ---------- */
-      K = kampf(1); S = K.S; e = K.e; const treffer = function (id) { e.hp = e.maxhp; e.last = 0; e.accCrit = false; sys.woher = SP.buildWeapon(id); sys.damage(e, 50, false); sys.woher = null; return [e.maxhp - e.hp, !!e.accCrit]; };
-      const a1 = treffer('blase_kanone:1'), a2 = treffer('blase_lader:1'), a3 = treffer('blase_kanone_lader:1'); G.stop();
-      ok('GO Schwäche: die Kanone trifft Goliath 20 % härter und mit großer Zahl, jede Waffe mit ihr ebenso, andere nicht ' + JSON.stringify([a1, a2, a3]), Math.abs(a2[0] - 60) < 1e-6 && a2[1] && Math.abs(a1[0] - 50) < 1e-6 && !a1[1] && Math.abs(a3[0] - 60) < 1e-6 && a3[1]);
+      K = kampf(1); S = K.S; e = K.e; const def = e.def, ohne = !SP.BOSSES.goliath.schwach; e.def = Object.assign({}, def, { schwach: { waffe: 'lader', plus: 0.2 } }); const treffer = function (id) { e.hp = e.maxhp; e.last = 0; e.accCrit = false; sys.woher = SP.buildWeapon(id); sys.damage(e, 50, false); sys.woher = null; return [e.maxhp - e.hp, !!e.accCrit]; };
+      const a1 = treffer('blase_kanone:1'), a2 = treffer('blase_lader:1'), a3 = treffer('blase_kanone_lader:1'); e.def = def; const a4 = treffer('blase_lader:1'); G.stop();
+      ok('GO Schwäche: Goliath hat keine mehr; ein Boss mit dem Feld schwach nimmt von der Kanone und jeder Waffe mit ihr mehr Schaden, von anderen nicht ' + JSON.stringify([a1, a2, a3, a4]), ohne && Math.abs(a4[0] - 50) < 1e-6 && !a4[1] && Math.abs(a2[0] - 60) < 1e-6 && a2[1] && Math.abs(a1[0] - 50) < 1e-6 && !a1[1] && Math.abs(a3[0] - 60) < 1e-6 && a3[1]);
       const root = document.createElement('div'); SP.ui.show('menu'); root.innerHTML = SP.ui.views.kampagne(); SP.ui.views.kampagne.after(root); const z = root.querySelector('.ka-res');
-      ok('GO Missionsvorschau nennt die Schwäche [' + (z ? z.textContent : '') + ']', !!z && z.textContent === 'BOSS WEAK TO CANNON +20%');
+      ok('GO Missionsvorschau nennt keine Schwäche [' + (z ? z.textContent : '') + ']', !z || z.textContent.indexOf('WEAK TO') < 0);
 
       /* ---------- Schmiedeschlag ---------- */
       K = kampf(0.5); S = K.S; e = K.e; const w = [], da = new Set(); let los = 0;
@@ -66,6 +66,11 @@
       G.stop(); const seite = w.map(function (q) { return Math.round((q.a - w[1].a) / 0.55) * (w[0].a < w[1].a ? 1 : -1); }).join(), abst = w.slice(1).map(function (q, n) { return q.t - w[n].t; });
       ok('GO Schmiedeschlag: neun Wellen hin, her, hin [' + seite + '], jede ' + w[0].warn.toFixed(2) + ' s angesagt, an den Wendepunkten länger Zeit', w.length === 9 && seite === C.bahnen.join() && w.every(function (q) { return q.warn >= SP.ANSAGE.min.voll - 1e-9 && q.warn < 0.65 && q.dmg === C.dmg; }) && abst.every(function (d, n) { return Math.abs(d - C.schritt - (C.bahnen[n] === C.bahnen[n + 1] ? C.wende : 0)) < 0.04; }));
       ok('GO Schmiedeschlag: Wer stehen bleibt, verliert höchstens ein Drittel von Hülle und Schild', 3 * C.dmg * mal < (puffer.hull + puffer.shield) / 3);
+
+      K = kampf(1); S = K.S; const eins = [], sah = new Set();
+      for (let n = 0; n < 60 * 12; n++) { S.p.x = S.p.tx = 200 + 100 * Math.sin(n / 40); K.zug(1 / 60); S.efronts.forEach(function (f) { if (!sah.has(f)) { sah.add(f); eins.push({ a: f.a, t: S.t }); } }); }
+      G.stop();
+      ok('GO Schmiedeschlag in Phase 1: ' + eins.length + ' Wellen nacheinander in dieselbe Richtung', eins.length === C.einzeln && eins.every(function (q, n) { return q.a === eins[0].a && (!n || Math.abs(q.t - eins[n - 1].t - C.schritt) < 0.04); }));
 
       /* ---------- Bahn durch alles zugleich ---------- */
       const wege = { links: function () { return 70; }, mitte: function () { return 200; }, rechts: function () { return 330; }, pendelt: function (s) { return 200 + 130 * Math.sin(s * 0.9); } }, zu = []; let fluege = 0;

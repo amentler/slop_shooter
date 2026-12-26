@@ -197,6 +197,8 @@
      Anteile gelten für die höchste Hülle des Schiffs, unabhängig vom Deckel.
        huelle  – Hüllenschaden je Klasse, wenn noch Schild da ist; der Schild ist danach immer leer. leer – mindestens so viel ohne Schild
        mild    – Faktor auf den Hüllenschaden in Stufe 1, 2, ab 3; der Schild ist auch dort leer
+       durch   – zusätzlicher Hüllenschaden in Stufe 1, 2, ab 3, wenn der volle Schild bricht; ist weniger Schild da, entsprechend weniger. In Stufe 1 kostet
+                 ein Zusammenstoß die Vanguard so insgesamt 35 % mehr als mit den Werten aus Stufe 2 (Auftraggeber, 26.12.2026)
        rest    – bis zu diesem Anteil des Schilds gilt er als leer
        schutz  – Sekunden unverwundbar danach (blinkt); außer bei kleinen Gegnern schweigen so lange Waffen und Fähigkeit
                  (neben einer Betäubung gilt die längere Sperre, nie die Summe: sys.sperren)
@@ -205,7 +207,7 @@
                  Zwischengegner nur waechter; hin und zurueck in s   sprung – weitere Wege in einem Bild sind Versetzungen   blink – Wechsel je Sekunde
        vor     – so lange zeigt ein Pfeil am Rand, wo gleich ein Gegner von der Seite oder von unten kommt
        neu     – Sekunden im Bild, bevor ein Gegner von oben oder Nachwuchs das Schiff rammen kann */
-  SP.RAMM = { huelle: { klein: 0, mittel: 0.15, waechter: 0.3, boss: 0.4 }, leer: 0.25, mild: [0.5, 0.5, 1], rest: 0.1, schutz: { klein: 0.8, mittel: 2, waechter: 2, boss: 2 }, mittel: { r: 17, hp: 55 },
+  SP.RAMM = { huelle: { klein: 0, mittel: 0.15, waechter: 0.3, boss: 0.4 }, leer: 0.25, mild: [0.675, 0.5, 1], durch: [0.25, 0, 0], rest: 0.1, schutz: { klein: 0.8, mittel: 2, waechter: 2, boss: 2 }, mittel: { r: 17, hp: 55 },
     abprall: { weg: 80, zeit: 0.25, tau: 0.08 }, kick: { weg: 52, waechter: 8, hin: 0.12, zurueck: 1.3 }, sprung: 120, blink: 5, vor: 0.8, neu: 0.6 };
 
   /* ---------- Waffenstufen, Hitze, Waffen-Upgrades ----------

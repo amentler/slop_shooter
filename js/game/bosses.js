@@ -142,7 +142,7 @@
         }
       }
       if (ph > 1 && e.t3 <= 0) { e.t3 = ab(e, ph === 3 ? e.def.bug.wut : e.def.bug.takt, 0.8); e.mainOn = true; }
-      if (e.mainOn) { e.main += dt / an(e, 0.8); if (e.main >= 1) { e.main = 0; e.mainOn = false; sys.salvo(e.arms[1].w, e.x, e.y + 38 * Z, toP(e.x, e.y + 38 * Z), { n: 1, r: 13, sp: 200, hit: { wk: 'goliathKanone', push: 1 } }); } }
+      if (e.mainOn) { e.main += dt / an(e, 0.8); if (e.main >= 1) { e.main = 0; e.mainOn = false; sys.salvo(e.arms[1].w, e.x, e.y + 38 * Z, toP(e.x, e.y + 38 * Z), { n: 1, r: 13, sp: 200, mal: e.def.bug.mal, hit: { wk: 'goliathKanone', push: 1 } }); } }
     },
 
     /* Hydra – drei Köpfe an langen Hälsen, jeder mit eigener Waffe. Der feuernde Kopf zieht sich zurück und reißt das Maul auf;

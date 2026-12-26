@@ -56,7 +56,7 @@
      Fusionen mit ihr nicht (js/game/resistenz.js). */
   SP.BOSSES = {
 
-    goliath:     { name: 'Goliath',     hp: 4700, zeit: 30, turm: { takt: 1.35, wut: 1.18, n: 3, breite: 3, tempo: 215, vorhalt: 0.6 }, wand: { takt: 3.6, wut: 3, tempo: 185, dmg: 14 }, bug: { takt: 5, wut: 3.9 },   r: 60, credits: 2700,  color: '#ff7a3d', hit: { push: 1.5 }, schwach: { waffe: 'lader', plus: 0.2 } },
+    goliath:     { name: 'Goliath',     hp: 4700, zeit: 30, turm: { takt: 1.35, wut: 1.18, n: 3, breite: 3, tempo: 215, vorhalt: 0.6 }, wand: { takt: 3.6, wut: 3, tempo: 185, dmg: 14 }, bug: { takt: 5, wut: 3.9, mal: 1.35 },   r: 60, credits: 2700,  color: '#ff7a3d', hit: { push: 1.5 } },
     hydra:       { name: 'Hydra',       hp: 6800, zeit: 34,  r: 36, credits: 4500,  color: '#3dff8a', hit: { push: 1.2 } },
     leviathan:   { name: 'Leviathan',   hp: 11000, zeit: 38,  r: 44, credits: 7200,  color: '#4d7dff' },
     arachne:     { name: 'Arachne',     hp: 12000, zeit: 50,  r: 40, credits: 12150, color: '#ffe23d' },

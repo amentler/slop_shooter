@@ -28,9 +28,13 @@
      vor; w = Dauer der Ankündigung (Grundzeit C.warn, ab Phase 2 die eigene warn); liefert die Dauer. laden = die Mündung lädt sichtbar auf (Strahlen und Wellen zeigen ihre Bahn selbst). */
   const ART = {
     goliath: { warn: C.schmiede.warn, alle: C.schmiede.alle, frei: function (e) { return !e.ports && !e.mainOn; }, los: function (e, a, stark, spaeter, w) {   // Feuerwellen auf drei Bahnen: hin, her, hin (SP.SIG.schmiede)
-      const s = SP.rng() < 0.5 ? -1 : 1;
-      if (!stark) { welle(e, a, w, { arc: 0.42, R: 640, sp: 330 }); return w + 0.5; }
-      const Q = C.schmiede; let t = 0;   // jede Welle zeigt ihre Bahn so lange vorher wie die erste
+      const s = SP.rng() < 0.5 ? -1 : 1, Q = C.schmiede; let t = 0;
+      if (!stark) {   // Phase 1: alle Wellen in dieselbe Richtung
+        const los = function () { welle(e, a, w, { arc: 0.42, R: 640, sp: 330 }); };
+        los(); for (let i = 1; i < Q.einzeln; i++) spaeter(t += Q.schritt, los);
+        return w + t + Q.ruhe;
+      }
+      // ab Phase 2: jede Welle zeigt ihre Bahn so lange vorher wie die erste
       Q.bahnen.forEach(function (k, i) {
         const los = function () { welle(e, a + s * k * 0.55, w, { arc: 0.42, R: 640, sp: 360, dmg: Q.dmg, hit: i === 1 ? { push: 0.8 } : null }); };
         if (!i) { los(); return; }
