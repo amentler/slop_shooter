@@ -48,6 +48,7 @@
         if (b.kind === 'biss') { if (!seen.has(b)) { seen.add(b); kurz('biss', b.warn); } if (b.t >= b.warn && b.t < b.warn + SP.TERRAIN.biss.dur) L.push({ k: 'z', q: b, y: b.y, a: t - b.t }); }
         if (b.kind === 'sturm') { if (!seen.has(b)) { seen.add(b); kurz('sturm', b.warn); } if (b.t >= b.warn && !b.dead) L.push({ k: 's', q: b, s: b.schild.map(function (s) { return [s.x, s.w / 2]; }), a: t - b.t }); }
         if (b.kind === 'tank') { b.l.forEach(function (g) { if (!g.dead && !g.zu) sieh(g); }); b.knall.forEach(function (q) { if (q.t < 1.5 / HZ) L.push({ k: 'g', q: q, x: q.x, y: q.y, r: SP.MECH.tank.radius, a: geb.get(q.e) }); }); }   // der Kreis ist zu sehen, seit der Tank im Bild ist
+        const K = G.TER[b.kind]; if (K && K.gefahr) K.gefahr(b, sieh, R).forEach(function (h) { L.push(h); });   // eigene Körper eines Bosses (Ketten des Fenris)
         if (b.kind === 'spur') sieh(b); if (b.kind === 'einflug' && b.liste) { sieh(b); if (b.warn && !seen.has(b)) { seen.add(b); kurz('einflug', b.warn); } }
         if (b.kind === 'spur' && !seen.has(b)) { seen.add(b); kurz('spur', b.warn); }
       });
@@ -77,6 +78,9 @@
     function entkommt(w, a, rast) {
       let k = Math.ceil((Math.max(a + REAKTION, Math.min(rast || 0, w.bild / HZ)) + ANLAUF) * HZ), an = new Uint8Array(nx * ny), leer = false, rest = 0, x0 = Math.min(nx - 1, Math.round((px - 14) / Z)), x1 = x0, u0 = Math.min(ny - 1, Math.round((py - y0) / Z)), u1 = u0;
       const ende = Math.min(bild.length - 1, w.bild + Math.round(0.35 * HZ)); an[x0 + nx * u0] = 1;
+      /* Liegt dort gerade ein Fass (oder sein Knall), das seit über 1 s zu sehen war, ist das Schiff ihm längst knapp ausgewichen: Es beginnt dicht daneben statt mitten darin */
+      const fass = (bild[k] || []).filter(function (h) { const s = h.a !== undefined ? h.a : sicht.get(h.q); return h.k === 'g' && h.x !== undefined && !h.q.boss && s < k / HZ - 1 && trifft(h, px, py); })[0];
+      if (fass) for (let j = oben; j < ny; j++) for (let i = 0; i < nx; i++) { const d = Math.hypot(14 + i * Z - fass.x, y0 + j * Z - fass.y); if (d < fass.r || d > fass.r + 2 * Z) continue; an[i + nx * j] = 1; x0 = Math.min(x0, i); x1 = Math.max(x1, i); u0 = Math.min(u0, j); u1 = Math.max(u1, j); }
       for (; k <= ende && !leer; k++) {
         rest += schritt;
         while (rest >= 1) {   // ein Rasterschritt, abwechselnd über Kanten und auch über Ecken: ungefähr ein Kreis
