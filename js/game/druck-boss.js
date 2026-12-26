@@ -40,7 +40,10 @@
     const l = plaetze().filter(bereit).sort(function (a, b) { return a.n - b.n || a.hp - b.hp; }), wahl = [-1, 1].map(function (s) { return l.filter(function (q) { return q.s === s; })[0]; }).filter(Boolean); if (!wahl.length) return false;
     wahl.forEach(function (q) { komm(q); });
   };
-  sys.druckPause = function () { return plaetze().some(function (q) { return !q.tot; }) ? B.pause : B.allein; };
+  sys.druckPause = function () {   // ohne Seitengeschütze (ab Mission 6) bleibt der Abstand, wie er in den Daten steht
+    const D = G.S.L.druck; if (!D || !D.art.some(function (a) { return a === 'flanke' || a === 'zange'; })) return 1;
+    return plaetze().some(function (q) { return !q.tot; }) ? B.pause : B.allein;
+  };
 
   const orte = G.huelle('randOrt', function (dt) {
     orte(dt); const S = G.S; if (!S.raender) return;

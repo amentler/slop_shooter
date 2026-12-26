@@ -20,7 +20,7 @@
       const auftritt = function (schlag) { ziel(); const an = sys.druckStart.flanke(p) !== false, e = da(S)[0], q = e && e.platz, a = { an: an, vor: q ? q.hp : -1, eb: 0, bild: e ? e.hp / e.maxhp : 0 }; S.eb.length = 0; const n0 = new Set();
         lauf(D, 4.6, function (s) { ziel(); if (schlag && e && !e.dead && !e.zu) for (let i = 0; i < 6; i++) sys.damage(e, e.maxhp * 0.2, false); s.eb.forEach(function (b) { if (b.look === 'schwer') n0.add(b); }); }); a.eb = n0.size; a.nach = q ? q.hp : -1; a.tot = !!(q && q.tot); a.s = q && q.s; a.weg = !da(S).length; return a; };
       l.push(auftritt(false)); l.push(auftritt(true)); l.push(auftritt(true)); const wrack = S.ter.filter(function (b) { return b.kind === 'randwrack'; }), w = wrack.length === 1 && Math.abs(wrack[0].x - (l[2].s < 0 ? 0 : W)) < 1 && !sys.terrainHit(l[2].s < 0 ? 6 : W - 6, wrack[0].y, 8); SP.gfx.render();
-      const mehr = []; for (let i = 0; i < 2 * (B.plaetze.length - 1); i++) mehr.push(auftritt(true)); const leer = [sys.druckStart.flanke(p), sys.druckStart.zange(p), sys.druckStart.jagd(p)], pause = sys.druckPause(); const alt = S.raender; S.boss = Object.assign({}, S.boss); sys.druckPause(); const neu = S.raender !== alt && S.raender.l.every(function (q) { return !q.tot && q.hp === 1; }) && S.ter.every(function (b) { return b.kind !== 'randwrack' || b.dead; });
+      const mehr = []; for (let i = 0; i < 2 * (B.plaetze.length - 1); i++) mehr.push(auftritt(true)); S.L.druck = { every: 1e9, boss: 1e9, art: ['flanke'] }; const leer = [sys.druckStart.flanke(p), sys.druckStart.zange(p), sys.druckStart.jagd(p)], pause = sys.druckPause(); const alt = S.raender; S.boss = Object.assign({}, S.boss); sys.druckPause(); const neu = S.raender !== alt && S.raender.l.every(function (q) { return !q.tot && q.hp === 1; }) && S.ter.every(function (b) { return b.kind !== 'randwrack' || b.dead; });
       return { l: l, w: w, mehr: mehr, leer: leer, pause: pause, neu: neu, n: B.plaetze.length };
     });
     const l = r.l; ok('X Seitengeschütz: unbeschossen feuert es seine Kette und behält das Leben; ' + JSON.stringify(l), l[0].an && l[0].eb === B.kette && l[0].nach === 1 && l[0].weg);
@@ -28,6 +28,7 @@
     ok('X es kommt mit demselben Schaden wieder und fällt dann; an seiner Stelle bleibt eine ausgebrannte Luke, die nichts aufhält', l[2].an && Math.abs(l[2].bild - l[1].nach) < 0.01 && l[2].tot && r.w);
     ok('X nach zwei Auftritten unter Beschuss ist jeder Platz erledigt; dann kommt nichts mehr von der Seite, der Boss selbst schießt weiter', r.mehr.every(function (a) { return a.an; }) && r.leer[0] === false && r.leer[1] === false && r.leer[2] !== false && r.pause === B.allein);
     ok('X ein neuer Boss bringt neue Plätze', r.neu);
+    ok('X ohne Seitengeschütze (ab Mission 6) bleibt der Abstand der Jagd im Bosskampf unverändert', flug(SP.missionIdx('guertel'), true, function (D, S) { return sys.druckPause() === 1 && !S.raender; }));
 
     /* echter Ablauf in jeder Mission, deren Boss sie hat: 60 s, jedes Geschütz wird mäßig beschossen */
     const liste = [], schlecht = [], selten = [];
