@@ -36,7 +36,7 @@
   SP.UMBAU = {
     /* 1: Treibstofftanks. Erst einzeln neben Drohnen, dann eine Kette mitten in Schützen; Goliath trägt sie neben seinen Türmen und lässt sie fallen. */
     truemmer: bau('truemmer', {
-      bossDmg: 0.5,
+      bossDmg: 0.42,
       desc: 'Wreckage of an old fleet, and its fuel still drifts between the hulls. Shoot a tank and it takes everyone nearby with it.',
       terrain: [{ kind: 'tank', t: 7, stufe: 1, liste: [[0, 0.3], [2.6, 0.68]] }, { kind: 'tank', t: 21, stufe: 1 }, { kind: 'tank', t: 34, stufe: 2 }, { kind: 'tank', t: 47, stufe: 1, tempo: 60 }, { kind: 'tank', t: 56, stufe: 2 }],
       waves: [

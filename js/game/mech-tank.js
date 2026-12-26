@@ -4,7 +4,7 @@
    Das Schiff zahlt eigen × dmgMul, wenn seine Mitte im Kreis steht, und das höchstens einmal je Aufstellung.
    Die Tanks sind Gegner (Typ tank), damit jede Waffenform sie trifft. Der Körper in S.ter stellt und bewegt sie, zählt die Lunten und merkt sich die Explosionen:
    b = { liste: noch ausstehende [Zeit, x], l: Tanks, knall: [{ x, y, t, e }], traf: das Schiff hat bezahlt }; am Tank: lunte = Rest in s, kette = { n }, wucht = { schaden, eigen } statt der
-   üblichen Werte, vx = seitliche Fahrt, los = blinkt, weil er gleich fällt (alle drei nur Goliaths Fässer, js/game/boss-zugabe.js) */
+   üblichen Werte, seitwaerts = seitliche Fahrt (nicht vx, das hat jeder Gegner), los = blinkt, weil er gleich fällt (alle drei nur Goliaths Fässer, js/game/boss-zugabe.js) */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, M = SP.MECH.tank;
@@ -21,7 +21,7 @@
       for (const q of b.knall) q.t += dt;
       if (b.knall.length && b.knall[0].t > M.nachbild) b.knall.shift();
       for (const e of b.l) {   // eigene Uhr: Kälte hält weder Fahrt noch Lunte auf
-        if (e.dead) continue; if (e.vx) e.x = Math.max(26, Math.min(W - 26, e.x + e.vx * dt)); e.y += b.w.tempo * dt; e.mvy = b.w.tempo; if (e.zu && e.y >= V.H * M.scharf) { e.zu = false; e.r = e.R = e.def.r; }
+        if (e.dead) continue; if (e.seitwaerts) e.x = Math.max(26, Math.min(W - 26, e.x + e.seitwaerts * dt)); e.y += b.w.tempo * dt; e.mvy = b.w.tempo; if (e.zu && e.y >= V.H * M.scharf) { e.zu = false; e.r = e.R = e.def.r; }
         if (e.lunte > 0 && (e.lunte -= dt) <= 0) knallen(b, e); else if (e.y > V.H + 40) e.dead = e.gone = true;
       }
       if (!b.liste.length && !b.knall.length && b.l.every(function (e) { return e.dead; })) b.dead = true;

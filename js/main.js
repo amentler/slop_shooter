@@ -533,7 +533,7 @@
     const L = SP.TRAITS.base.lader;
     ok('K Regel: Dauerschaden = Automatik × Bonus, Ladezeit wächst mit der Stärke, Hitze unter der Automatik', ['kanone', 'laser', 'blase', 'strahl', 'rail', 'flak', 'kanone_welle', 'frostkugel', 'flammenwerfer'].every(function (b) {
       const a = bwp(b), u = bwp(fo(b, 'lader')), t = 1 / u.rate;
-      return near(u.dps, a.dps * L.bonus * (u.salvo > 1 && u.tg.kanone && !u.tg.streu && u.form !== 'flame' ? L.hail.dmg : 1)) && near(u.heat, Math.min(a.heat * L.heat, SP.HEAT_LADUNG * u.rate)) && t >= L.timeMin - 1e-9 && t <= L.timeMax + 1e-9 && u.charge;
+      return near(u.dps, a.dps / (SP.MODULES[b].start || 1) * L.bonus * (u.salvo > 1 && u.tg.kanone && !u.tg.streu && u.form !== 'flame' ? L.hail.dmg : 1)) && near(u.heat, Math.min(a.heat * L.heat, SP.HEAT_LADUNG * u.rate)) && t >= L.timeMin - 1e-9 && t <= L.timeMax + 1e-9 && u.charge;
     }) && 1 / bwp('streu_lader').rate > 1 / bwp('drohne_lader').rate);
     const q1 = bwp('blase_lader', 1), q5 = bwp('blase_lader', 5), q9 = bwp('blase_lader', 9), n5 = bwp('streu_lader', 5), n9 = bwp('streu_lader', 9), b9 = bwp('laser_lader', 9);
     ok('K Superwaffen wachsen mit der Stufe in der Art: Ausbaustufen ab 4 und ab 7', q1.tier === 1 && q5.tier === 2 && q9.tier === 3 && q5.explode > q1.explode && q9.explode > q5.explode && q9.size > q5.size && q5.size > q1.size &&

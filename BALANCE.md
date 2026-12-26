@@ -2223,6 +2223,8 @@ für Mission 11.
 
 ### 35.1 Startwaffen Schnellfeuer und Kanone
 
+(Stand der Einführung. Seit 35.2 sind beide Waffen auf den unteren Stufen stärker und Goliath ist umgebaut; dort stehen die geltenden Werte.)
+
 Entscheidung des Auftraggebers: Man beginnt mit einem Dauerfeuer und einem Schuss zum Aufladen. Beide Waffen, ihre Knöpfe und ihre Bedienung gab es schon; geändert sind nur
 die Startausrüstung (`SP.START_GEAR`) und die Werte der Kanone, wenn sie allein schießt.
 
@@ -2254,3 +2256,51 @@ Gemessen in Mission 1 mit unveränderten Gegnern und unverändertem Goliath (470
 
 Rechnerisch: 4700 Leben bei 78 Schaden/s und 79 % Treffern sind 76 s, ohne Kanone 160 s. Der Messpilot löst die Kanone sofort aus, wenn sie voll ist. Pilot 4 verliert jeden ersten
 Versuch und ist im zweiten verstärkt, darum ist sein Bosskampf kürzer.
+
+### 35.2 Goliath mit fallenden Fässern, stärkere Startwaffen
+
+**Startwaffen.** Das Feld `start` in `js/data/weapons.js` hebt nur die einzelne Waffe an: auf Stufe 1 voll, bis Stufe 10 läuft es aus. Fusionen rechnen ohne den Zuschlag.
+
+| Waffe | `start` | Schaden je Schuss Stufe 1 (vorher) | Stufe 10 |
+|---|---|---|---|
+| Schnellfeuer | 1,62 | 10,0 (6,2) | 32,0, unverändert |
+| Kanone | 1,45 | 145 (100) | 671, unverändert |
+
+Folge: Drei Fusionen des Schnellfeuers richten auf Stufe 1 rechnerisch weniger aus als das Schnellfeuer allein (60 Schaden/s): Frosthagel 48, mit Stoßwelle 43, mit Gummigeschoss 40.
+Sie können dafür anderes (einfrieren, Welle, abprallen). Als erstes Teil geschenkt wird nur noch, was mit den eigenen Waffen mehr ausrichtet.
+
+**Goliath** (4700 Leben unverändert):
+
+| | vorher | jetzt |
+|---|---|---|
+| Pause Turmsalve, Phase 1 / später | 1,6 / 1,4 s | 1,35 / 1,18 s |
+| Pause Breitseite | 4,3 / 3,6 s | 3,6 / 3,0 s |
+| Pause Bugkanone | 6 / 4,6 s | 5 / 3,9 s |
+| Schmiedeschlag ab Phase 2 | drei Wellen, 0,84 / 0,79 s angesagt | neun Wellen im Abstand von 0,4 s, an den beiden Wendepunkten 0,8 s, 0,55 s angesagt |
+| Schaden je Welle (vor dem Missionsfaktor) | 17,7 | 8 |
+| `bossDmg` in Mission 1 | 0,95 | 0,42 |
+| Fässer | an jedem Turm eins; es bleibt hängen, bis es getroffen wird, das nächste kommt 9 s später | alle 7,5 s eins, abwechselnd links und rechts, 4 s am Turm, dann fällt es |
+| Fass am Turm abgeschossen | Schaden wie ein gewöhnlicher Tank (42) | 330 |
+| Kanone gegen Goliath | | +20 % |
+
+**An echten Flügen geeicht.** Der Auftraggeber flog Mission 1 mit beiden Startwaffen (Stand 35.1): 86 % Treffer mit dem Schnellfeuer, die Kanone löste er nur alle 5,8 s aus statt alle
+2,6 s, Goliath stand 88 s. `&kanone=0.45` bildet das nach, `&fass=0.5` lässt nur die Hälfte der Fässer am Turm zählen, `&waffen=` setzt außerhalb von Mission 1 eigene Waffen ein.
+
+Gemessen in Mission 1, Pilot 6, je vier Reihen, alle im ersten Versuch gewonnen (noch mit `bossDmg` 0,5; danach auf 0,42 gesenkt, was nur den Schaden am Spieler betrifft):
+
+| Treffer | Kanone | Fässer am Turm | Boss s |
+|---|---|---|---|
+| 79 % | sofort | alle | 40 |
+| 79 % | sofort | jedes zweite | 48 |
+| 79 % | nie | wie sie der Pilot zufällig trifft | 63 |
+| 95 % | 45 % der möglichen Schüsse | wie sie der Pilot zufällig trifft | 57 |
+| 95 % | 45 % der möglichen Schüsse | jedes zweite | 76 |
+| 79 % | nie | keines | 130 |
+
+Im letzten Fall sind die Fässer für den Schaden abgeschaltet. Die 95 % sind der Anteil am Schaden des Messpiloten, der selbst schon danebenschießt; dass das zusammen ungefähr den 86 %
+des Auftraggebers entspricht, ist geschätzt.
+
+**Der Abstand der Wellen** folgt aus der Ausweichprobe (`SP.ausweichProbe`, `js/tests/ansage.js`): Mit 0,35 s und 0,3 s Zusatzpause blieb dem langsamsten Schiff in 4 von 1305 Treffern kein
+Ausweg, mit 0,4 und 0,4 s in keinem von 1289.
+
+**Pilot 4 (Neuling)** gewinnt mit den endgültigen Werten in 15 von 16 Reihen im ersten Versuch, die letzte im zweiten; Goliath steht dabei 38–39 s. Vorher verlor er jeden ersten Versuch.

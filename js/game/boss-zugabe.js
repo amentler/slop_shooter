@@ -45,7 +45,7 @@
         const p = ort(i); o.x = p[0]; o.y = p[1]; if (o.lunte > 0) return;
         k.t -= dt; o.los = k.t < q.warn;
         if (k.t <= 0 || T.dead) {   // niemand hat es abgeschossen: Es fällt dorthin, wo das Schiff gerade ist
-          const zeit = Math.max(1, (S.p.y - o.y) / q.tempo); o.los = false; o.vx = cap((S.p.x - o.x) / zeit, -q.quer, q.quer); k.b.w.tempo = q.tempo; o.wucht = { schaden: SP.MECH.tank.schaden, eigen: q.eigen }; o.faellt = true; k.e = null;   // im Fall schadet es Goliath nur noch wie ein gewöhnlicher Tank
+          const zeit = Math.max(1, (S.p.y - o.y) / q.tempo); o.los = false; o.seitwaerts = cap((S.p.x - o.x) / zeit, -q.quer, q.quer); k.b.w.tempo = q.tempo; o.wucht = { schaden: SP.MECH.tank.schaden, eigen: q.eigen }; o.faellt = true; k.e = null;   // im Fall schadet es Goliath nur noch wie ein gewöhnlicher Tank
         }
       });
       if ((e.fassT -= dt) > 0) return;
