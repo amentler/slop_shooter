@@ -8,8 +8,9 @@
     const lauf = function (D, s, je) { for (let i = 0; i < s * 60 && !D.S.ended; i++) { if (je && je(D.S, i / 60)) return; D.update(1 / 60); } };
     const tore = function (S) { return S.ter.filter(function (b) { return b.kind === 'schott'; }); }, stop = function () { G.stop(); V.H = hv; }, v = Q.langsam(), WER = 'Closing Gate';
 
-    /* Probe wie Q.start, auf Wunsch mit Gasse (Zeile mit gasse: 1 wie in Mission 4, Etappe 2) */
-    const start = function (stufe, o, gasse) { const D = Q.start('schott:' + stufe, o); if (gasse) D.S.terQ = D.S.terQ.map(function (d) { return Object.assign({}, d, { gasse: 1 }); }); return D; };
+    /* Probe wie Q.start, auf Wunsch mit Gasse (Zeile mit gasse: 1). Das Doppeltor steht so eng wie das engste der Kampagne */
+    const ENG = SP.stagesOf(SP.LEVELS[SP.missionIdx('zitadelle')]).reduce(function (m, s) { return s.terrain.reduce(function (m, d) { return d.kind === 'schott' && d.stufe === 3 ? Math.min(m, d.abstand || 999) : m; }, m); }, M.stufen[3].abstand);
+    const start = function (stufe, o, gasse) { const D = Q.start('schott:' + stufe, o); D.S.terQ = D.S.terQ.map(function (d) { return Object.assign({}, d, gasse ? { gasse: 1 } : null, stufe === 3 ? { abstand: ENG } : null); }); return D; };
     const zaehl = function (f) { const alt = sys.rammSchaden; let n = 0; sys.rammSchaden = function (e, k) { if (e.def.name === WER) n++; return alt(e, k); }; try { const z = Q.zaehl(WER, f); z.n += n; return z; } finally { sys.rammSchaden = alt; } };
     /* weg: 'gasse' (Takttor: Mitte), 'vor' = durch die Öffnung nach vorn, 'still' = rührt sich nicht. wart = Reaktion, nachdem das Tor zu sehen ist */
     const flug = function (stufe, h, x, weg, wart) {
@@ -67,7 +68,7 @@
     D = bis(1, 700, function (b, S) { return b.zu; }, 1); S = D.S; b = tore(S)[0];
     ok('M das geschlossene Tor hält Schüsse auf, die Gasse lässt sie durch', sys.terrainHit(X(300), b.y, 1) && sys.terrainHit(X(130), b.y, 1) && !sys.terrainHit(X(M.gasse / 2), b.y, 1) && sys.terrainRay(X(300), b.y + 200, 0, -1, 400) < 200); stop();
     D = bis(1, 700, function (b) { return b.y > 100; }); b = tore(D.S)[0]; ok('M die offene Öffnung lässt Schüsse durch', !sys.terrainHit(b.seite > 0 ? 300 : 100, b.y, 1) && sys.terrainHit(b.seite > 0 ? 130 : 270, b.y, 1)); stop();
-    D = bis(3, 700, function (b, S) { return tore(S).length === 2; }); const l = tore(D.S); ok('M Doppeltor: Öffnungen auf verschiedenen Seiten, Abstand 320', l[0].seite === -l[1].seite && Math.abs(l[0].y - l[1].y - 320) < 1); stop();
+    D = bis(3, 700, function (b, S) { return tore(S).length === 2; }); const l = tore(D.S); ok('M Doppeltor: Öffnungen auf verschiedenen Seiten, Abstand ' + ENG, ENG === 260 && l[0].seite === -l[1].seite && Math.abs(l[0].y - l[1].y - ENG) < 1); stop();
     let o1 = 0, o2 = 0, takt = []; D = bis(2, 860, function (b, S) { if (b.warnt && !o1) o1 = S.t; if (o1 && b.zu && !o2) o2 = S.t; if (b.y > 0) takt.push(b.fl); return b.y > 850; });
     ok('M Takttor: ganz offen und ganz zu, Streifen mindestens 0,8 s, bevor es zu ist (' + (o2 - o1).toFixed(2) + ')', Math.max.apply(null, takt) === M.mitte / 2 && Math.min.apply(null, takt) === 0 && o2 - o1 >= 0.8); stop();
 

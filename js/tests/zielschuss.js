@@ -1,4 +1,5 @@
-/* Selbsttest „Zielschuss ohne Linie“ (Mission mit ohneLinie: true, heute Mission 4): Der Wächter der ersten Etappe und Schützen mit Gewehr zeichnen keine Ziellinie. Rohr und Träger
+/* Dazu: In Mission 4 kommen Randgeschütze nur an den Wänden des Gangs, nie vom Bildrand, auch nicht bei Leviathan.
+   Selbsttest „Zielschuss ohne Linie“ (Mission mit ohneLinie: true, heute Mission 4): Der Wächter der ersten Etappe und Schützen mit Gewehr zeichnen keine Ziellinie. Rohr und Träger
    bleiben vom Beginn des Ladens bis zum Schuss stehen, die Ansage ist so lang wie zuvor; in anderen Missionen bleibt die Linie (js/game/enemy-weapons.js, js/gfx/enemy-shots.js). */
 (function () {
   'use strict';
@@ -24,6 +25,14 @@
     const w = flug('guard', true), g = flug('gewehr:3', true), mit = flug('guard', false);
     ok('Z Zielschuss Mission 4: Wächter und Schütze ohne Ziellinie, Rohr und Träger stehen vom Laden bis zum Schuss, vorher schwenkt das Rohr mit ' + JSON.stringify([w, g]), [w, g].every(function (r) { return r.daten && r.schuss > 3 && !r.linien && !r.dreht && !r.wandert && r.quer > 20 && r.zeit >= 0.3; }));
     ok('Z ohne das Kennzeichen bleibt die Linie, die Ansage ist gleich lang ' + JSON.stringify(mit), mit.linien > 0 && mit.dreht > 0 && Math.abs(mit.zeit - w.zeit) < 0.05);
+    const rand = [0, 1].map(function (st) {   // ganze Etappe, in der zweiten samt 45 s Leviathan; ohne Waffen
+      return SP.withRng(6, function () {
+        G.start(idx, st); const D = G.dev(), S = D.S, p = S.p, seite = new Set(), wand = new Set(); let jagd = 0, boss = 0; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9;
+        for (let i = 0; i < 170 * 60 && boss < 45 && !S.guard && !S.over; i++) { p.inv = 1; p.touchT = 0; p.hull = S.st.hull; D.update(1 / 60); if (S.boss) { boss += 1 / 60; S.boss.hp = S.boss.maxhp; } S.enemies.forEach(function (e) { if (e.def.rand) (e.enge ? wand : seite).add(e); }); if (S.ter.some(function (b) { return b.kind === 'lauer'; })) jagd++; }
+        const r = { seite: seite.size, wand: wand.size, jagd: jagd > 0, boss: Math.round(boss) }; G.stop(); return r;
+      });
+    });
+    ok('X Mission 4: keine Geschütze vom Bildrand, auch nicht im Bosskampf; die beiden an den Gangwänden bleiben ' + JSON.stringify(rand), rand.every(function (r) { return !r.seite && r.jagd; }) && rand[1].wand === 2 && rand[1].boss >= 44);
     SP.importSave(keep); SP.saveReadonly = ro;
   });
 })();

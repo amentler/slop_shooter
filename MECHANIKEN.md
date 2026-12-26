@@ -64,7 +64,7 @@ Inhalt: 1 Kurzfassung · 2 Was es schon gibt · 3 Die vier gewünschten Mechanik
 | | nur Konzept | Köcher mit Ableger „Spürer": abschießbar, lenkt 1,6 rad/s, brennt nach 4 s aus | `GEGNER.md` 4.3 und G5 |
 | Raketen des Spielers | als Fusion | Brandrakete fliegt geradeaus; mit Suchdrohnen lenkt sie (4,2 rad/s). Die Grundwaffe wurde entfernt. | `weapons.js` 107; `combat.js` 256–287, 346 |
 | Übriges Gelände | ja | `gang` Engstelle · `plattform` mit Geschützen, mit `hub` springend · `meteore` · `spiegel` lenkt Schüsse einmal um · `sturm` Glutwand, Schutz nur hinter Schilden · `nacht` · `grenze` kühlt oder heizt · `takt` Taktgeber | `terrain.js`, `umfeld.js`, `umfeld-end.js` 63–75 |
-| Druck von der Seite | ja | Randgeschütze, Zange, Peilung, Jagd – angesagt, Geschütze vorher zerstörbar; im Bosskampf feste Plätze, die Schaden behalten und zerstört fortbleiben | `druck.js`, `druck-boss.js` |
+| Druck von der Seite | ja | Randgeschütze, Zange, Peilung, Jagd – angesagt, Geschütze vorher zerstörbar; in Mission 4 nur die Jagd und die Geschütze an den Gangwänden | `druck.js` |
 
 Folge: M4 ist eine **Erweiterung**, M2 greift einen vorhandenen Entwurf auf, M3 baut den Spürer aus `GEGNER.md` und macht ihn wendiger. Neu ist M1.
 
@@ -130,7 +130,7 @@ schlüpft hindurch und holt die Reihe. Einen zweiten Weg gibt es nicht: Ist das 
 | Punkt | Festlegung |
 |---|---|
 | Ansage | Banner „GATE CLOSING“, darunter „Fly through before it shuts“; Streifen am Flügel und eine Linie dort, wo er anschlägt, 1,0 s vor der Bewegung |
-| Bestehen | Gleich zur Öffnung und nach vorn hindurch. Mit `gasse: 1` in der Zeile bleibt am anderen Rand eine grün umrandete Gasse (76 breit) offen; so stehen die beiden letzten Tore in Mission 4, Etappe 2. |
+| Bestehen | Gleich zur Öffnung und nach vorn hindurch. Mit `gasse: 1` in der Zeile bleibt am anderen Rand eine grün umrandete Gasse (76 breit) offen; keine Mission nutzt das zurzeit. |
 | Zu spät | Das Tor ist immer zu, bevor es den Startplatz erreicht. Der Aufprall kostet wie ein Zusammenstoß mit einem mittleren Gegner (`SP.RAMM`: Schild und 15 % der Hülle, ohne Schild 25 %), das Schiff prallt ab, das Tor zerbricht und gibt den Weg frei. Tore mit Gasse und Takttore: **einmal** 8 × `dmgMul`, dann rutscht man hindurch. |
 | Gegner | Niemand fliegt gegen ein Tor: Wer auf eines zufliegt, dreht rechtzeitig zur Öffnung oder wartet davor, bis sie aufgeht oder das Tor fort ist (`js/game/mech-schott-gegner.js`). Einflüge warten vorher bis 2 s auf eine freie Bahn, Gruppen von hinten bis etwa 4 s. |
 | Finger | Alles spielt sich über dem Schiff ab, nichts wird verdeckt. |
