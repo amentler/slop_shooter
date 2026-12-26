@@ -138,7 +138,7 @@
       boss: null, bossSpawned: false, credits: 0, paid: 0, bankT: BANK_EVERY, found: {}, kills: 0,   // credits = im Flug eingesammelt, paid = davon schon gutgeschrieben (bank)
       over: null, overT: 0, ended: false, shake: 0, banner: null,
       up: Object.keys(SP.PICKUPS).reduce(function (a, k) { a[k] = 0; return a; }, {}),
-      pickups: [], coins: [], wings: [], wingT: 0, dropT: rand(6, 10), smallT: rand(2, 4), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
+      pickups: [], funde: 0, coins: [], wings: [], wingT: 0, dropT: rand(6, 10), smallT: rand(2, 4), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
       p: { x: W / 2, y: V.H - V.bot - 82, tx: W / 2, ty: V.H - V.bot - 82, vx: 0, vy: 0, bank: 0, hull: st.hull, shield: st.shield,
            sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, kuehl: 0, zieht: false, energy: st.energyCap, aus: 0, anlauf: 0, warn: 0, reflectT: 0, kvx: 0, kvy: 0, kt: 0.13, effT: 0, stunT: 0, rootT: 0, flingT: 0, touchT: 0, softT: 0, joltT: 0, ausT: 0, ausRuhe: 0, ausW: -1, ramT: 0, wk: null, wkT: 0, wkMax: 0, wkRuhe: 0, starr: 0, rot: 0, skill: null, skillT: 0, dead: false, flash: 0 }
     };

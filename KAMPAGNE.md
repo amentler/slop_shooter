@@ -23,9 +23,9 @@ Zusammen 35,5 Minuten Flug ohne Niederlage. Mission 7, 9 und 10 folgen den Urtei
 
 ## 2. Die Missionen
 
-**1 Trümmerfeld.** Angeschossene Tanks blinken 0,6 s und reißen dann Gegner im Umkreis mit. *Boss:* Goliath hängt sich Tanks an die Türme. Vier Sekunden lang kann man sie dort abschießen, das schadet ihm deutlich und legt den Turm lahm; sonst lässt er sie auf den Spieler fallen.
+**1 Trümmerfeld.** Alle Gegner außer den Kamikaze schießen. Die erste gefundene Waffe schießt immer allein und ist keine Startwaffe. Angeschossene Tanks blinken 0,6 s und reißen dann Gegner im Umkreis mit. *Boss:* Goliath hängt sich Tanks an die Türme. Vier Sekunden lang kann man sie dort abschießen, das schadet ihm deutlich und legt den Turm lahm; sonst lässt er sie auf den Spieler fallen.
 
-**2 Ionen-Nebel.** Gegner überholen auf vorher markierten Bahnen, erst einzeln, dann als Staffel. *Boss:* Ein Kopf der Hydra beißt auf einer solchen Bahn von unten zu und ist danach ungeschützt.
+**2 Ionen-Nebel.** Beide Etappen haben etwa gleich dichtes Feuer, die erste etwas weniger (84 %). Gegner überholen auf vorher markierten Bahnen, erst einzeln, dann als Staffel. *Boss:* Ein Kopf der Hydra beißt auf einer solchen Bahn von unten zu und ist danach ungeschützt.
 
 **3 Schlafende Riesen.** Entwurf in `SONDEREINSAETZE.md` 1. Es ist finster: Licht zeigt nur einen Ausschnitt um das Schiff. Kolosse tun nichts, solange man nicht schießt, nicht rempelt und dicht neben ihnen langsam fliegt; Durchballern ist sehr schwer. Nach drei Niederlagen öffnet sich Mission 4 trotzdem, damit niemand am Rätsel hängen bleibt.
 

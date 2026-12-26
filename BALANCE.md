@@ -2304,3 +2304,38 @@ des Auftraggebers entspricht, ist geschätzt.
 Ausweg, mit 0,4 und 0,4 s in keinem von 1289.
 
 **Pilot 4 (Neuling)** gewinnt mit den endgültigen Werten in 15 von 16 Reihen im ersten Versuch, die letzte im zweiten; Goliath steht dabei 38–39 s. Vorher verlor er jeden ersten Versuch.
+
+### 35.3 Gegner feuern häufiger: Mission 1 und Mission 2, Etappe 1
+
+Wunsch des Auftraggebers: Die Gegner „fliegen nur und warten, gekillt zu werden“. Etappe 2 von Mission 2 war ihm recht; sie bleibt unverändert und ist der Maßstab. Leben und Zahl der
+Gegner bleiben, nur Etappe 1 von Mission 2 hat vier Schützen mehr. Das Feld `feuer` einer Mission oder Etappe (`js/data/umbau.js`) gibt einem Gegnertyp eigene Schussdaten; so schießen
+auch Drohnen. Kamikaze schießen nie. Zum Ausgleich ist der Schaden je Schuss klein.
+
+Geschosse und Gegner ohne Gegenwehr, Mittel aus drei Reihen (`SP.feuerProbe`, `js/tests/feuer.js`):
+
+| | Gegner je Minute | gleichzeitig im Bild | Geschosse je Minute | feuern nie (ohne Kamikaze) |
+|---|---|---|---|---|
+| Mission 1 vorher | 102 | 6,3 | 55 | 61 % |
+| Mission 1 jetzt | 103 | 6,2 | 155 | 13 % |
+| Mission 2, Etappe 1 vorher | 116 | 8,1 | 117 | 50 % |
+| Mission 2, Etappe 1 jetzt | 120 | 8,5 | 171 | 18 % |
+| Mission 2, Etappe 2 (Maßstab) | 156 | 13,3 | 203 | 40 % |
+
+Je Gegner sind das in Mission 1 im Mittel 1,4 (Drohne), 1,6 (Jäger) und 2,3 (Schütze) Salven. Mehr geht bei Drohnen kaum, sie sind nach gut drei Sekunden vorbei.
+
+Treffer am Spieler in den Wellen, je Flug:
+
+| | Pilot 6 vorher | Pilot 6 jetzt | Pilot 4 vorher | Pilot 4 jetzt |
+|---|---|---|---|---|
+| Mission 1, bis Goliath | 1,8 | 6,3 | 3,3–4,0 | 10,4–11,8 |
+| Mission 2, Etappe 1 bis zum Wächter | 0,3 | 1,1 | 2,6 | 0,9 |
+| Mission 2, Etappe 2 bis Hydra | 2,4 | 2,4 | 5,2 | 6,3 |
+
+Mission 1 schafft Pilot 4 weiter in 15 von 16 Reihen im ersten Versuch, Pilot 6 immer. Die Versuche in Mission 2 (`m2-knapp`, drei Reihen) ändern sich nicht nennenswert: Pilot 6 vorher
+und jetzt 2,3, Pilot 4 vorher 3,3, jetzt 3,0. Die Werte von Pilot 4 in Mission 2 streuen bei so wenigen Reihen stark.
+
+**Flugbahn:** Auch wenn kein einziger Gegner fällt, führt in allen 36 geprüften Durchflügen (Mission 1 und beide Etappen von Mission 2, Feldhöhe 600 und 780) eine Bahn ohne Treffer für die
+Vanguard durch Geschosse, Gegner und Tankexplosionen. Strahlen rechnet diese Probe nicht mit.
+
+**Funde:** Die erste gefundene Waffe in Mission 1 ist Energy Orb, Plasma Shot oder Fire Rocket, solange man außer den Startwaffen nichts hat, das allein schießt (Feld `funde`). Rohstoffe und
+Formgeber werden nicht mehr von selbst eingebaut (`SP.brauchbar`).

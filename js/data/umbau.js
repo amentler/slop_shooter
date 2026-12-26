@@ -2,6 +2,8 @@
    Spielregel. SP.UMBAU: Kennung -> Mission wie in SP.LEVELS (js/data/levels.js); js/data/aufstellung.js setzt sie in Fassung 2 an die Stelle der alten.
    Was hier nicht steht (Name, Kulisse, Boss), kommt aus der alten Mission; diese bleibt für Fassung 1 und den Vorrat des Endlosmodus.
    Dazu kommt:
+     feuer    { Gegnertyp: Feuer }: Schussdaten dieses Typs in dieser Mission oder Etappe statt derer aus js/data/world.js; so schießen auch Drohnen
+     funde    die ersten Waffenfunde eines Flugs der Reihe nach (SP.festerFund): eine Liste = eine dieser Waffen; danach entscheidet der Zufall
      zugabe   true: der Boss beherrscht die Regel der Mission selbst (js/game/boss-zugabe.js, Werte: SP.ZUGABE)
      wand     Faktor auf den Schaden, wenn man Gelände streift (SP.TERRAIN.touch): spät in der Kampagne kostete ein Streifer sonst so viel wie ein Treffer des Bosses
      schilde  je Etappe { Gegnertyp: n }: jeder n-te dieses Typs trägt einen Schild, 'guard' den Wächter (Werte: SP.SCHILDTRAEGER)
@@ -36,7 +38,8 @@
   SP.UMBAU = {
     /* 1: Treibstofftanks. Erst einzeln neben Drohnen, dann eine Kette mitten in Schützen; Goliath trägt sie neben seinen Türmen und lässt sie fallen. */
     truemmer: bau('truemmer', {
-      bossDmg: 0.42,
+      bossDmg: 0.42, funde: [['blase', 'schrot', 'explosiv']],
+      feuer: { drone: { every: 1.7, type: 'down', speed: 130, dmg: 5 }, jaeger: { every: 1.6, type: 'aim', speed: 135, dmg: 6 }, schuetze: { every: 1.7, type: 'aim', speed: 150, dmg: 7 }, panzer: { every: 2.4, type: 'fan3', speed: 135, dmg: 12, r: 6.5, hit: { push: 0.8 } } },
       desc: 'Wreckage of an old fleet, and its fuel still drifts between the hulls. Shoot a tank and it takes everyone nearby with it.',
       terrain: [{ kind: 'tank', t: 7, stufe: 1, liste: [[0, 0.3], [2.6, 0.68]] }, { kind: 'tank', t: 21, stufe: 1 }, { kind: 'tank', t: 34, stufe: 2 }, { kind: 'tank', t: 47, stufe: 1, tempo: 60 }, { kind: 'tank', t: 56, stufe: 2 }],
       waves: [
@@ -53,11 +56,12 @@
       desc: 'Charged clouds blind your sensors, and something is catching up from behind. Watch the marked lanes.',
       stages: [
         { name: alt('nebel').stages[0].name, dmg: 1.2, guard: wache('nebel', 0),
+          feuer: { drone: { every: 2.6, type: 'down', speed: 140, dmg: 8 }, jaeger: { every: 2.3, type: 'aim', speed: 165, dmg: 10 }, schuetze: { every: 2, type: 'aim', speed: 175, dmg: 12 } },
           einfluege: [[9.5, 'quer', 'drone', 5, 'r'], [24.5, 'schraeg', 'jaeger', 4, 'l'], [36, 'keil', 'drone', 5, 0.5]],
           terrain: [{ kind: 'renner', t: 5, type: 'drone', n: 1, every: 1, x: 0.3 }, { kind: 'renner', t: 13, type: 'drone', n: 2, every: 1.3, x: 0.72 }, { kind: 'renner', t: 21, type: 'drone', n: 3, every: 0.9, x: 'p' }, { kind: 'renner', t: 31, type: 'jaeger', n: 2, every: 1, x: 'v' }],
           waves: [
-            [1, 'jaeger', 7, 0.32, 's'], [7, 'kamikaze', 6, 0.3, 'r'], [11, 'schuetze', 3, 0.6, 'v'], [16, 'drone', 14, 0.15, 'z'], [19, 'panzer', 1, 0, 0.3],
-            [23, 'querlaeufer', 3, 0.7, 'v'], [27, 'jaeger', 8, 0.3, 'r'], [30, 'kamikaze', 7, 0.28, 'v'], [34, 'schuetze', 4, 0.5, 's'], [38, 'drone', 12, 0.16, 's']
+            [1, 'jaeger', 7, 0.32, 's'], [7, 'kamikaze', 6, 0.3, 'r'], [11, 'schuetze', 4, 0.6, 'v'], [16, 'drone', 14, 0.15, 'z'], [19, 'panzer', 1, 0, 0.3], [20.5, 'schuetze', 2, 0.8, 0.7],
+            [23, 'querlaeufer', 3, 0.7, 'v'], [27, 'jaeger', 8, 0.3, 'r'], [30, 'kamikaze', 7, 0.28, 'v'], [34, 'schuetze', 5, 0.5, 's'], [38, 'drone', 12, 0.16, 's']
           ] },
         { name: alt('nebel').stages[1].name,
           einfluege: [[6, 'bogen', 'drone', 6, 'r'], [22, 'zange', 'jaeger', 6, 'b'], [35, 'welle', 'drone', 6, 'l']],

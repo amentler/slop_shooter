@@ -62,10 +62,18 @@
     for (let i = 0; i < n; i++) eShot(x, y, center + (n > 1 ? (i / (n - 1) - 0.5) * arc : 0), sp, o);
   }
 
+  /* Daten des Gegnertyps in dieser Etappe: Das Feld feuer der Mission oder Etappe gibt einem Typ eigenes Feuer (Kopie der Daten, eine je Eintrag) */
+  const FEUER = new WeakMap();
+  function daten(type) {
+    const d = SP.ENEMIES[type], f = G.S.L.feuer && G.S.L.feuer[type]; if (!f) return d;
+    if (!FEUER.has(f)) FEUER.set(f, Object.assign({}, d, { fire: f }));
+    return FEUER.get(f);
+  }
+
   /* e.z = Größenfaktor des Gegners, e.R = Radius davor (Stufe der Explosion, Klang), e.r = Trefferfläche. */
   function spawnEnemy(type, x, y) {
     const S = G.S;
-    const d = SP.ENEMIES[type], hp = d.hp * S.L.hpMul;
+    const d = daten(type), hp = d.hp * S.L.hpMul;
     const e = { type: type, def: d, x: x, y: y == null ? -30 : y, x0: x, hp: hp, maxhp: hp, r: d.r * K.foe, R: d.r, z: K.foe, hit: d.hit, t: 0,
       fireT: d.fire ? rand(0.4, 1) * d.fire.every : 0, burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false,
       ty: rand(90, 240), vx: SP.rng() < 0.5 ? 45 : -45, ang: Math.PI / 2, rot: 0 };

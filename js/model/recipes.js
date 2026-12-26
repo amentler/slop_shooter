@@ -195,6 +195,12 @@
     });
     return out.length ? out[Math.floor(Math.random() * out.length)] : null;
   };
+  /* Fester Fund einer Mission (Feld funde): eine dieser Waffen, solange der Spieler außer der Startausrüstung keine hat, die allein schießt. null = der Zufall entscheidet. */
+  SP.festerFund = function (liste) {
+    const da = Object.keys(SP.save.inv).map(SP.parseKey).filter(Boolean);
+    if (da.some(function (p) { return SP.brauchbar(p.id) && SP.START_GEAR.indexOf(p.id + ':1') < 0; })) return null;
+    return { id: liste[Math.floor(SP.rng() * liste.length)], lvl: 1 };
+  };
   /* ---------- Was ergibt das Auseinandernehmen von k? ----------
      { split: Schlüssel der Stufe darunter (es entstehen zwei) | null,
        unfuse: [Schlüssel, Schlüssel] der beiden Zutaten | null, id: Rezeptkennung | null, known } */

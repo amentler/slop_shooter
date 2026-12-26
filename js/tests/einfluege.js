@@ -34,7 +34,7 @@
     });
     ok('Y Einflüge: jede Mission mit mehr Gegnern (15 bis 25 %, Mission 9 und 10 rund 10 %), mehrmals von der Seite, ab Mission 2 von hinten, ab Mission 3 drei Richtungen je Etappe, nie zweimal derselbe hintereinander' + (falsch.length ? ': ' + falsch.join(', ') : ''), !falsch.length);
     const m1 = einfl(SP.stagesOf(LV[0])[0]).filter(function (d) { return !E.bahn[d.bahn].von; });
-    ok('Y Mission 1: die erste Gruppe von der Seite kommt ab der Mitte, ist klein und schießt nicht', m1.length > 1 && m1[0].t >= 30 && m1[0].n <= 4 && m1.every(function (d) { return !typ(d).fire; }));
+    ok('Y Mission 1: die erste Gruppe von der Seite kommt ab der Mitte, ist klein und besteht aus Drohnen', m1.length > 1 && m1[0].t >= 30 && m1[0].n <= 4 && m1.every(function (d) { return d.typ === 'drone'; }));
     ok('Y Tempo der Gegner: Mission 1 rund 5 %, bis Mission 6 dann 8 bis 12 % mehr', SP.foe('flug', 1) === 1.05 && LV.every(function (l, i) { return !i || !SP.stagesOf(l).some(function (s) { return s.einfluege.length; }) || (SP.foe('flug', l.stufe) >= 1.08 && SP.foe('flug', l.stufe) <= 1.12); }));
 
     /* ---------- Bahnen: kein Sprung, auf dem Weg lange genug sichtbar, verlassen das Bild oder fliegen wie ihr Typ weiter ---------- */
