@@ -77,6 +77,9 @@
     function entkommt(w, a, rast) {
       let k = Math.ceil((Math.max(a + REAKTION, Math.min(rast || 0, w.bild / HZ)) + ANLAUF) * HZ), an = new Uint8Array(nx * ny), leer = false, rest = 0, x0 = Math.min(nx - 1, Math.round((px - 14) / Z)), x1 = x0, u0 = Math.min(ny - 1, Math.round((py - y0) / Z)), u1 = u0;
       const ende = Math.min(bild.length - 1, w.bild + Math.round(0.35 * HZ)); an[x0 + nx * u0] = 1;
+      /* Liegt dort gerade ein Fass (oder sein Knall), das seit über 1 s zu sehen war, ist das Schiff ihm längst knapp ausgewichen: Es beginnt dicht daneben statt mitten darin */
+      const fass = (bild[k] || []).filter(function (h) { const s = h.a !== undefined ? h.a : sicht.get(h.q); return h.k === 'g' && h.x !== undefined && !h.q.boss && s < k / HZ - 1 && trifft(h, px, py); })[0];
+      if (fass) for (let j = oben; j < ny; j++) for (let i = 0; i < nx; i++) { const d = Math.hypot(14 + i * Z - fass.x, y0 + j * Z - fass.y); if (d < fass.r || d > fass.r + 2 * Z) continue; an[i + nx * j] = 1; x0 = Math.min(x0, i); x1 = Math.max(x1, i); u0 = Math.min(u0, j); u1 = Math.max(u1, j); }
       for (; k <= ende && !leer; k++) {
         rest += schritt;
         while (rest >= 1) {   // ein Rasterschritt, abwechselnd über Kanten und auch über Ecken: ungefähr ein Kreis
