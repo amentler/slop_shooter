@@ -12,7 +12,9 @@
      spiegel  Einsatz „Spiegelbild“ mit der Ausrüstung aus &von=m11-stark: &hp=0.9|0.5|0.2 (Phase des Duells) &sim=8 (Sekunden seit dem Auftritt); &wellen=20 = stattdessen dieser Zeitpunkt der Wellen
      nyx    Nyx, der Rivale: &von=pr-nyx1|pr-nyx2 &lage=jagd|salve|tarn|laden|offen|flucht &waffe=gewehr_lader (beim Laden) &hp=0.9|0.5|0.2 (Phase) &sim=6 (frühestens, Sekunden) &stumm=1 (ohne eigenes Feuer); in einer Mission: &von=m6-passend&mission=guertel&etappe=2
      wirkung  Angriff mit eigener Wirkung im echten Bosskampf (js/data/wirkung.js): &von=m3-passend (Mission und Ausrüstung) &wk=leviathanStrahl &hp=0.6; ohne &ab= der Augenblick der Ansage bzw. des Schusses, mit &ab=0.3 so lange nach dem Treffer
-     mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen)
+     folge  ein Gegner in Augenblicken nebeneinander (fertiges Bild samt Leuchtschicht): &was=puffer &ab=0.5 &alle=0.25 &n=16 &spalten=8 &feld=120 (Ausschnitt um ihn herum) &x=200 &y=150
+            &schlag=1-2.5:0.5,… (in dieser Zeit so viel Anteil seines Lebens Schaden je Sekunde) &mis=0 &teil=faden:3 (trifft bei 3 s dieses Teil von ihm) &hol=1 (das Schiff fliegt von unten auf ihn zu) &fest=1 (Ausschnitt bleibt stehen) &dazu=mine:260:300,… (weitere Gegner) &sx=200 (Platz des Schiffs) &daten=1 (legt das Blatt als Daten-Adresse in die Seite: mit --dump-dom ohne Aufnahme zu lesen)
+     mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen); &was=parrot&n=8: nur so viele dieses Typs, ohne eigenes Feuer
    Überall: &rahmen=378x676 = andere Bildgröße als 390 × 844.
    Der Seitentitel nennt am Ende „SCHAU OK …“. */
 (function () {
@@ -126,10 +128,30 @@
     });
     fr.remove(); document.body.appendChild(cv); return id;
   }
+  function folge() {
+    seed(+q.get('seed') || 1);
+    const id = q.get('was') || 'puffer', F = +q.get('feld') || 120, n = +q.get('n') || 16, sp = +q.get('spalten') || 8, K = +q.get('k') || 1.3, D = empty(+q.get('mis') || 0), S = D.S, L = SP.gfx.leucht, V = SP.gfx.view, g = Math.round(F * K);
+    const schlag = (q.get('schlag') || '').split(',').filter(Boolean).map(function (s) { const a = s.split(':'), z = a[0].split('-'); return [+z[0], +z[1], +a[1]]; }), cv = document.createElement('canvas'), c = cv.getContext('2d');
+    cv.width = g * sp; cv.height = g * Math.ceil(n / sp); c.font = '11px system-ui'; c.fillStyle = '#9fb4d8'; S.L = Object.assign({}, S.L, { boss: null, tint: '#223', druck: null }); if (L) { L.erzwingen = true; L.webgl(q.get('gl') !== '0'); }
+    const e = SP.game.sys.spawnEnemy(id, +q.get('x') || 200, q.get('y') === null ? 150 : +q.get('y')), ab = q.get('ab') === null ? 0.5 : +q.get('ab'), alle = +q.get('alle') || 0.25; if (q.get('elite')) SP.game.sys.armRoll(e, true);
+    (q.get('dazu') || '').split(',').filter(Boolean).forEach(function (s) { const a = s.split(':'); SP.game.sys.spawnEnemy(a[0], +a[1], +a[2]); });
+    let x = e.x, y = e.y, k = 0; const teil = (q.get('teil') || '').split(':').filter(Boolean);
+    for (let i = 0; k < n && i < 6000; i++) {
+      const T = i / 60; S.p.inv = 1; S.p.tx = S.p.x = +q.get('sx') || 200; S.p.y = S.p.ty = V.H - 90; schlag.forEach(function (s) { if (T >= s[0] && T < s[1] && !e.dead) SP.game.sys.damage(e, e.maxhp * s[2] / 60, false); });
+      if (teil.length && T >= +teil[1]) { if (e[teil[0]]) SP.game.sys.damage(e[teil[0]], e.maxhp, false); teil.length = 0; }
+      if (q.get('hol') && !e.dead) { S.p.x = S.p.tx = e.x; S.p.y = S.p.ty = Math.max(e.y + 44, 700 - T * 150); S.p.inv = 0; }
+      D.update(1 / 60); S.shake = 0; S.banner = null; if (!q.get('fest') && !e.dead) { x = e.x; y = e.y; } if (T < ab + k * alle) continue;
+      SP.gfx.render();
+      [win.document.getElementById('cv'), L && L.leinwand()].forEach(function (b) { if (b) { const s = b.width / V.W, h = b.height / V.H; c.drawImage(b, (x - F / 2) * s, (y - F / 2) * h, F * s, F * h, (k % sp) * g, Math.floor(k / sp) * g, g, g); } });
+      c.fillText(T.toFixed(1) + (e.dead ? ' †' : ''), (k % sp) * g + 4, Math.floor(k / sp) * g + 12); k++;
+    }
+    SP.game.stop(); fr.remove(); document.body.appendChild(cv); if (q.get('daten')) { const b = new Image(); b.id = 'daten'; b.src = cv.toDataURL('image/png'); document.body.appendChild(b); }
+    return id + ' Geschosse ' + S.eb.length;
+  }
   function measure() {
     seed(+q.get('seed') || 1); weapons();
     if (q.get('ship')) { if (!SP.save.ships[q.get('ship')]) SP.newShip(q.get('ship')); SP.save.ship = q.get('ship'); weapons(); }
-    SP.game.start(+q.get('mis') || 0);
+    if (q.get('was')) { const D = empty(+q.get('mis') || 0), n = +q.get('n') || 8; D.S.weapons = []; for (let i = 0; i < n; i++) D.spawnEnemy(q.get('was'), 40 + 320 * i / Math.max(1, n - 1)); } else SP.game.start(+q.get('mis') || 0);
     const S = SP.game.dev().S; if (q.get('ohne')) S.weapons = [];
     SP.game.simulate(+q.get('ab') || 60, 1);
     const r = SP.game.fxBench(+q.get('bilder') || 600, 0);
@@ -200,7 +222,7 @@
   function run() {
     win = fr.contentWindow; SP = win.SP;
     let t;
-    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'mess' ? measure() : m === 'wucht' ? wucht() : m === 'treffer' ? trefferBild() : m === 'spiegel' ? spiegelBild() : m === 'nyx' ? nyxBild() : m === 'wirkung' ? wirkungBild() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
+    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'folge' ? folge() : m === 'mess' ? measure() : m === 'wucht' ? wucht() : m === 'treffer' ? trefferBild() : m === 'spiegel' ? spiegelBild() : m === 'nyx' ? nyxBild() : m === 'wirkung' ? wirkungBild() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
     document.title = 'SCHAU ' + t;
   }
   if (fr.contentWindow && fr.contentWindow.SP && fr.contentDocument.readyState === 'complete') run(); else fr.addEventListener('load', run);
