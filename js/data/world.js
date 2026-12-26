@@ -52,7 +52,7 @@
     knoten:      { name: 'Web Node', hp: 9,  r: 11, speed: 10,  ai: 'node',    credits: 1,  color: '#ff5ad8', life: 5.2 }
   };
 
-  /* credits der Bosse sind feste Beträge (kein creditMul der Mission). schwach = { waffe, plus }: Diese Basiswaffe richtet am Boss den Anteil plus mehr Schaden an,
+  /* credits der Bosse sind feste Beträge (kein creditMul der Mission). schwach = { waffe, plus }: Jede Waffe mit diesem Baustein richtet am Boss den Anteil plus mehr Schaden an,
      Fusionen mit ihr nicht (js/game/resistenz.js). */
   SP.BOSSES = {
 

@@ -147,7 +147,7 @@
       const z = b.ziel[k], n = int(k, 99999); if (String(n) === k && n > 0 && n % Z.ziel === 0 && n <= out.et && z && zahl(z.t) > 0) out.ziel[n] = { t: zahl(z.t), w: int(z.w) };
     });
     out.schiff = typeof b.schiff === 'string' && has(SP.SHIPS, b.schiff) ? b.schiff : '';
-    if (Array.isArray(b.slots)) out.slots = SP.plaetzeAlt(b.slots).slice(0, SP.CO_SLOT + 1).map(function (k) { const p = typeof k === 'string' ? SP.parseKey(SP.migrateKey(k)) : null; return p ? SP.keyOf(p) : null; });
+    if (Array.isArray(b.slots)) out.slots = SP.plaetzeAlt(b.slots).slice(0, SP.CO_SLOT + 1).map(function (k) { const p = typeof k === 'string' ? SP.parseKey(SP.alsWaffe(k)) : null; return p ? SP.keyOf(p) : null; });
     return out;
   }
   /* Lauf aus fremden Daten; null = beschädigt. Der eigene Stand wird umgerechnet wie der Hauptstand (unbekannte Waffen, Schiffe). */

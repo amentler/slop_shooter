@@ -31,7 +31,7 @@
     for (let k = 0; k < r.n; k++) q.drin.push(ort(b, r.x[k], r.y[k] * V.H));
     let last = 0; const plan = r.w.map(function (w) {   // halb so viele Geschosse mit doppeltem Schaden, darüber hinaus gedeckelt
       const strahl = w.form === 'beam' && !w.rail, shown = Math.max(1, Math.ceil(w.shown / 2)), m = !strahl && !w.charge && shown === w.shown ? 2 : 1;
-      const leben = w.form === 'flame' ? 0.55 * w.range : w.form === 'front' || w.form === 'aura' || w.rail ? 0.1 : w.homing ? 1.6 : Math.min(4, 700 / Math.max(60, w.speed)), viele = strahl ? 0 : w.rate / m * shown * leben;
+      const leben = w.form === 'flame' ? 0.55 * w.range : w.form === 'front' || w.rail ? 0.1 : w.homing ? 1.6 : Math.min(4, 700 / Math.max(60, w.speed)), viele = strahl ? 0 : w.rate / m * shown * leben;
       last += viele; return { shown: shown, m: m };
     });
     const mehr = Math.max(1, last / Q.hoechstens);
@@ -44,13 +44,13 @@
     const offen = r.w.map(function () { return -1; }), spanne = function (i, a, z) {
       const w = q.w[i]; if (z <= a) return;
       if (w.form === 'beam' && !w.rail) { q.strahl.push([a, z, i, 1]); return; }
-      const takt = w.form === 'aura' ? 1 / w.rate : w.takt; for (let k = 0; a + k * takt < z; k++) q.schuss.push([a + k * takt, i, 0]);
+      const takt = w.takt; for (let k = 0; a + k * takt < z; k++) q.schuss.push([a + k * takt, i, 0]);
     };
     r.ev.forEach(function (e) {
       const i = e[1], w = r.w[i];
       if (e[2] === 1) offen[i] = e[0]; else if (e[2] === 0) { if (offen[i] >= 0) spanne(i, offen[i], e[0]); offen[i] = -1; }
       else if (w.form === 'beam' && !w.rail) q.strahl.push([e[0], Math.min(D, e[0] + w.burst), i, 1 / (w.rate * w.burst)]);
-      else for (let k = 0; k < w.salvo; k++) q.schuss.push([e[0] + k * SP.TRAITS.base.lader.gap, i, 0]);
+      else for (let k = 0; k < w.salvo; k++) q.schuss.push([e[0] + k * SP.FORMER.lader.gap, i, 0]);
     });
     offen.forEach(function (a, i) { if (a >= 0) spanne(i, a, D); });
     q.schuss.sort(function (u, v) { return u[0] - v[0] || u[1] - v[1]; }); q.schuss.forEach(function (s, k) { s[2] = 7919 * (nr + 1) + 31 * k; });
@@ -68,7 +68,7 @@
     try {
       while (q.i < q.schuss.length && q.schuss[q.i][0] < z) {
         const s = q.schuss[q.i++], w = q.w[s[1]], n = S.pb.length; wo(q, s[0]); q.P.x = O[0]; q.P.y = O[1];
-        SP.withRng(s[2], function () { if (w.form === 'aura') sys.aura(w); else sys.shoot(w); });
+        SP.withRng(s[2], function () { sys.shoot(w); });
         const vor = s[0] - a; for (let i = n; i < S.pb.length; i++) { const g = S.pb[i]; g.x -= g.vx * vor; g.y -= g.vy * vor; g.life += vor; g.mT = 1; g.echo = true; g.z *= 0.75; }   // so liegt das Geschoss am Ende des Bildes genau dort, wo es seit seinem Schuss hinflog
       }
       stelle(q, z, 0);

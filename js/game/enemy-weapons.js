@@ -9,7 +9,9 @@
   const turn = function (a, to, max) { return a + Math.max(-max, Math.min(max, wrap(to - a))); };
 
   /* ---------- Waffe eines Gegners ---------- */
-  function kindOf(w) { return w.form === 'front' ? 'front' : w.charge ? 'charge' : w.form === 'beam' ? 'beam' : w.form === 'flame' ? 'flame' : w.tg.gewehr ? 'aim' : w.form === 'orb' ? 'orb' : 'bullet'; }
+  /* Kleine Kugeln (Kern Energy Orb mit Rapid Fire, Weaver oder Seeker, ohne Element) feuert ein Gegner wie leichte Geschosse: öfter und schneller als die schwere. */
+  function klein(w) { const m = SP.MODULES[w.id]; return !m.einzel && !m.element && (w.tg.kanone || w.tg.welle || w.tg.drohne); }
+  function kindOf(w) { return w.form === 'front' ? 'front' : w.charge ? 'charge' : w.form === 'beam' ? 'beam' : w.form === 'flame' ? 'flame' : w.tg.gewehr ? 'aim' : w.form === 'orb' && !klein(w) ? 'orb' : 'bullet'; }
   function armOf(key) { const w = SP.buildWeapon(key); return { key: key, w: w, kind: kindOf(w), hit: hitOf(w), a: Math.PI / 2, t: 0, k: 0, n: 0, nt: 0 }; }
   /* Gibt e die Waffe key (id:stufe). Eigenes Feuer des Typs entfällt dann. */
   function arm(e, key) {

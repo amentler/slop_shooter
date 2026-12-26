@@ -60,11 +60,11 @@
       Object.keys(SP.save.gear).join() === 'schub:1' && SP.save.ships.corsair.fit.boost.join() === 'schub:1,' && SP.save.ships.corsair.fit.shield[0] === null && SP.save.credits === 5 && SP.fitCount('corsair', 'gen') === 0);
 
     /* Dritter Waffenplatz der Vanguard entfällt: Waffe samt Stufe und Upgrades und ihr Kühler liegen frei im Lager, der Hinweis kommt einmal */
-    const v4 = { v: 4, eco: 1, arch: 1, refunded: 1, credits: 7, ship: 'vanguard', inv: { 'laser:3:2:1': 1, 'blase:2': 1, 'streu:2': 1 }, slots: ['blase:2', 'streu:2', 'laser:3:2:1', null, null, null],
+    const v4 = { v: 4, eco: 1, arch: 1, refunded: 1, credits: 7, ship: 'vanguard', inv: { 'laser:3:2:1': 1, 'blase:2': 1, 'blase_streu:2': 1 }, slots: ['blase:2', 'blase_streu:2', 'laser:3:2:1', null, null, null],
       gear: { 'wkuehler:3': 1, 'wkuehler:1': 1 }, run: { live: 'nebel', at: { nebel: { st: 1, pz: 1, fails: 0 } } }, ships: { vanguard: { fit: { wcool: ['wkuehler:1', null, 'wkuehler:3', null, null, null] } } } };
-    const wieV4 = function () { const s = SP.save; return s.slots.join() === 'blase:2,streu:2,,,,,,' && s.inv['laser:3:2:1'] === 1 && SP.freeCount('laser:3:2:1') === 1 && s.gear['wkuehler:3'] === 1 && SP.gearSpare('wkuehler:3') === 1 && s.ships.vanguard.fit.wcool.join() === 'wkuehler:1,,,,,,,' && SP.runLive() === 1; };
+    const wieV4 = function () { const s = SP.save; return s.slots.join() === 'blase:2,blase_streu:2,,,,,,' && s.inv['laser:3:2:1'] === 1 && SP.freeCount('laser:3:2:1') === 1 && s.gear['wkuehler:3'] === 1 && SP.gearSpare('wkuehler:3') === 1 && s.ships.vanguard.fit.wcool.join() === 'wkuehler:1,,,,,,,' && SP.runLive() === 1; };
     const p1 = SP.importSave(JSON.stringify(v4)) && wieV4() && SP.moved === 1 && SP.movedText() !== '', p2 = SP.importSave(SP.exportSave()) && wieV4() && SP.moved === 0 && SP.movedText() === '';
-    v4.ship = 'phantom'; v4.ships.phantom = {}; v4.ships.vanguard.slots = v4.slots; const p3 = SP.importSave(JSON.stringify(v4)) && SP.save.slots[2] === 'laser:3:2:1' && SP.save.ships.vanguard.slots.join() === 'blase:2,streu:2,,,,,,' && SP.moved === 1;
+    v4.ship = 'phantom'; v4.ships.phantom = {}; v4.ships.vanguard.slots = v4.slots; const p3 = SP.importSave(JSON.stringify(v4)) && SP.save.slots[2] === 'laser:3:2:1' && SP.save.ships.vanguard.slots.join() === 'blase:2,blase_streu:2,,,,,,' && SP.moved === 1;
     ok('A Vanguard mit zwei Waffenplätzen: dritte Waffe und Kühler wandern ins Lager, auch mitten im Einsatz und geparkt, Hinweis nur einmal', p1 && p2 && p3);
 
     /* Formel */
@@ -187,12 +187,12 @@
     const o1 = tap(G1) && /Level 4\/6/.test(zg()) && /Level 5 · \D*16\D?000/.test(zg()) && tap('#ws-detail [data-act="gearUp"]') && /Level 5\/6/.test(zg()) && tap('#ws-detail [data-act="gearUp"]') && /Level 6\/6/.test(zg()) && /Top level/.test(zg());
     ok('A Oberfläche: Blatt des Generators zeigt Stufe 5 und 6 mit Preis, danach „Top level“' + (o1 ? '' : ': ' + zg().slice(0, 200)), o1);
 
-    /* Werkbank ohne Tipps: Unbekanntes und Unmögliches sehen gleich aus, Bekanntes darf man erkennen */
+    /* Werkbank: Was nicht geht, ist vorher gesperrt; was geht, aber noch unbekannt ist, verrät nichts; Bekanntes ist abgehakt */
     SP.resetSave(); s = SP.save; s.inv = { 'laser:1': 2, 'gewehr:1': 1, 'blase:1': 1, 'puls:1': 1, 'streu:2': 1 }; s.slots = s.slots.map(function () { return null; }); s.recipes = { photon: 1 };
     SP.ui.show('werkstatt'); SP.ui.bench.set('laser:1', null); SP.ui.wsTab('werkbank');
     const tile = function (k) { const e = q('.b-grid [data-arg="' + k + '"]'), z = e && e.querySelector('.t-weiss'); return e ? (e.classList.contains('nix') ? 'dunkel ' : '') + (z ? z.textContent : '') : null; };
     const grid = q('.b-grid');
-    ok('W Werkbank gibt keine Tipps: unbekannte Fusion und unmögliche Kombination sehen gleich aus', !grid || (tile('gewehr') === '' && tile('puls') === '' && tile('streu') === '' && tile('blase') === '✓'));
+    ok('W Werkbank: eine unbekannte Kombination sieht nur unbekannt aus, eine unmögliche ist gesperrt, eine bekannte abgehakt [' + ['gewehr', 'streu', 'blase', 'laser', 'puls'].map(tile).join('|') + ']', !!grid && tile('gewehr') === '' && tile('streu') === '' && tile('blase') === '✓' && /✕/.test(tile('laser') + tile('photon') + tile('puls')) === ['laser', 'photon', 'puls'].some(function (id) { return !SP.fusionOf('laser', id) && id !== 'laser'; }));
     SP.ui.bench.set(null, null); SP.ui.bench.shop('waffen');
 
     SP.ui.wsTab('lager'); SP.ui.show('menu'); SP.resetSave();

@@ -82,7 +82,7 @@
     SP.devFit(s.ship, devEq, +q.get('eqlvl') || 1, q.get('wcool') ? Math.min(SP.EQ_MAX_LVL, +q.get('wcool') || 1) : undefined);
     if (q.get('gear')) q.get('gear').split(',').forEach(function (t) { const p = SP.parseGear(t.indexOf(':') < 0 ? t + ':1' : t); if (p) SP.gearAdd(p.id, p.lvl, 1, p.v); });
     if (q.get('mods')) {
-      const keys = q.get('mods').split(',').map(key).filter(Boolean);
+      const keys = q.get('mods').split(',').map(SP.alsWaffe).map(key).filter(Boolean);
       keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v, p.stell); });
       for (let i = 0; i < SP.MAX_SLOTS; i++) s.slots[i] = keys[i] || null;
       SP.game.setTestMods(keys.map(function (k) { return SP.parseKey(k).id; }));
@@ -113,7 +113,7 @@
 
   /* Hinweis im Hauptmenü auf erstattete Geräte (js/model/refund.js), bis zum nächsten Start. */
   function refundNote() {
-    const p = document.getElementById('menu-note'), t = [SP.refundText(), SP.giftText(), SP.movedText()].filter(Boolean).join(' ');
+    const p = document.getElementById('menu-note'), t = [SP.refundText(), SP.movedText()].filter(Boolean).join(' ');
     p.textContent = t; p.hidden = !t;
   }
 
@@ -154,7 +154,7 @@
     });
     const costs = []; for (let i = 0; i < 11; i++) costs.push(SP.attrCost(i));
     /* Die Stufe einer Mission zählt nur mit, wenn sie von ihrem Platz abweicht (js/data/stufen.js) */
-    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return [SP.attrMax(id), SP.attrMax(id, 'energy')]; }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.RAMM, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { if (k === 'stufe' && SP.LEVELS[v - 1] === this) return undefined; return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return [SP.attrMax(id), SP.attrMax(id, 'energy')]; }), SP.STREU, SP.AIM, SP.FORMER.lader, SP.IMPACT, SP.RAMM, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { if (k === 'stufe' && SP.LEVELS[v - 1] === this) return undefined; return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
     SP.resetSave();
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
@@ -221,18 +221,18 @@
     ok('einzelne nicht verschmelzbar', !SP.merge('gewehr:4'));
     ok('teilen', SP.split('gewehr:4') && n('gewehr:3') === 2 && !n('gewehr:4'));
     ok('Stufe 1 nicht teilbar', !SP.split('gewehr:1'));
-    SP.invAdd('laser', 3, 1); SP.invAdd('blase', 3, 1); SP.invAdd('streu', 3, 1); SP.invAdd('laser', 1, 1);
-    ok('Fusion nur bei gleicher Stufe', SP.fuseLevel('rail') === 3 && SP.fuseLevel('photon') === 3);
-    ok('Fusion verbraucht Zutaten', SP.fuse('photon', 3) && n('photon:3') === 1 && !n('laser:3') && !n('blase:3'));
-    ok('Dreifach-Fusion', SP.fuseLevel('photonenfaecher') === 3 && SP.fuse('photonenfaecher', 3) && n('photonenfaecher:3') === 1 && !n('photon:3') && !n('streu:3'));
-    s.slots[0] = 'photonenfaecher:3';
-    ok('zerlegen Dreifach', SP.unfuse('photonenfaecher:3') && !n('photonenfaecher:3') && s.slots[0] === null);
+    SP.invAdd('licht', 3, 1); SP.invAdd('blase', 3, 1); SP.invAdd('streu', 3, 1); SP.invAdd('licht', 1, 1);
+    ok('Fusion nur bei gleicher Stufe', SP.fuseLevel('blase_gewehr') === 3 && SP.fuseLevel('photon') === 3);
+    ok('Fusion verbraucht Zutaten', SP.fuse('photon', 3) && n('photon:3') === 1 && !n('licht:3') && !n('blase:3'));
+    ok('Dreifach-Fusion', SP.fuseLevel('blase_licht_streu') === 3 && SP.fuse('blase_licht_streu', 3) && n('blase_licht_streu:3') === 1 && !n('photon:3') && !n('streu:3'));
+    s.slots[0] = 'blase_licht_streu:3';
+    ok('zerlegen Dreifach', SP.unfuse('blase_licht_streu:3') && !n('blase_licht_streu:3') && s.slots[0] === null);
     const parts = Object.keys(s.inv).filter(function (k) { return /:3$/.test(k) && k.indexOf('gewehr') < 0; });
     ok('Zerlegen ergibt 2 Teile Stufe 3', parts.length === 2);
-    const w1 = SP.buildWeapon('gewehr:1'), w3 = SP.buildWeapon('gewehr:3');
+    const w1 = SP.buildWeapon('blase_gewehr:1'), w3 = SP.buildWeapon('blase_gewehr:3');
     ok('Stufe erhöht Schaden', Math.abs(w3.dmg / w1.dmg - SP.LVL_DMG * SP.LVL_DMG) < 1e-9);
-    s.inv = { 'kanone:1': 1 }; s.slots[0] = 'kanone:1'; s.slots[1] = 'kanone:1'; SP.fixSlots();
-    ok('nicht mehr ausrüsten als vorhanden', s.slots[0] === 'kanone:1' && s.slots[1] === null);
+    s.inv = { 'blase:1': 1 }; s.slots[0] = 'blase:1'; s.slots[1] = 'blase:1'; SP.fixSlots();
+    ok('nicht mehr ausrüsten als vorhanden', s.slots[0] === 'blase:1' && s.slots[1] === null);
     if (!s.ships.corsair) SP.newShip('corsair');
     const base = SP.shipStats('corsair');
     SP.devFit('corsair', { boost: 1, gen: 1, armor: 1 });
@@ -245,27 +245,27 @@
     ok('Gerätestufe verstärkt Attribut', near(s0, 1.08) && near(s1, 1 + 0.08 * (1 + SP.ITEMS.kapgen.y)) && near(s2, 1 + 0.08 * (1 + SP.ITEMS.kapgen.y + SP.ITEMS.kapgen.yl)));
     ok('Waffenkühler-Stufen', near(SP.wcoolCut(0), 0) && near(SP.wcoolCut(1), 0.4) && near(SP.wcoolCut(4), 0.7));
     /* Waffen-Upgrades */
-    s.inv = { 'gewehr:1': 2, 'laser:1': 1 }; s.ups = { rate: 3, crit: 1 }; s.slots = s.slots.map(function () { return null; }); s.slots[0] = 'gewehr:1';
-    const k1 = SP.applyUp('gewehr:1', 'rate');
-    ok('Upgrade trifft freies Exemplar', k1 === 'gewehr:1:1:0' && n('gewehr:1') === 1 && n(k1) === 1 && s.slots[0] === 'gewehr:1' && s.ups.rate === 2);
-    const k2 = SP.applyUp('gewehr:1', 'crit', 0);
-    ok('Upgrade auf Platz', k2 === 'gewehr:1:0:1' && s.slots[0] === k2 && s.ups.crit === 0 && !SP.applyUp(k2, 'crit'));
-    const wa = SP.buildWeapon('gewehr:1'), wb = SP.buildWeapon('gewehr:1:2:0'), wc = SP.buildWeapon('streu:1'), wp = SP.buildWeapon('blase:1');
+    s.inv = { 'blase_gewehr:1': 2, 'laser:1': 1 }; s.ups = { rate: 3, crit: 1 }; s.slots = s.slots.map(function () { return null; }); s.slots[0] = 'blase_gewehr:1';
+    const k1 = SP.applyUp('blase_gewehr:1', 'rate');
+    ok('Upgrade trifft freies Exemplar', k1 === 'blase_gewehr:1:1:0' && n('blase_gewehr:1') === 1 && n(k1) === 1 && s.slots[0] === 'blase_gewehr:1' && s.ups.rate === 2);
+    const k2 = SP.applyUp('blase_gewehr:1', 'crit', 0);
+    ok('Upgrade auf Platz', k2 === 'blase_gewehr:1:0:1' && s.slots[0] === k2 && s.ups.crit === 0 && !SP.applyUp(k2, 'crit'));
+    const wa = SP.buildWeapon('blase_gewehr:1'), wb = SP.buildWeapon('blase_gewehr:1:2:0'), wc = SP.buildWeapon('blase_streu:1'), wp = SP.buildWeapon('blase:1');
     ok('Feuerrate erhöht Hitze', near(wb.rate / wa.rate, 1.3) && near(wb.heat / wa.heat, 1.3 * SP.rateHeat(2)));
-    ok('Mehrfachschuss vervielfacht Hitze', wc.count === 3 && near(wc.heat, wc.heatShot * wc.rate * 3) && near(wc.heatShot, SP.HEAT.bullet * 0.45));
+    ok('Mehrfachschuss vervielfacht Hitze', wc.count === 3 && near(wc.heat, wc.heatShot * wc.rate * 3) && near(wc.heatShot, SP.HEAT.orb * SP.MODULES.blase_streu.m.heat));
     /* S: Streulauf – je Stufe zwei Geschosse mehr, ohne Grenze; Dauerschaden wächst wie bei jeder Waffe, Hitze je Salve mit der Schusszahl */
     const bw = function (id, l) { return SP.buildWeapon(id + ':' + l); }, cnt = function (id, l) { return bw(id, l).count; };
-    const SCS = ['streu', 'flak', 'breit', 'prisma', 'feuersturm', 'streu_drohne', 'streu_welle_drohne', 'streu_blase_flamme_drohne'], LVS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    ok('S Streulauf: Stufe 1 = 3 Schüsse, je Stufe zwei mehr, Stufe 10 = 21; andere Waffen bleiben bei einem', LVS.every(function (l) { return cnt('streu', l) === 1 + 2 * l; }) && cnt('blase', 5) === 1 && cnt('laser', 5) === 1);
+    const SCS = ['blase_streu', 'blase_kanone_streu', 'strahl_licht_streu', 'strahl_licht_gewehr_streu', 'strahl_flamme_streu', 'blase_streu_drohne', 'blase_streu_welle_drohne', 'blase_flamme_streu_drohne'], LVS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    ok('S Streulauf: Stufe 1 = 3 Schüsse, je Stufe zwei mehr, Stufe 10 = 21; andere Waffen bleiben bei einem', LVS.every(function (l) { return cnt('blase_streu', l) === 1 + 2 * l; }) && cnt('blase', 5) === 1 && cnt('laser', 5) === 1);
     ok('S Fusionen mit Streulauf wachsen mit (auch Strahlen, Flammen, Vierer und Superwaffen)', SP.recipeList().concat(SCS).filter(function (id) { return SP.MODULES[id].from && SP.MODULES[id].from.indexOf('streu') >= 0; }).every(function (id) { return LVS.every(function (l) { return cnt(id, l) === cnt(id, 1) + 2 * (l - 1); }); }));
     ok('S Dauerschaden wächst wie bei jeder Waffe, der einzelne Schuss wird nie schwächer als auf Stufe 1', SCS.every(function (id) {
       return LVS.every(function (l) { const a = bw(id, 1), b = bw(id, l); return near(b.dps, a.dps * Math.pow(SP.LVL_DMG, l - 1)) && (b.form === 'flame' || b.rate <= SP.STREU.minRate + 1e-9 || b.dmg >= a.dmg * 0.9999) && b.arc <= SP.STREU.arcMax + 1e-9 && b.arc >= a.arc; });
     }));
     ok('S mit der Waffenstufe steigt die Hitze je Sekunde nur leicht, auch bei Streulauf und Superwaffen; die Feuerrate heizt stärker, als sie schießt', SP.weaponIds().every(function (id) { return bw(id, 10).heat <= bw(id, 1).heat * (1 + 9 * SP.HEAT_STUFE) + 1e-6; }) && LVS.every(function (n) { const a = SP.buildWeapon('blase:3:' + (n - 1) + ':0'), b = SP.buildWeapon('blase:3:' + n + ':0'); return b.heat / a.heat > (b.rate / a.rate) * 1.05; }) && near(bw('blase', 4).heat, bw('blase', 1).heat));
     ok('Krit je Waffe', near(SP.buildWeapon(k2).crit - wa.crit, SP.WUP.crit.per));
-    ok('Verschmelzen gibt Upgrades zurück, Ergebnis übernimmt den Platz', SP.merge(k1, k2) === 'gewehr:2' && s.ups.rate === 3 && s.ups.crit === 1 && s.slots[0] === 'gewehr:2' && Object.keys(s.inv).length === 2);
+    ok('Verschmelzen gibt Upgrades zurück, Ergebnis übernimmt den Platz', SP.merge(k1, k2) === 'blase_gewehr:2' && s.ups.rate === 3 && s.ups.crit === 1 && s.slots[0] === 'blase_gewehr:2' && Object.keys(s.inv).length === 2);
     SP.invAdd('laser', 2, 1, 2, 0);
-    ok('Fusion aus bestimmten Exemplaren', SP.fusionOf('laser', 'gewehr') === 'rail' && SP.fuse('rail', 2, 'gewehr:2', 'laser:2:2:0') === 'rail:2' && s.ups.rate === 5);
+    ok('Fusion aus bestimmten Exemplaren', SP.fusionOf('laser', 'blase_gewehr') === 'rail' && SP.fuse('rail', 2, 'laser:2:2:0', 'blase_gewehr:2') === 'rail:2' && s.ups.rate === 5);
     ok('Ausbauen', SP.applyUp('rail:2', 'rate') === 'rail:2:1:0' && SP.removeUp('rail:2:1:0', 'rate') === 'rail:2' && s.ups.rate === 5);
 
     /* --- Hilfen für die folgenden Prüfungen --- */
@@ -298,8 +298,8 @@
     ok('F2 hoher Platz, dann anderes Schiff Co-Pilot', b1 && b2 && noDup() && s.slots[last] === null && s.slots[CO] === 'laser:1');
     s.ship = narrowCo;
     ok('F2 vergebenes Exemplar ist nicht frei', SP.freeCount('laser:1') === 0 && SP.equip('laser:1', 0) === false && s.slots[0] === null && SP.equipCo('laser:1') && noDup());
-    clear({ 'laser:1': 1, 'kanone:1': 2, 'gewehr:1:1:0': 1 });
-    const ids = Object.keys(SP.SHIPS), ks = ['laser:1', 'kanone:1', 'gewehr:1:1:0'];
+    clear({ 'laser:1': 1, 'blase:1': 2, 'blase_gewehr:1:1:0': 1 });
+    const ids = Object.keys(SP.SHIPS), ks = ['laser:1', 'blase:1', 'blase_gewehr:1:1:0'];
     let seed = 7, dupAt = -1, low = false;
     const rnd = function (m) { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % m; };
     for (let i = 0; i < 400 && dupAt < 0; i++) {
@@ -313,21 +313,21 @@
     ok('F2 400 Schritte aus Schiffswechsel, equip und equipCo', dupAt < 0 && !low);
 
     /* F5: Upgrades mit Platzangabe ändern genau diesen Platz, ohne Platzangabe das freie Exemplar */
-    clear({ 'gewehr:1': 2 }); s.ups = { rate: 1, crit: 0 }; s.slots[1] = 'gewehr:1';
-    ok('F5 einbauen mit Platz', SP.applyUp('gewehr:1', 'rate', 1) === 'gewehr:1:1:0' && s.slots[1] === 'gewehr:1:1:0' && n('gewehr:1') === 1 && n('gewehr:1:1:0') === 1);
-    clear({ 'gewehr:1:1:0': 2 }); s.ups = { rate: 0, crit: 0 }; s.slots[1] = 'gewehr:1:1:0';
-    ok('F5 ausbauen mit Platz', SP.removeUp('gewehr:1:1:0', 'rate', 1) === 'gewehr:1' && s.slots[1] === 'gewehr:1' && n('gewehr:1:1:0') === 1 && s.ups.rate === 1);
-    clear({ 'gewehr:1:1:0': 2 }); s.ups = { rate: 0, crit: 0 }; s.slots[1] = 'gewehr:1:1:0';
-    ok('F5 ausbauen ohne Platz trifft das freie Exemplar', SP.removeUp('gewehr:1:1:0', 'rate') === 'gewehr:1' && s.slots[1] === 'gewehr:1:1:0' && n('gewehr:1') === 1);
+    clear({ 'blase_gewehr:1': 2 }); s.ups = { rate: 1, crit: 0 }; s.slots[1] = 'blase_gewehr:1';
+    ok('F5 einbauen mit Platz', SP.applyUp('blase_gewehr:1', 'rate', 1) === 'blase_gewehr:1:1:0' && s.slots[1] === 'blase_gewehr:1:1:0' && n('blase_gewehr:1') === 1 && n('blase_gewehr:1:1:0') === 1);
+    clear({ 'blase_gewehr:1:1:0': 2 }); s.ups = { rate: 0, crit: 0 }; s.slots[1] = 'blase_gewehr:1:1:0';
+    ok('F5 ausbauen mit Platz', SP.removeUp('blase_gewehr:1:1:0', 'rate', 1) === 'blase_gewehr:1' && s.slots[1] === 'blase_gewehr:1' && n('blase_gewehr:1:1:0') === 1 && s.ups.rate === 1);
+    clear({ 'blase_gewehr:1:1:0': 2 }); s.ups = { rate: 0, crit: 0 }; s.slots[1] = 'blase_gewehr:1:1:0';
+    ok('F5 ausbauen ohne Platz trifft das freie Exemplar', SP.removeUp('blase_gewehr:1:1:0', 'rate') === 'blase_gewehr:1' && s.slots[1] === 'blase_gewehr:1:1:0' && n('blase_gewehr:1') === 1);
     /* … und über die Oberfläche: Platz antippen, dann die Knöpfe im Detailfeld */
-    clear({ 'gewehr:1': 2 }); s.ups = { rate: 1, crit: 0 }; s.slots[0] = 'gewehr:1'; s.credits = 0;
+    clear({ 'blase_gewehr:1': 2 }); s.ups = { rate: 1, crit: 0 }; s.slots[0] = 'blase_gewehr:1'; s.credits = 0;
     SP.ui.show('werkstatt');
-    const t1 = tap('.slot[data-act="selS"][data-arg="0"]') && tap('[data-act="upAdd"][data-arg="rate|gewehr:1"]');
-    ok('F5 Knopf „einbauen" trifft die Waffe im gewählten Platz', t1 && s.slots[0] === 'gewehr:1:1:0' && n('gewehr:1') === 1 && !!document.querySelector('.slot.sel[data-arg="0"]'));
-    const t2 = tap('#ws-detail .raus') && s.slots[0] === null && tap('[data-act="upDel"][data-arg="rate|gewehr:1:1:0"]');
-    ok('F5 Symbol „Ausbauen" legt die Waffe ins Lager, dort geht ihr Upgrade heraus', t2 && n('gewehr:1') === 2 && s.ups.rate === 1); s.slots[0] = 'gewehr:1'; SP.ui.ws.select(null); SP.ui.render();
-    const t3 = tap('.tile[data-act="selW"][data-arg="gewehr:1"]') && tap('[data-act="upAdd"][data-arg="rate|gewehr:1"]');
-    ok('F5 über die Kachel gewählt: freies Exemplar', t3 && s.slots[0] === 'gewehr:1' && n('gewehr:1:1:0') === 1);
+    const t1 = tap('.slot[data-act="selS"][data-arg="0"]') && tap('[data-act="upAdd"][data-arg="rate|blase_gewehr:1"]');
+    ok('F5 Knopf „einbauen" trifft die Waffe im gewählten Platz', t1 && s.slots[0] === 'blase_gewehr:1:1:0' && n('blase_gewehr:1') === 1 && !!document.querySelector('.slot.sel[data-arg="0"]'));
+    const t2 = tap('#ws-detail .raus') && s.slots[0] === null && tap('[data-act="upDel"][data-arg="rate|blase_gewehr:1:1:0"]');
+    ok('F5 Symbol „Ausbauen" legt die Waffe ins Lager, dort geht ihr Upgrade heraus', t2 && n('blase_gewehr:1') === 2 && s.ups.rate === 1); s.slots[0] = 'blase_gewehr:1'; SP.ui.ws.select(null); SP.ui.render();
+    const t3 = tap('.tile[data-act="selW"][data-arg="blase_gewehr:1"]') && tap('[data-act="upAdd"][data-arg="rate|blase_gewehr:1"]');
+    ok('F5 über die Kachel gewählt: freies Exemplar', t3 && s.slots[0] === 'blase_gewehr:1' && n('blase_gewehr:1:1:0') === 1);
 
     /* F3: Co-Pilot-Waffe mit Bonus des Sitzes – in der Bewaffnung und in der Platz-Anzeige */
     clear({ 'blase:1': 2 }, withCo[0]); SP.devFit(withCo[0], { copilot: 1 }, SP.EQ_MAX_LVL); s.slots[0] = 'blase:1'; s.slots[CO] = 'blase:1';
@@ -340,14 +340,14 @@
     SP.ui.show('menu');
 
     /* F6: das Ergebnis wandert in den frei gewordenen Platz */
-    clear({ 'kanone:1': 2 }); s.slots[1] = 'kanone:1';
-    ok('F6 Verschmelzen: Ergebnis im Platz', SP.merge('kanone:1') === 'kanone:2' && s.slots[1] === 'kanone:2' && noDup());
-    clear({ 'kanone:1': 3 }); s.slots[1] = 'kanone:1';
-    ok('F6 Verschmelzen nimmt zuerst freie Exemplare', SP.merge('kanone:1') === 'kanone:2' && s.slots[1] === 'kanone:1' && n('kanone:1') === 1 && s.slots.indexOf('kanone:2') < 0);
-    clear({ 'kanone:1': 2 }); s.slots[0] = 'kanone:1'; s.slots[1] = 'kanone:1';
-    ok('F6 Verschmelzen zweier ausgerüsteter', SP.merge('kanone:1') === 'kanone:2' && s.slots[0] === 'kanone:2' && s.slots[1] === null && noDup());
-    clear({ 'kanone:2:1:1': 1 }); s.ups = { rate: 0, crit: 0 }; s.slots[2] = 'kanone:2:1:1';
-    ok('F6 Teilen: ein Teil im Platz', SP.split('kanone:2:1:1') && s.slots[2] === 'kanone:1' && n('kanone:1') === 2 && s.ups.rate === 1 && s.ups.crit === 1 && noDup());
+    clear({ 'blase:1': 2 }); s.slots[1] = 'blase:1';
+    ok('F6 Verschmelzen: Ergebnis im Platz', SP.merge('blase:1') === 'blase:2' && s.slots[1] === 'blase:2' && noDup());
+    clear({ 'blase:1': 3 }); s.slots[1] = 'blase:1';
+    ok('F6 Verschmelzen nimmt zuerst freie Exemplare', SP.merge('blase:1') === 'blase:2' && s.slots[1] === 'blase:1' && n('blase:1') === 1 && s.slots.indexOf('blase:2') < 0);
+    clear({ 'blase:1': 2 }); s.slots[0] = 'blase:1'; s.slots[1] = 'blase:1';
+    ok('F6 Verschmelzen zweier ausgerüsteter', SP.merge('blase:1') === 'blase:2' && s.slots[0] === 'blase:2' && s.slots[1] === null && noDup());
+    clear({ 'blase:2:1:1': 1 }); s.ups = { rate: 0, crit: 0 }; s.slots[2] = 'blase:2:1:1';
+    ok('F6 Teilen: ein Teil im Platz', SP.split('blase:2:1:1') && s.slots[2] === 'blase:1' && n('blase:1') === 2 && s.ups.rate === 1 && s.ups.crit === 1 && noDup());
     clear({ 'laser:1': 1, 'gewehr:1': 1 }); s.slots[2] = 'laser:1';
     ok('F6 Fusion: Ergebnis im Platz', SP.fuse('rail', 1) === 'rail:1' && s.slots[2] === 'rail:1' && Object.keys(s.inv).length === 1);
     clear({ 'laser:1': 1, 'gewehr:1': 1 }, withCo[0]); s.slots[CO] = 'gewehr:1';
@@ -355,7 +355,7 @@
 
     /* V4: Fusion kostet nichts – Geld kosten nur die Basiswaffen */
     const realFuse = SP.fuse;
-    SP.learn('rail'); SP.learn('prisma');   // das Rezeptbuch baut nur Bekanntes
+    SP.learn('rail'); SP.learn('strahl_licht_gewehr_streu');   // das Rezeptbuch baut nur Bekanntes
     clear({ 'laser:1': 1, 'gewehr:1': 1 }); s.credits = 1000;
     SP.fuse = function () { return false; };
     SP.act.fuse('rail');
@@ -363,8 +363,8 @@
     ok('V4 gescheiterte Fusion ändert nichts', s.credits === 1000 && n('laser:1') === 1 && n('gewehr:1') === 1);
     s.credits = 0; SP.act.fuse('rail');
     ok('V4 Fusion gelingt ohne Credits', s.credits === 0 && n('rail:1') === 1 && !n('laser:1') && !n('gewehr:1'));
-    clear({ 'laser:1': 1, 'gewehr:1': 1, 'streu:1': 1 }); s.credits = 1000; SP.act.fuse('rail'); SP.act.fuse('prisma');
-    ok('V4 Zweier- und Dreifach-Fusion lassen die Credits unverändert', s.credits === 1000 && n('prisma:1') === 1 && !n('rail:1') && SP.FUSE_FEE === undefined);
+    clear({ 'laser:1': 1, 'gewehr:1': 1, 'streu:1': 1 }); s.credits = 1000; SP.act.fuse('rail'); SP.act.fuse('strahl_licht_gewehr_streu');
+    ok('V4 Zweier- und Dreifach-Fusion lassen die Credits unverändert', s.credits === 1000 && n('strahl_licht_gewehr_streu:1') === 1 && !n('rail:1') && SP.FUSE_FEE === undefined);
 
     /* H: Handlungen (SP.act) – prüfen, ändern, speichern, melden; scheitert eine Handlung, bleibt der Spielstand, wie er war */
     const act = SP.act, snap = function () { return JSON.stringify(SP.save); }, V = s.ships.vanguard;
@@ -389,8 +389,8 @@
     V.attrs.hull = SP.ATTR_MAX * SP.ATTR_PTS; s.credits = 999999;
     ok('H voll ausgebaut meldet max bzw. full', act.buyAttr('hull').why === 'max' && act.buyItem('schub', 1).why === 'full' && act.buyItem('panzer', 0).why === 'full' && act.fitItem('schub:2').why === 'full' && act.upItem('schub:2', 1).why === 'none' && s.credits === 999999);
     V.attrs.hull = 0; SP.devFit('vanguard', { boost: 0 }, 1, 0);
-    clear({ 'laser:1': 1, 'kanone:1': 1 });
-    const h5 = act.equip('laser:1', 0).ok && act.equip('kanone:1').ok && s.slots[1] === 'kanone:1' && act.swapSlots(0, 1).ok && s.slots[0] === 'kanone:1' && s.slots[1] === 'laser:1';
+    clear({ 'laser:1': 1, 'blase:1': 1 });
+    const h5 = act.equip('laser:1', 0).ok && act.equip('blase:1').ok && s.slots[1] === 'blase:1' && act.swapSlots(0, 1).ok && s.slots[0] === 'blase:1' && s.slots[1] === 'laser:1';
     ok('H Plätze belegen, tauschen, leeren', h5 && act.unequip(1).ok && s.slots[1] === null && act.unequip(1).why === 'none' && act.equip('gewehr:1').why === 'none' && noDup());
     clear({ 'gewehr:1': 2, 'laser:1': 1 }); s.ups = { rate: 1, crit: 0 };
     const h6 = act.merge('gewehr:1').key === 'gewehr:2' && act.merge('gewehr:2').why === 'none' && act.split('laser:1').why === 'level' && act.split('gewehr:2').key === 'gewehr:1' && n('gewehr:1') === 2;
@@ -398,17 +398,17 @@
     ok('H Verschmelzen, Teilen, Upgrades', h6 && h7);
     clear({ 'strahl:1': 2, 'gewehr:1': 1, 'streu:2': 1 }); s.credits = 0;
     r = act.fusePair('strahl:1', 'gewehr:1');
-    ok('H Fusion ist kostenlos und ohne Credits möglich; falsches Paar und falsche Stufe werden gemeldet', r.ok && r.key === 'zielstrahl:1' && r.cost === undefined && s.credits === 0 &&
-      act.fusePair('zielstrahl:1', 'strahl:1').why === 'nofusion' && act.fusePair('zielstrahl:1', 'streu:2').why === 'level' && act.fuse('blase').why === 'nofusion' && act.fuse('sturm').why === 'none' &&
-      act.unfuse('zielstrahl:1').ok && n('strahl:1') === 2 && n('gewehr:1') === 1 && act.unfuse('strahl:1').why === 'none');
+    ok('H Fusion ist kostenlos und ohne Credits möglich; falsches Paar und falsche Stufe werden gemeldet', r.ok && r.key === 'strahl_gewehr:1' && r.cost === undefined && s.credits === 0 &&
+      act.fusePair('strahl_gewehr:1', 'strahl:1').why === 'nofusion' && act.fusePair('strahl_gewehr:1', 'streu:2').why === 'level' && act.fuse('blase').why === 'nofusion' && act.fuse('blase_kanone_gewehr').why === 'none' &&
+      act.unfuse('strahl_gewehr:1').ok && n('strahl:1') === 2 && n('gewehr:1') === 1 && act.unfuse('strahl:1').why === 'none');
     act.setVolume('fx', 3); act.setVolume('music', 0);
     const h8 = s.volFx === 3 && s.volMu === 0;
     act.setVolume('fx', 'x'); act.setBloom(false);
     ok('H setVolume und setBloom landen im Spielstand', h8 && s.volFx === 2 && s.bloom === false && act.setBloom(true).ok && s.bloom === true);
     ok('H setGrafik kennt auto, hoch, spar', act.setGrafik('spar').ok && s.grafik === 'spar' && act.setGrafik('x').ok && s.grafik === 'auto');
     clear({}); s.ups = { rate: 0, crit: 0 }; s.wing = SP.WING_MAX - 1; V.attrs.speed = 0;
-    r = act.collectWeapon('kanone', 2);
-    ok('H eingesammelte Waffe, Upgrade, Attribut, Wingman', r.key === 'kanone:2' && r.equipped && s.slots[0] === 'kanone:2' && act.collectUp('rate').ok && s.ups.rate === 1 && act.collectUp('nix').why === 'none' &&
+    r = act.collectWeapon('blase', 2);
+    ok('H eingesammelte Waffe, Upgrade, Attribut, Wingman', r.key === 'blase:2' && r.equipped && s.slots[0] === 'blase:2' && act.collectUp('rate').ok && s.ups.rate === 1 && act.collectUp('nix').why === 'none' &&
       act.collectAttr('vanguard', 'speed').ok && V.attrs.speed === SP.DROP_PTS && act.collectWing().ok && s.wing === SP.WING_MAX && act.collectWing().why === 'max');
     s.unlocked = 1; s.completed = {}; s.credits = 10;
     const h9 = act.missionEnd({ idx: 0, win: false, credits: 5 }).bonus === 0 && s.credits === 15 && s.unlocked === 1 && !s.completed[SP.LEVELS[0].id];
@@ -425,7 +425,7 @@
     ok('E Missionen: Prämie, Erstbonus und Boss-Credits nach GELDKURVE.md', col('reward') === '9000,9500,17000,30000,50000,85000,80000,132000,218000,360000' && col('first') === '2500,2500,4500,7500,12500,21000,100000,165000,273000,450000' &&
       LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '2700,4500,7200,12150,20250,33300,60000,99000,164000,270000' && LV.every(function (l) { return l.creditMul >= 10; }));
     const eBase = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }), attrSum = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0);
-    ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,500,500,500,500,1200,1200,1200,1500,1500,1500,1500,2000,2000' &&
+    ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,500,500,500,500,1200,1200,1200,1500,1500,1500,1500,1500,2000,2000' &&
       SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 25000 && SP.SHIPS.corsair.price === 180000 && SP.SHIPS.aegis.price === 900000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
     const EQP = SP.EQUIP, ups = function (k, i) { return [1, 2, 3].map(function (l) { return SP.eqUpCost(k, i, l); }).join(); };
     ok('E Preise: Geräte (zweiter Platz doppelt), Aufwertung ×1,7 je Stufe gerundet, Waffenkühler', SP.EQ_KINDS.map(function (k) { return EQP[k].price.join('/'); }).join() === '2500/5000,3000/6000,2500/5000,3000/6000,3000/6000,4000,2000,15000' &&
@@ -511,39 +511,33 @@
       return r;
     };
     const zUp = -Math.PI / 2, ang = function (x, y) { return Math.atan2(y, x); }, close = function (a, b) { return a !== null && Math.abs(a - b) < 0.02; };
-    const z1 = snipe(['gewehr'], 70, -120, 12), z2 = snipe(['gewehr'], 150, -150), z3 = snipe(['gewehr'], null), z4 = snipe(['gewehr'], -60, 80), z9 = snipe(['gewehr'], 110, -100);
-    ok('Z Scharfschützengewehr zielt im Umkreis auf den nächsten Gegner im Zielkegel und fliegt dann gerade', z1.w.aimR === SP.AIM.radius && !z1.w.homing && !z1.w.aim && close(z1.a, ang(70, -120)) && z1.w.mx === SP.SHIPS.vanguard.mounts[0].x && z1.w.my === SP.SHIPS.vanguard.mounts[0].y);
-    ok('Z außerhalb des Umkreises, außerhalb des Zielkegels (seitlich, hinter der Mündung) und ohne Gegner geht der Schuss geradeaus', close(z2.a, zUp) && close(z3.a, zUp) && close(z4.a, zUp) && close(z9.a, zUp) && Math.sqrt(150 * 150 * 2) > SP.AIM.radius &&
-      Math.sqrt(110 * 110 + 100 * 100) < SP.AIM.radius && SP.MOUNT.cone === 35);
-    const z5 = snipe(['rail'], 80, -140), z6 = snipe(['sturm'], -60, -120), z7 = snipe(['blase'], 70, -120), z8 = snipe(['gewehr_welle'], 0, -50);
-    ok('Z Fusionen mit Scharfschützengewehr erben das Zielen, andere Waffen nicht', close(z5.a, ang(80, -140)) && Math.abs(z6.a - ang(-60, -120)) < 0.06 && close(z7.a, zUp) && !z7.w.aimR &&
-      z8.w.aimR === SP.AIM.radius && SP.buildWeapon('prisma:1').aimR === SP.AIM.radius && !SP.buildWeapon('streu:1').aimR && !SP.buildWeapon('laser_drohne:1').aimR);
+    const z1 = snipe(['blase_gewehr'], 70, -120, 12), z2 = snipe(['blase_gewehr'], 100, -400), z3 = snipe(['blase_gewehr'], null), z4 = snipe(['blase_gewehr'], -60, 80), z9 = snipe(['blase_gewehr'], 150, -80);
+    ok('Z Sniper zielt beim Abfeuern auf den nächsten Gegner im Zielkegel, auch weit oben, und fliegt dann gerade', z1.w.aimR === SP.AIM.radius && !z1.w.homing && !z1.w.aim && close(z1.a, ang(70, -120)) && close(z2.a, ang(100, -400)) && z1.w.mx === SP.SHIPS.vanguard.mounts[0].x && z1.w.my === SP.SHIPS.vanguard.mounts[0].y);
+    ok('Z außerhalb des Zielkegels (seitlich, hinter der Mündung) und ohne Gegner geht der Schuss geradeaus', close(z3.a, zUp) && close(z4.a, zUp) && close(z9.a, zUp) && SP.AIM.cone === 50);
+    const z5 = snipe(['rail'], 80, -140), z6 = snipe(['blase_kanone_gewehr'], -60, -120), z7 = snipe(['blase'], 70, -120), z8 = snipe(['blase_gewehr_welle'], 0, -50);
+    ok('Z Waffen mit Sniper zielen, andere Waffen nicht', close(z5.a, ang(80, -140)) && Math.abs(z6.a - ang(-60, -120)) < 0.06 && close(z7.a, zUp) && !z7.w.aimR &&
+      z8.w.aimR === SP.AIM.radius && SP.buildWeapon('strahl_licht_gewehr_streu:1').aimR === SP.AIM.radius && !SP.buildWeapon('blase_streu:1').aimR && !SP.buildWeapon('strahl_licht_drohne:1').aimR);
 
-    /* K: Kanone (Kennung lader) – lädt auf, wird von Hand ausgelöst; mit jeder anderen Waffe fusioniert ergibt sie deren Superwaffe */
+    /* K: Cannon (Kennung lader) – die Waffe lädt auf und wird von Hand ausgelöst */
     const M = SP.MODULES, fo = SP.fusionOf, bwp = function (id, l) { return SP.buildWeapon(id + ':' + (l || 1)); };
-    ok('K Kanone ist eine neue Basiswaffe, die alte Kennung kanone bleibt das Schnellfeuer', !M.lader.from && M.lader.name === 'Cannon' && M.lader.price > 0 && M.kanone.name === 'Rapid Fire' &&
-      SP.BASE_ORDER.join() === 'kanone,gewehr,streu,laser,blase,flamme,welle,drohne,lader,strahl,eis,blitz,licht,stoss,gummi');
-    const others = SP.BASE_ORDER.filter(function (b) { return b !== 'lader' && M[b].art !== 'roh'; });
-    ok('K Superwaffe mit jedem Träger und Formgeber und als dritte Zutat jeder Zweier-Fusion', others.every(function (b) { const id = fo('lader', b); return id && M[id].m.charge && M[id].from.length === 2; }) &&
-      Object.keys(M).filter(function (id) { return M[id].from && M[id].from.length === 2 && M[id].from.indexOf('lader') < 0 && !M[id].grund && id !== 'flammenwerfer'; }).every(function (id) { const s3 = fo(id, 'lader'); return s3 && M[s3].m.charge && M[s3].from.length === 3; }) &&
-      fo('lader', 'blase') === 'blase_lader' && fo('lader', 'lader') === null && fo('streu', 'lader') === 'streu_lader' && M.streu_lader.name === 'Nova Salvo' && M.laser_lader.name === 'Laser Cannon' && fo('explosiv', 'lader') === 'blase_flamme_lader' && fo('laser_lader', 'blase') === 'laser_blase_lader');
-    const nova = bwp('streu_lader'), hail = bwp('kanone_lader'), lk = bwp('laser_lader'), fs = bwp('flamme_lader'), ps = bwp('gewehr_lader');
+    const zwei = Object.keys(M).filter(function (id) { const d = M[id]; return d.from && d.from.length === 2 && ['lader', 'mini'].indexOf(d.zusatz[0]) < 0; });
+    ok('K Cannon lädt jeden Kern und jede Waffe aus zwei Teilen auf', M.lader.name === 'Cannon' && M.kanone.name === 'Rapid Fire' && SP.BAU.kerne.every(function (b) { const id = fo(b, 'lader'); return id && M[id].m.charge && M[id].from.length === 2; }) &&
+      zwei.every(function (id) { const s3 = fo(id, 'lader'); return s3 && M[s3].m.charge && M[s3].from.length === 3; }) &&
+      fo('lader', 'blase') === 'blase_lader' && fo('lader', 'lader') === null && M.blase_lader.name === 'Orb Cannon' && M.strahl_licht_lader.name === 'Super Laser' && fo('explosiv', 'lader') === 'blase_flamme_lader' && fo('strahl_licht_lader', 'blase') === 'blase_licht_lader');
+    const nova = bwp('blase_streu_lader'), hail = bwp('blase_kanone_lader'), lk = bwp('strahl_licht_lader'), fs = bwp('strahl_flamme_lader'), ps = bwp('blase_gewehr_lader');
     ok('K Form der Entladung folgt der Waffe: Rundum-Salve, Geschosshagel, Strahl, Feuerstoß, Einzelschuss', nova.count === 24 && nova.arc > 6 && hail.salvo === 12 && hail.count === 1 && lk.form === 'beam' && near(lk.burst, 1) && lk.pierce === 99 &&
-      fs.form === 'flame' && fs.salvo === 8 && ps.count === 1 && ps.salvo === 1 && ps.aimR === SP.AIM.radius && ps.pierce >= 4 && bwp('drohne_lader').homing && bwp('welle_lader').wave > 0);
-    const L = SP.TRAITS.base.lader;
-    ok('K Regel: Dauerschaden = Automatik × Bonus, Ladezeit wächst mit der Stärke, Hitze unter der Automatik', ['kanone', 'laser', 'blase', 'strahl', 'rail', 'flak', 'kanone_welle', 'frostkugel', 'flammenwerfer'].every(function (b) {
-      const a = bwp(b), u = bwp(fo(b, 'lader')), t = 1 / u.rate;
-      return near(u.dps, a.dps / (SP.MODULES[b].start || 1) * L.bonus * (u.salvo > 1 && u.tg.kanone && !u.tg.streu && u.form !== 'flame' ? L.hail.dmg : 1)) && near(u.heat, Math.min(a.heat * L.heat, SP.HEAT_LADUNG * u.rate)) && t >= L.timeMin - 1e-9 && t <= L.timeMax + 1e-9 && u.charge;
-    }) && 1 / bwp('streu_lader').rate > 1 / bwp('drohne_lader').rate);
-    const q1 = bwp('blase_lader', 1), q5 = bwp('blase_lader', 5), q9 = bwp('blase_lader', 9), n5 = bwp('streu_lader', 5), n9 = bwp('streu_lader', 9), b9 = bwp('laser_lader', 9);
+      fs.form === 'flame' && fs.salvo === 8 && ps.count === 1 && ps.salvo === 1 && ps.aimR === SP.AIM.radius && ps.pierce >= 4 && bwp('blase_drohne_lader').homing && bwp('blase_welle_lader').wave > 0);
+    const L = SP.FORMER.lader;
+    ok('K Ladezeit wächst mit der Stärke, in festen Grenzen', zwei.every(function (b) { const u = bwp(fo(b, 'lader')), t = 1 / u.rate; return t >= L.timeMin - 1e-9 && t <= L.timeMax + 1e-9 && u.charge; }) && 1 / nova.rate > 1 / bwp('blase_lader').rate);
+    const q1 = bwp('blase_lader', 1), q5 = bwp('blase_lader', 5), q9 = bwp('blase_lader', 9), n5 = bwp('blase_streu_lader', 5), n9 = bwp('blase_streu_lader', 9), b9 = bwp('strahl_licht_lader', 9);
     ok('K Superwaffen wachsen mit der Stufe in der Art: Ausbaustufen ab 4 und ab 7', q1.tier === 1 && q5.tier === 2 && q9.tier === 3 && q5.explode > q1.explode && q9.explode > q5.explode && q9.size > q5.size && q5.size > q1.size &&
       q1.after === 0 && q5.after === 0 && q9.after === L.tiers[1].after && q9.burn > 0 && n5.count > nova.count && n9.count > n5.count && b9.burst > lk.burst && 1 / q9.rate > 1 / q5.rate && 1 / q5.rate > 1 / q1.rate &&
-      near(q5.dps, q1.dps * Math.pow(SP.LVL_DMG, 4)) && near(q9.dps, q1.dps * Math.pow(SP.LVL_DMG, 8)) && q9.heat > q5.heat && q5.heat > q1.heat && bwp('laser', 9).tier === 1 && !bwp('laser', 9).after);
-    clear({ 'lader:1': 2, 'gewehr:1': 1, 'laser:1': 1, 'streu:1': 1 }); s.credits = 0;
-    r = act.fusePair('lader:1', 'streu:1');
-    const kf = r.ok && r.key === 'streu_lader:1' && act.fusePair('streu_lader:1', 'laser:1').key === 'streu_laser_lader:1' && act.unfuse('streu_laser_lader:1').ok;
-    ok('K Werkstatt: Kanone fusioniert, die Superwaffe lässt sich weiter fusionieren, zerlegen und verschmelzen', kf && act.fusePair('lader:1', 'gewehr:1').key === 'gewehr_lader:1' && act.merge('lader:1').why === 'none' && s.credits === 0);
-    const kw = bwp('lader'), kp = bwp('blase'), kl = SP.loadout(['lader:1', 'blase:1'])[0];
+      near(n5.dps, nova.dps * Math.pow(SP.LVL_DMG, 4)) && near(n9.dps, nova.dps * Math.pow(SP.LVL_DMG, 8)) && q9.heat > q5.heat && q5.heat > q1.heat && bwp('laser', 9).tier === 1 && !bwp('laser', 9).after);
+    clear({ 'lader:1': 1, 'blase:1': 1, 'licht:1': 1, 'streu:1': 1 }); s.credits = 0;
+    r = act.fusePair('lader:1', 'blase:1');
+    const kf = r.ok && r.key === 'blase_lader:1' && act.fusePair('lader:1', 'streu:1').ok === false && act.fusePair('blase_lader:1', 'streu:1').key === 'blase_streu_lader:1' && act.unfuse('blase_streu_lader:1').ok;
+    ok('K Werkstatt: Kanone fusioniert, die Superwaffe lässt sich weiter fusionieren, zerlegen und verschmelzen', kf && n('blase_streu:1') === 1 && n('lader:1') === 1 && act.merge('lader:1').why === 'none' && s.credits === 0);
+    const kw = bwp('blase_lader'), kp = bwp('blase'), kl = SP.loadout(['blase_lader:1', 'blase:1'])[0];
     ok('K Kanone: ein schwerer Schuss, sehr langsam, beginnt ungeladen', kw.charge && !kp.charge && kw.dmg > 2 * kp.dmg && kw.rate <= 0.5 && near(kl.fireT, 1 / kw.rate));
     /* Flug: laden, warten auf den Knopf, auslösen; zu frühes Drücken feuert nicht */
     const kfly = function (id, steps, press, noEnemy) {   // press = Bild, in dem der Knopf gedrückt wird (0 = nie)
@@ -557,22 +551,22 @@
       const w = D.S.weapons[0], o = { shots: shots, beamT: beamT, ready: !!w.ready, k: 1 - w.fireT * w.rate, heat: D.S.p.heat, heat0: heat0, w: w }; SP.game.stop(); SP.game.setTestMods([]);
       return o;
     };
-    const kc1 = kfly('lader', 120, 60), kc2 = kfly('lader', 240, 0), kc3 = kfly('lader', 240, 200), kc4 = kfly('laser_lader', 400, 300, true), kc5 = kfly('streu_lader', 500, 420, true), kc6 = kfly('kanone_lader', 400, 300, true);
+    const kc1 = kfly('blase_lader', 120, 60), kc2 = kfly('blase_lader', 240, 0), kc3 = kfly('blase_lader', 240, 200), kc4 = kfly('strahl_licht_lader', 460, 360, true), kc5 = kfly('blase_streu_lader', 500, 420, true), kc6 = kfly('blase_kanone_lader', 460, 360, true);
     ok('K Flug: lädt auf und wartet; zu frühes Drücken feuert nicht, volles Drücken feuert einmal', kc1.shots === 0 && !kc1.ready && kc1.k > 0.7 && kc2.shots === 0 && kc2.ready && near(kc2.k, 1) && kc3.shots === 1 && !kc3.ready && kc3.k < 0.4);
     ok('K Flug: Laserkanone entlädt sich als kurzer Strahl, Nova-Salve rundum, Geschosshagel als Salve', Math.abs(kc4.beamT - kc4.w.burst) < 0.04 && kc5.shots === 24 && kc6.shots === 12 && kc2.heat === 0);
     ok('K ohne Schiffsfähigkeit: Vanguard hat keine Nova-Salve mehr, die anderen Schiffe behalten ihre', SP.SHIPS.vanguard.skill === null && SP.shipStats('vanguard').cd === 0 && ['aegis', 'phantom', 'corsair'].every(function (id) { return SP.SHIPS[id].skill && SP.SHIPS[id].skill.id !== 'nova'; }));
     /* Knöpfe: je Waffe ein runder Knopf; normale Waffe an/aus, aufladende zeigt den Ladestand; kein Skill-Knopf ohne Fähigkeit */
     if (!s.ships.falke) SP.newShip('falke');
-    SP.game.setTestMods(['blase', 'lader', 'laser']); s.ship = 'falke'; SP.game.start('test');
+    SP.game.setTestMods(['blase', 'blase_lader', 'laser']); s.ship = 'falke'; SP.game.start('test');
     const kwb = document.getElementById('hud-weapons').children, DD = SP.game.dev();
     /* Knöpfe in Platzreihenfolge: die Energieblase (zuerst gewählt) sitzt in der Hauptfassung in der Mitte, die Kanone links davon */
     const kb1 = kwb.length === 3 && kwb[1].classList.contains('on') && !kwb[1].classList.contains('charge') && kwb[0].classList.contains('charge') && !!kwb[0].querySelector('canvas') &&
-      DD.S.weapons.map(function (w) { return w.id; }).join() === 'lader,blase,laser' && !!kwb[0].querySelector('i.dir');
+      DD.S.weapons.map(function (w) { return w.id; }).join() === 'blase_lader,blase,laser' && !!kwb[0].querySelector('i.dir');
     SP.game.toggleWeapon(1); SP.game.toggleWeapon(0);
     const kb2 = !DD.S.weapons[1].on && !document.getElementById('hud-weapons').children[1].classList.contains('on') && DD.S.weapons[2].on && DD.S.pb.length === 0;
     DD.S.p.ty = 99999; for (let i = 0; i < 90; i++) DD.update(1 / 60);
     const kb3 = DD.S.p.y <= DD.H() - DD.bot() + 0.01 && DD.bot() >= 28;
-    SP.game.stop(); SP.game.setTestMods(['blase', 'lader']); s.ship = 'vanguard'; SP.game.start('test');
+    SP.game.stop(); SP.game.setTestMods(['blase', 'blase_lader']); s.ship = 'vanguard'; SP.game.start('test');
     const kb4 = document.getElementById('hud-skill').style.display === 'none' && document.getElementById('hud-weapons').children.length === 2;
     SP.game.stop(); SP.game.setTestMods([]);
     ok('K Waffenknöpfe: an/aus, Ladeknopf, kein Skill-Knopf; das Schiff bleibt über dem Knopfstreifen', kb1 && kb2 && kb3 && kb4);
@@ -620,9 +614,9 @@
       const lo = SP.shipLoadout(SP.shipStats(id)), m = MO[id].mounts;
       return lo.length === m.length && lo.every(function (w, i) { return w.mi === i && w.mx === m[i].x && w.my === m[i].y && isFinite(w.dirA) && near(w.dirA, rad(m[i].dir)) && near(w.mf, SP.mountDmg(m[i])) && w.haupt === !!m[i].haupt; });
     }) && near(rad(0), -Math.PI / 2) && near(rad(180), Math.PI / 2));
-    clear({ 'blase:1': 2, 'streu_lader:1': 1 }, 'corsair'); s.slots[0] = 'blase:1'; s.slots[3] = 'blase:1';
+    clear({ 'blase:1': 2, 'blase_streu_lader:1': 1 }, 'corsair'); s.slots[0] = 'blase:1'; s.slots[3] = 'blase:1';
     const hst = SP.shipStats('corsair'), hlo = SP.shipLoadout(hst), hp = SP.buildWeapon('blase:1', hst);
-    s.slots[3] = 'streu_lader:1'; const hnova = SP.shipLoadout(hst)[1];
+    s.slots[3] = 'blase_streu_lader:1'; const hnova = SP.shipLoadout(hst)[1];
     ok('M Heckstand der Corsair: feuert nach hinten, Schaden ×1,5 – nicht für die Rundum-Salve', hlo.length === 2 && hlo[0].art === 'bug' && near(hlo[0].mf, 1) && near(hlo[0].dps, hp.dps) && hlo[1].art === 'heck' && near(hlo[1].dirA, Math.PI / 2) &&
       near(hlo[1].mf, 1.5) && near(hlo[1].dps, hp.dps * 1.5) && near(hlo[1].dmg, hp.dmg * 1.5) && SP.MOUNT.dmg.heck === 1.5 && SP.MOUNT.dmg.seite === 1.5 && hnova.art === 'heck' && near(hnova.mf, 1) && hnova.arc > SP.MOUNT.rundum);
     const fleet = function (ship, ids) { SP.game.setTestMods(ids); SP.game.testLvl(1); s.ship = ship; SP.game.start('test'); const D = SP.game.dev(); D.S.enemies.length = 0; D.S.pb.length = 0; return D; };
@@ -641,14 +635,14 @@
       cbtn[2].querySelector('i.dir').style.getPropertyValue('--a') === '180deg' && /backward/.test(cbtn[2].title));
     land();
     const heckSnipe = function (ex, ey) {   // Scharfschützengewehr im Heckstand, Gegner relativ zu dessen Mündung
-      const D = fleet('corsair', ['blase', 'blase', 'blase', 'gewehr']), w = D.S.weapons[2], p = D.S.p;
+      const D = fleet('corsair', ['blase', 'blase', 'blase', 'blase_gewehr']), w = D.S.weapons[2], p = D.S.p;
       D.spawnEnemy('panzer', p.x + w.mx * SP.SIZE.ship + ex, p.y + w.my * SP.SIZE.ship + ey); D.shoot(w);
       const b = D.S.pb[D.S.pb.length - 1], r = { a: Math.atan2(b.vy, b.vx), w: w }; land();
       return r;
     };
     const hs1 = heckSnipe(20, 60), hs2 = heckSnipe(0, -100), hs3 = heckSnipe(80, 40);
-    ok('M Scharfschützengewehr im Heckstand zielt nur im Kegel nach hinten, sonst gerade nach hinten', hs1.w.id === 'gewehr' && hs1.w.art === 'heck' && close(hs1.a, ang(20, 60)) && close(hs2.a, Math.PI / 2) && close(hs3.a, Math.PI / 2));
-    FD = fleet('aegis', ['blase', 'blase', 'blase', 'lader', 'laser']);
+    ok('M Scharfschützengewehr im Heckstand zielt nur im Kegel nach hinten, sonst gerade nach hinten', hs1.w.id === 'blase_gewehr' && hs1.w.art === 'heck' && close(hs1.a, ang(20, 60)) && close(hs2.a, Math.PI / 2) && close(hs3.a, Math.PI / 2));
+    FD = fleet('aegis', ['blase', 'blase', 'blase', 'blase_lader', 'laser']);
     const lw = FD.S.weapons.filter(function (w) { return w.charge; })[0], ll = FD.S.weapons.filter(function (w) { return w.id === 'laser'; })[0];
     ok('M Testgelände: die Waffen verteilen sich auf die Plätze, die aufladende meidet die leichte Fassung', FD.S.weapons.length === 5 && !!lw && !am[lw.mi].leicht && FD.S.weapons.filter(function (w) { return w.mi === lw.mi; }).length === 2 && am[ll.mi].leicht === true);
     land();
@@ -891,22 +885,22 @@
     }
     /* Platzregel: leichte Fassungen (Ausleger der Aegis = Einträge 3 und 4) tragen keine aufladende Waffe */
     if (!s.ships.aegis) SP.newShip('aegis');
-    clear({ 'lader:1': 1, 'blase:1': 3, 'laser:1': 1 }, 'aegis'); was = snap();
-    const l1 = act.equip('lader:1', 3), l2 = SP.equip('lader:1', 4), l3 = snap() === was, l4 = act.equip('lader:1', 1).ok && act.equip('blase:1', 3).ok;
-    const l5 = act.swapSlots(1, 3), l6 = act.swapSlots(3, 1), l7 = s.slots[1] === 'lader:1' && s.slots[3] === 'blase:1';
+    clear({ 'blase_lader:1': 1, 'blase:1': 3, 'laser:1': 1 }, 'aegis'); was = snap();
+    const l1 = act.equip('blase_lader:1', 3), l2 = SP.equip('blase_lader:1', 4), l3 = snap() === was, l4 = act.equip('blase_lader:1', 1).ok && act.equip('blase:1', 3).ok;
+    const l5 = act.swapSlots(1, 3), l6 = act.swapSlots(3, 1), l7 = s.slots[1] === 'blase_lader:1' && s.slots[3] === 'blase:1';
     act.unequip(1); act.unequip(3); ['blase:1', 'blase:1', 'laser:1'].forEach(function (k, i) { act.equip(k, i); });
-    const l8 = act.equip('lader:1'), l9 = act.collectWeapon('lader', 1), l10 = act.equip('blase:1').ok && s.slots[3] === 'blase:1';
+    const l8 = act.equip('blase_lader:1'), l9 = act.collectWeapon('blase_lader', 1), l10 = act.equip('blase:1').ok && s.slots[3] === 'blase:1';
     ok('M leichte Fassung lehnt die aufladende Waffe ab (mit Grund) – beim Einbau, beim Tauschen, beim automatischen Ausrüsten', MO.aegis.mounts[SP.mountOrder('aegis')[3]].leicht && MO.aegis.mounts[SP.mountOrder('aegis')[4]].leicht &&
-      !l1.ok && l1.why === 'leicht' && l2 === false && l3 && l4 && l5.why === 'leicht' && l6.why === 'leicht' && l7 && l8.why === 'leicht' && l9.ok && l9.equipped === false && l10 && SP.mountWhy('aegis', 0, 'lader:1') === '' && SP.mountWhy('aegis', 3, 'blase:1') === '');
+      !l1.ok && l1.why === 'leicht' && l2 === false && l3 && l4 && l5.why === 'leicht' && l6.why === 'leicht' && l7 && l8.why === 'leicht' && l9.ok && l9.equipped === false && l10 && SP.mountWhy('aegis', 0, 'blase_lader:1') === '' && SP.mountWhy('aegis', 3, 'blase:1') === '');
     clear({ 'lader:1': 1, 'laser:1': 1 }, 'aegis'); s.slots[3] = 'laser:1';
-    const lf = SP.fuse('laser_lader', 1, 'laser:1', 'lader:1');
-    ok('M Fusion zur Superwaffe in einer leichten Fassung: das Ergebnis bleibt im Lager', lf === 'laser_lader:1' && s.slots[3] === null && n('laser_lader:1') === 1);
-    clear({ 'lader:1': 1, 'blase:1': 1 }, 'aegis'); s.slots[0] = 'blase:1';
-    SP.ui.show('werkstatt'); SP.ui.wsDrag('w|lader:1');
+    const lf = SP.fuse('strahl_licht_lader', 1, 'laser:1', 'lader:1');
+    ok('M Fusion zur Superwaffe in einer leichten Fassung: das Ergebnis bleibt im Lager', lf === 'strahl_licht_lader:1' && s.slots[3] === null && n('strahl_licht_lader:1') === 1);
+    clear({ 'blase_lader:1': 1, 'blase:1': 1 }, 'aegis'); s.slots[0] = 'blase:1';
+    SP.ui.show('werkstatt'); SP.ui.wsDrag('w|blase_lader:1');
     const lu = document.querySelectorAll('.dock-bay .sock.nofit'), lwhy = dq('.dock-bay .dock-why.on');
     const l11 = lu.length === 2 && [].every.call(lu, function (el) { return el.classList.contains('leicht') && /Light mount/.test(el.dataset.why); }) && !!lwhy && /no charging weapon/.test(lwhy.textContent) && document.querySelectorAll('.dock-bay .sock.leicht .tag.l').length === 2;
     SP.ui.wsDrag('w|blase:1'); const l12 = !dq('.dock-bay .sock.nofit') && !dq('.dock-why.on'); SP.ui.wsDrag('');
-    const l13 = tap('.tile[data-act="selW"][data-arg="lader:1"]') && document.querySelectorAll('.dock-bay.arm .sock.nofit').length === 2 && tap('.sock[data-drop="s|4"]') && s.slots[4] === null && tap('.sock[data-drop="s|1"]') && s.slots[1] === 'lader:1';
+    const l13 = tap('.tile[data-act="selW"][data-arg="blase_lader:1"]') && document.querySelectorAll('.dock-bay.arm .sock.nofit').length === 2 && tap('.sock[data-drop="s|4"]') && s.slots[4] === null && tap('.sock[data-drop="s|1"]') && s.slots[1] === 'blase_lader:1';
     ok('M Dock: gesperrte Fassungen beim Ziehen und beim Tipp-Tipp abgedunkelt, mit Grund; Etikett „leicht"', l11 && l12 && l13 && !document.body.classList.contains('dragging'));
     clear({ 'blase:1': 2 }, 'corsair'); s.slots[3] = 'blase:1'; SP.ui.render();
     const lh = dq('.dock-bay .sock.a-heck');
@@ -914,28 +908,28 @@
       lh.textContent.indexOf('DPS ' + Math.round(SP.buildWeapon('blase:1', SP.shipStats('corsair')).dps * 1.5) + ' ') >= 0);
     SP.ui.show('menu');
     /* Alte Spielstände (eine gemeinsame Liste): aufladende Waffe in leichter Fassung zieht um oder bleibt im Lager; jedes andere Schiff bekommt eine Kopie */
-    const mi1 = SP.importSave(JSON.stringify({ v: 3, eco: 1, ship: 'aegis', ships: { vanguard: {}, aegis: {} }, inv: { 'pistole:1': 3, 'lader:1': 1, 'laser:1': 1 }, slots: ['pistole:1', null, 'pistole:1', 'lader:1', 'laser:1', null] }));
-    s = SP.save; const mi2 = s.slots.join() === 'blase:1,lader:1,blase:1,,laser:1,,,' && s.ships.vanguard.slots.join() === 'blase:1,,,,,,,' && s.ships.aegis.slots === undefined && s.v === 4;
-    const mi3 = SP.importSave(JSON.stringify({ v: 3, eco: 1, ship: 'aegis', ships: { vanguard: {}, aegis: {} }, inv: { 'pistole:1': 3, 'lader:1': 1 }, slots: ['pistole:1', 'pistole:1', 'pistole:1', null, 'lader:1', null] }));
-    s = SP.save; const mi4 = s.slots.join() === 'blase:1,blase:1,blase:1,,,,,' && n('lader:1') === 1;
+    const mi1 = SP.importSave(JSON.stringify({ v: 3, eco: 1, ship: 'aegis', ships: { vanguard: {}, aegis: {} }, inv: { 'pistole:1': 3, 'blase_lader:1': 1, 'laser:1': 1 }, slots: ['pistole:1', null, 'pistole:1', 'blase_lader:1', 'laser:1', null] }));
+    s = SP.save; const mi2 = s.slots.join() === 'blase:1,blase_lader:1,blase:1,,laser:1,,,' && s.ships.vanguard.slots.join() === 'blase:1,,,,,,,' && s.ships.aegis.slots === undefined && s.v === 4;
+    const mi3 = SP.importSave(JSON.stringify({ v: 3, eco: 1, ship: 'aegis', ships: { vanguard: {}, aegis: {} }, inv: { 'pistole:1': 3, 'blase_lader:1': 1 }, slots: ['pistole:1', 'pistole:1', 'pistole:1', null, 'blase_lader:1', null] }));
+    s = SP.save; const mi4 = s.slots.join() === 'blase:1,blase:1,blase:1,,,,,' && n('blase_lader:1') === 1;
     ok('M alter Spielstand: aufladende Waffe aus der leichten Fassung auf einen passenden Platz, sonst ins Lager; nichts geht verloren', mi1 && mi2 && mi3 && mi4);
     const mi5 = SP.importSave('{"v":3,"eco":1,"inv":{"pistole:1":1},"slots":["pistole:1"]}'); s = SP.save;
     const mlo = SP.shipLoadout(SP.shipStats('vanguard'));
-    ok('M alter Spielstand mit nur der alten Startwaffe lädt mit der neuen Startausrüstung', mi5 && s.slots[0] === 'kanone:1' && s.slots[1] === 'lader:1' && s.inv['blase:1'] === 1 && mlo.length === 2 && mlo[0].haupt === true && mlo[0].mi === 0 && MO.vanguard.mounts[0].haupt === true);
+    ok('M alter Spielstand mit nur der alten Startwaffe lädt mit der neuen Startausrüstung', mi5 && s.slots[0] === 'blase_kanone:1' && s.slots[1] === 'blase_lader:1' && s.inv['blase:1'] === 1 && mlo.length === 2 && mlo[0].haupt === true && mlo[0].mi === 0 && MO.vanguard.mounts[0].haupt === true);
     /* Belegung je Schiff */
     ['corsair', 'phantom', 'aegis'].forEach(function (id) { SP.newShip(id); });
-    s.inv = { 'laser:1': 1, 'kanone:1': 1, 'blase:1': 1, 'lader:1': 1 }; s.slots[0] = 'laser:1'; s.slots[1] = 'kanone:1'; s.slots[2] = 'blase:1';
-    s.ship = 'phantom'; delete s.ships.phantom.slots; s.ships.vanguard.slots = ['laser:1', 'kanone:1', null, null, null, null];   // drei Waffen trägt von den Einstiegsschiffen nur die Phantom
+    s.inv = { 'laser:1': 1, 'blase_kanone:1': 1, 'blase:1': 1, 'blase_lader:1': 1 }; s.slots[0] = 'laser:1'; s.slots[1] = 'blase_kanone:1'; s.slots[2] = 'blase:1';
+    s.ship = 'phantom'; delete s.ships.phantom.slots; s.ships.vanguard.slots = ['laser:1', 'blase_kanone:1', null, null, null, null];   // drei Waffen trägt von den Einstiegsschiffen nur die Phantom
     r = act.selectShip('corsair');
-    const b1 = r.ok && r.left.length === 0 && s.ship === 'corsair' && s.slots.slice(0, 4).join() === 'laser:1,kanone:1,blase:1,' && s.ships.phantom.slots.slice(0, 3).join() === 'laser:1,kanone:1,blase:1' && s.ships.corsair.slots === undefined;
-    act.equip('lader:1', 3);
-    const b2 = act.selectShip('vanguard').ok && s.slots.slice(0, 3).join() === 'laser:1,kanone:1,' && s.slots[3] === null && s.ships.corsair.slots.slice(0, 4).join() === 'laser:1,kanone:1,blase:1,lader:1';
-    const b3 = act.selectShip('corsair').left.length === 0 && s.slots.slice(0, 4).join() === 'laser:1,kanone:1,blase:1,lader:1';
+    const b1 = r.ok && r.left.length === 0 && s.ship === 'corsair' && s.slots.slice(0, 4).join() === 'laser:1,blase_kanone:1,blase:1,' && s.ships.phantom.slots.slice(0, 3).join() === 'laser:1,blase_kanone:1,blase:1' && s.ships.corsair.slots === undefined;
+    act.equip('blase_lader:1', 3);
+    const b2 = act.selectShip('vanguard').ok && s.slots.slice(0, 3).join() === 'laser:1,blase_kanone:1,' && s.slots[3] === null && s.ships.corsair.slots.slice(0, 4).join() === 'laser:1,blase_kanone:1,blase:1,blase_lader:1';
+    const b3 = act.selectShip('corsair').left.length === 0 && s.slots.slice(0, 4).join() === 'laser:1,blase_kanone:1,blase:1,blase_lader:1';
     ok('M jedes Schiff merkt sich seine Belegung; beim ersten Wechsel übernimmt es die des bisherigen', b1 && b2 && b3);
     r = act.selectShip('aegis');
-    const b4 = r.left.join() === 'lader:1' && s.slots.slice(0, 5).join() === 'laser:1,kanone:1,blase:1,,';   // für die aufladende Waffe aus dem Heckstand sind nur noch leichte Fassungen frei
+    const b4 = r.left.join() === 'blase_lader:1' && s.slots.slice(0, 5).join() === 'laser:1,blase_kanone:1,blase:1,,';   // für die aufladende Waffe aus dem Heckstand sind nur noch leichte Fassungen frei
     act.selectShip('corsair'); delete s.ships.phantom.slots; r = act.selectShip('phantom');
-    ok('M erster Wechsel: was nicht passt, bleibt im Lager und wird gemeldet (leichte Fassung, zu wenige Plätze)', b4 && r.left.join() === 'lader:1' && s.slots.slice(0, 4).join() === 'laser:1,kanone:1,blase:1,' && n('blase:1') === 1 && n('lader:1') === 1);
+    ok('M erster Wechsel: was nicht passt, bleibt im Lager und wird gemeldet (leichte Fassung, zu wenige Plätze)', b4 && r.left.join() === 'blase_lader:1' && s.slots.slice(0, 4).join() === 'laser:1,blase_kanone:1,blase:1,' && n('blase:1') === 1 && n('blase_lader:1') === 1);
     const ex1 = SP.exportSave(), exS = JSON.stringify(s.slots), exC = JSON.stringify(s.ships.corsair.slots), exA = JSON.stringify(s.ships.aegis.slots), exOk = SP.importSave(ex1), ex2 = SP.exportSave(), exOk2 = SP.importSave(ex2); s = SP.save;   // ex1 und ex2 unterscheiden sich höchstens in der Reihenfolge der Schiffe
     ok('M Export und Import ohne Verlust: Belegung jedes Schiffs bleibt', exOk && s.ship === 'phantom' && JSON.stringify(s.slots) === exS && JSON.stringify(s.ships.corsair.slots) === exC && JSON.stringify(s.ships.aegis.slots) === exA && s.ships.phantom.slots === undefined && exOk2 && SP.exportSave() === ex2);
     s.ups = { rate: 1, crit: 0 };
@@ -943,18 +937,18 @@
     ok('M Upgrade an einer Waffe, die in mehreren Schiffen eingetragen ist: alle behalten sie', u1 === 'laser:1:1:0' && s.slots[0] === u1 && s.ships.corsair.slots[0] === u1 && s.ships.aegis.slots[0] === u1 && s.ships.vanguard.slots[0] === u1);
     SP.invAdd('blase', 1, 1);
     const v1 = SP.merge('blase:1');
-    ok('M verschmolzene Waffe, die in mehreren Schiffen eingetragen ist: ihre Plätze werden in allen leer', v1 === 'blase:2' && s.slots.slice(0, 2).join() === u1 + ',kanone:1' && s.ships.corsair.slots[2] === null && s.ships.aegis.slots[2] === null && s.ships.vanguard.slots[2] === null &&
-      s.ships.corsair.slots[1] === 'kanone:1' && s.ships.corsair.slots[3] === 'lader:1' && noDup());
+    ok('M verschmolzene Waffe, die in mehreren Schiffen eingetragen ist: ihre Plätze werden in allen leer', v1 === 'blase:2' && s.slots.slice(0, 2).join() === u1 + ',blase_kanone:1' && s.ships.corsair.slots[2] === null && s.ships.aegis.slots[2] === null && s.ships.vanguard.slots[2] === null &&
+      s.ships.corsair.slots[1] === 'blase_kanone:1' && s.ships.corsair.slots[3] === 'blase_lader:1' && noDup());
     SP.resetSave(); s = SP.save;
     Object.keys(SP.SHIPS).forEach(function (id) { if (!s.ships[id]) SP.newShip(id); SP.devFit(id, { copilot: 1 }); });
     }
 
     /* R: Raketen entfallen – Waffen alter Spielstände werden umgewandelt, Stufe, Upgrades und Platz bleiben */
-    ok('R keine Raketen mehr: nicht kaufbar, keine Rezepte, keine Kennung', !M.rakete && Object.keys(M).every(function (id) { return id.split('_').indexOf('rakete') < 0 && !M[id].m.rocket; }) && SP.parseKey('rakete:1') === null);
-    ok('R Umwandlung der Kennungen', SP.migrateId('rakete') === 'explosiv' && fo('blase', 'flamme') === 'explosiv' && SP.migrateId('welle_rakete') === 'welle' && SP.migrateId('rakete_drohne') === 'drohne' && SP.migrateId('welle_rakete_drohne') === 'welle_drohne' &&
-      SP.migrateId('kanone_rakete') === 'kanone' && SP.migrateId('gewehr_laser_rakete') === 'rail' && SP.migrateId('laser_welle_rakete') === 'laser_welle' && SP.migrateId('laser') === 'laser' && SP.migrateKey('rakete:3:2:1') === 'explosiv:3:2:1');
+    ok('R keine Raketen mehr: nicht kaufbar, keine Rezepte, keine Kennung', !M.rakete && Object.keys(M).every(function (id) { return id.split('_').indexOf('rakete') < 0 && !M[id].m.rocket; }) && SP.parseKey('rakete:1').id === 'explosiv');
+    ok('R Umwandlung der Kennungen', SP.migrateId('rakete') === 'explosiv' && fo('blase', 'flamme') === 'explosiv' && SP.migrateId('welle_rakete') === 'welle' && SP.migrateId('rakete_drohne') === 'drohne' && SP.migrateId('welle_rakete_drohne') === 'blase_welle_drohne' &&
+      SP.migrateId('kanone_rakete') === 'kanone' && SP.migrateId('gewehr_laser_rakete') === 'rail' && SP.migrateId('laser_welle_rakete') === 'strahl_licht_welle' && SP.migrateId('laser') === 'laser' && SP.migrateKey('rakete:3:2:1') === 'explosiv:3:2:1');
     const rs = JSON.parse(SP.exportSave());
-    rs.inv = { 'rakete:3:2:1': 1, 'welle_rakete:2': 2, 'welle:2': 1, 'gewehr_laser_rakete:4': 1, 'pistole:1': 1 }; rs.slots = ['rakete:3:2:1', 'gewehr_laser_rakete:4', null, null, null, null];
+    rs.inv = { 'rakete:3:2:1': 1, 'welle_rakete:2': 2, 'welle:2': 1, 'gewehr_laser_rakete:4': 1, 'pistole:1': 1 }; rs.slots = ['rakete:3:2:1', 'gewehr_laser_rakete:4', null, null, null, null]; delete rs.bau;
     const rOk = SP.importSave(JSON.stringify(rs)); s = SP.save;
     ok('R alter Spielstand mit Raketen lädt: Stufe, Upgrades und Waffenplatz bleiben', rOk && n('explosiv:3:2:1') === 1 && n('welle:2') === 3 && n('rail:4') === 1 && n('blase:1') === 1 && s.slots[0] === 'explosiv:3:2:1' && s.slots[1] === 'rail:4' &&
       Object.keys(s.inv).every(function (k) { return k.indexOf('rakete') < 0; }));
@@ -970,7 +964,7 @@
     s = SP.save;
     let built = false;
     try { SP.ui.show('werkstatt'); built = document.getElementById('panel-body').innerHTML.length > 500; SP.ui.show('menu'); } catch (e) { built = false; }
-    ok('A1 Werkstatt nach Import benutzbar', built && SP.shipLoadout(SP.shipStats(SP.save.ship)).length === 1);
+    ok('A1 Werkstatt nach Import benutzbar', built && SP.shipLoadout(SP.shipStats(SP.save.ship)).length === SP.START_GEAR.length);
     ok('F2 Laden bereinigt doppelt vergebene Plätze', SP.importSave('{"v":3,"inv":{"laser:1":1},"slots":["laser:1",null,null,null,null,"laser:1"]}') && SP.save.slots[0] === 'laser:1' && SP.save.slots[CO] === null);
     s = SP.save;
 
@@ -1031,33 +1025,33 @@
     /* W: Werkbank, Rezepte, Händler-Regal, Verkauf, Entwicklermodus (WERKSTATT.md 6, WAFFEN.md 4) */
     const MD = SP.MODULES, bench = SP.ui.bench, all$ = function (q) { return document.querySelectorAll(q).length; };
     SP.resetSave(); s = SP.save;
-    ok('W neuer Spielstand kennt kein Rezept', Object.keys(s.recipes).length === 0 && SP.knownRecipes().length === 0 && s.dev === false && s.offer.length === 0 &&
-      SP.recipeList().length === Object.keys(MD).filter(function (id) { return MD[id].from && MD[id].from.length < 4; }).length);
-    clear({ 'strahl:1': 2, 'gewehr:1': 1, 'gewehr:2': 1, 'impuls:1': 1, 'strahl:10': 2 }); s.recipes = {};
-    const W_c1 = SP.combine('strahl:1', 'strahl:1'), W_c2 = SP.combine('strahl:1', 'gewehr:1'), W_c3 = SP.combine('strahl:1', 'gewehr:2'), W_c4 = SP.combine('strahl:1', 'impuls:1'),
+    ok('W neuer Spielstand kennt nur die Rezepte seiner Startwaffen', Object.keys(s.recipes).length === SP.START_GEAR.length && SP.START_GEAR.every(function (k) { return SP.knows(SP.parseKey(k).id); }) && SP.knownRecipes().length === SP.START_GEAR.length && s.dev === false && s.offer.length === 0 &&
+      SP.recipeList().length === Object.keys(MD).filter(function (id) { return MD[id].from && !MD[id].einzel && MD[id].from.length < 4; }).length);
+    clear({ 'strahl:1': 2, 'gewehr:1': 1, 'gewehr:2': 1, 'strahl_kanone:1': 1, 'strahl:10': 2 }); s.recipes = {};
+    const W_c1 = SP.combine('strahl:1', 'strahl:1'), W_c2 = SP.combine('strahl:1', 'gewehr:1'), W_c3 = SP.combine('strahl:1', 'gewehr:2'), W_c4 = SP.combine('strahl:1', 'strahl_kanone:1'),
       W_c5 = SP.combine('strahl:10', 'strahl:10'), W_c6 = SP.combine('eis:1', 'flamme:1'), W_c7 = SP.combine('strahl:1', 'strahl:2');
-    ok('W Ergebnisabfrage: Stufe, unbekannte Fusion', W_c1.ok && W_c1.kind === 'level' && W_c1.key === 'strahl:2' && W_c1.known && W_c2.ok && W_c2.kind === 'fusion' && W_c2.id === 'zielstrahl' && W_c2.key === 'zielstrahl:1' && !W_c2.known);
-    ok('W Ergebnisabfrage: ungültig – der Grund bleibt intern, gemeldet wird nur „Kombination nicht möglich"', W_c3.ok && W_c3.uneven && W_c3.key === 'zielstrahl:2' && W_c4.why === 'nofusion' && W_c5.why === 'max' && W_c6.why === 'nofusion' && W_c7.uneven && W_c7.key === 'strahl:3' &&
-      [W_c4, W_c5, W_c6, SP.combine('strahl:2', 'impuls:1')].every(function (c) { return !c.ok && c.text === 'Combination not possible'; }));
-    bench.set('strahl:1', 'impuls:1'); SP.ui.show('werkstatt'); SP.ui.wsTab('werkbank'); SP.ui.actions.benchTry(); const W_mBank = (document.querySelector('.b-msg') || {}).textContent;
-    bench.set(null, null); SP.ui.wsTab('lager'); bench.quick('strahl:1', 'impuls:1'); SP.ui.show('menu'); const W_mLager = document.getElementById('toast').textContent;
-    ok('W Werkbank und Ziehen im Lager melden bei Ungültigem nur diesen Satz', W_mBank === 'Combination not possible' && W_mLager === W_mBank);
-    s.credits = 0; was = snap(); r = act.craft('strahl:1', 'impuls:1');
-    ok('W ungültige Kombination verbraucht nichts', !r.ok && r.why === 'nofusion' && !!r.text && snap() === was && act.craft('kanone:1', 'strahl:1').why === 'none' && snap() === was);
+    ok('W Ergebnisabfrage: Stufe, unbekannte Fusion', W_c1.ok && W_c1.kind === 'level' && W_c1.key === 'strahl:2' && W_c1.known && W_c2.ok && W_c2.kind === 'fusion' && W_c2.id === 'strahl_gewehr' && W_c2.key === 'strahl_gewehr:1' && !W_c2.known);
+    ok('W Ergebnisabfrage: ungültig, mit Grund', W_c3.ok && W_c3.uneven && W_c3.key === 'strahl_gewehr:2' && W_c4.why === 'nofusion' && W_c5.why === 'max' && W_c6.why === 'nofusion' && W_c7.uneven && W_c7.key === 'strahl:3' &&
+      W_c4.grund === 'nichts' && W_c6.grund === 'kern' && !SP.combine('strahl:2', 'strahl_kanone:1').ok);
+    bench.set('strahl:1', 'strahl_kanone:1'); SP.ui.show('werkstatt'); SP.ui.wsTab('werkbank'); SP.ui.actions.benchTry(); const W_mBank = (document.querySelector('.b-msg') || {}).textContent;
+    bench.set(null, null); SP.ui.wsTab('lager'); bench.quick('strahl:1', 'strahl_kanone:1'); SP.ui.show('menu'); const W_mLager = document.getElementById('toast').textContent;
+    ok('W Werkbank und Ziehen im Lager melden bei Ungültigem denselben Satz', W_mBank === bench.grund('nichts') && W_mLager === W_mBank);
+    s.credits = 0; was = snap(); r = act.craft('strahl:1', 'strahl_kanone:1');
+    ok('W ungültige Kombination verbraucht nichts', !r.ok && r.why === 'nofusion' && r.grund === 'nichts' && snap() === was && act.craft('kanone:1', 'strahl:1').why === 'none' && snap() === was);
     r = act.craft('strahl:1', 'gewehr:1');
-    ok('W Bauen enthüllt das Rezept und trägt es ein, kostenlos', r.ok && r.fresh && r.kind === 'fusion' && r.key === 'zielstrahl:1' && SP.knows('zielstrahl') && s.credits === 0 && SP.combine('strahl:1', 'gewehr:1').known && n('strahl:1') === 1 && n('gewehr:1') === 0);
+    ok('W Bauen enthüllt das Rezept und trägt es ein, kostenlos', r.ok && r.fresh && r.kind === 'fusion' && r.key === 'strahl_gewehr:1' && SP.knows('strahl_gewehr') && s.credits === 0 && SP.combine('strahl:1', 'gewehr:1').known && n('strahl:1') === 1 && n('gewehr:1') === 0);
     SP.invAdd('gewehr', 1, 1); r = act.craft('strahl:1', 'gewehr:1');
-    const W_wk = r.ok && !r.fresh && n('zielstrahl:1') === 2; r = act.craft('zielstrahl:1', 'zielstrahl:1');
-    ok('W bekanntes Rezept ist nicht mehr neu; zwei gleiche ergeben die nächste Stufe', W_wk && r.ok && r.kind === 'level' && r.key === 'zielstrahl:2' && !r.fresh);
-    clear({ 'zielstrahl:1': 1 }); s.recipes = {};
-    const W_bd = SP.breakdown('zielstrahl:1'); r = act.unfuse('zielstrahl:1');
-    ok('W Zerlegen verrät die Zutaten: Rezept wird bekannt', !W_bd.known && W_bd.unfuse.length === 2 && W_bd.split === null && SP.breakdown('zielstrahl:3').split === 'zielstrahl:2' && r.ok && r.fresh && SP.knows('zielstrahl') && n('zielstrahl:1') === 0);
+    const W_wk = r.ok && !r.fresh && n('strahl_gewehr:1') === 2; r = act.craft('strahl_gewehr:1', 'strahl_gewehr:1');
+    ok('W bekanntes Rezept ist nicht mehr neu; zwei gleiche ergeben die nächste Stufe', W_wk && r.ok && r.kind === 'level' && r.key === 'strahl_gewehr:2' && !r.fresh);
+    clear({ 'strahl_gewehr:1': 1 }); s.recipes = {};
+    const W_bd = SP.breakdown('strahl_gewehr:1'); r = act.unfuse('strahl_gewehr:1');
+    ok('W Zerlegen verrät die Zutaten: Rezept wird bekannt', !W_bd.known && W_bd.unfuse.length === 2 && W_bd.split === null && SP.breakdown('strahl_gewehr:3').split === 'strahl_gewehr:2' && r.ok && r.fresh && SP.knows('strahl_gewehr') && n('strahl_gewehr:1') === 0);
     s.recipes = {};
-    ok('W Besitz = bekannt (gefundene Waffe)', act.collectWeapon('berststrahl', 1).ok && SP.knows('berststrahl') && !SP.knows('zielstrahl') && act.learn('zielstrahl').ok && act.learn('zielstrahl').why === 'known' && act.learn('strahl').why === 'none');
-    const oldOk = SP.importSave(JSON.stringify({ v: 3, eco: 1, credits: 5, inv: { 'zielstrahl:2': 1, 'strahl:1': 1, 'gewehr_streu_strahl:1': 1 }, slots: ['gewehr_streu_strahl:1'], recipes: { berststrahl: 1, nix: 1, pistole: 1, constructor: 1 }, offer: ['zielstrahl', 'gewehr_welle', 'gewehr_welle', 'flak', 'nix', 7] }));   // flak trägt ein Gegner: kein Angebot
+    ok('W Besitz = bekannt (gefundene Waffe)', act.collectWeapon('strahl_streu', 1).ok && SP.knows('strahl_streu') && !SP.knows('strahl_gewehr') && act.learn('strahl_gewehr').ok && act.learn('strahl_gewehr').why === 'known' && act.learn('strahl').why === 'none');
+    const oldOk = SP.importSave(JSON.stringify({ v: 3, eco: 1, credits: 5, inv: { 'strahl_gewehr:2': 1, 'strahl:1': 1, 'strahl_gewehr_streu:1': 1 }, slots: ['strahl_gewehr_streu:1'], recipes: { strahl_streu: 1, nix: 1, pistole: 1, constructor: 1 }, offer: ['strahl_gewehr', 'stoss_gewehr_welle', 'stoss_gewehr_welle', 'flak', 'nix', 7], bau: 1 }));   // flak trägt ein Gegner: kein Angebot
     s = SP.save;
-    ok('W alter Stand kennt die Rezepte seiner Waffen; recipes und offer werden geprüft übernommen', oldOk && SP.knows('zielstrahl') && SP.knows('gewehr_streu_strahl') && SP.knows('berststrahl') && SP.knownRecipes().length === 5 && s.offer.join() === 'gewehr_welle' && s.dev === false && s.v === 4 &&
-      SP.importSave(SP.exportSave()) && SP.knownRecipes().length === 5 && SP.save.offer.join() === 'gewehr_welle');
+    ok('W alter Stand kennt die Rezepte seiner Waffen; recipes und offer werden geprüft übernommen', oldOk && SP.knows('strahl_gewehr') && SP.knows('strahl_gewehr_streu') && SP.knows('strahl_streu') && SP.knownRecipes().length === 5 && s.offer.join() === 'stoss_gewehr_welle' && s.dev === false && s.v === 4 &&
+      SP.importSave(SP.exportSave()) && SP.knownRecipes().length === 5 && SP.save.offer.join() === 'stoss_gewehr_welle');
     SP.resetSave(); s = SP.save; s.credits = 4000;
     const W_pair = function (id) { return MD[id].from.length === 2; }, W_open0 = function (id) { return MD[id].from ? SP.fusionRoutes(id).some(function (r) { return r.every(W_open0); }) : MD[id].unlock === 0; };
     const of1 = SP.offer(), W_uniq = function (a) { return a.every(function (x, i) { return a.indexOf(x) === i; }); };
@@ -1078,25 +1072,25 @@ s.recipes = {}; s.offer = []; SP.recipeList().filter(function (id) { return !SP.
     s.offer = ['x']; act.missionEnd({ idx: 'test', win: true, credits: 0 });
     ok('W Angebot wird nach jedem Flug über SP.rng neu gezogen, mindestens 6 mit dem Besitz baubar', W_o1.length === 10 && W_o1.join() === W_o2.join() && W_o1.join() !== W_o3.join() && W_o1.filter(W_mine).length >= 6 && W_o3.filter(W_mine).length >= 6 && s.offer.join() === 'x');
     /* Angebot zum Bauen (SP.quote) und sein Vollzug (act.build) */
-    clear({ 'strahl:2': 1, 'gewehr:2': 2, 'streu:2': 1, 'strahl:1': 1, 'gewehr:1': 1 }); s.recipes = {}; s.offer = []; s.slots[0] = 'gewehr:2'; s.credits = 100000; s.completed = {};
-    const W_b0 = act.build({ make: 'zielstrahl:1' }).why === 'unknown' && SP.quote({ make: 'nix:1' }).why === 'none' && SP.quote({ make: 'strahl:1' }).why === 'locked' && SP.quote({ raise: 'strahl:9' }).why === 'none';
-    s.completed = { 0: 1 }; SP.learn('zielstrahl'); SP.learn('gewehr_streu_strahl');
-    let W_q = SP.quote({ make: 'zielstrahl:1' });
-    const W_b1 = W_q.ok && W_q.price === 0 && W_q.uses.length === 2 && W_q.buys.length === 0 && W_q.key === 'zielstrahl:1';
-    W_q = SP.quote({ make: 'gewehr_streu_strahl:2' }); r = act.build({ make: 'gewehr_streu_strahl:2' });
-    ok('W Angebot: nur Bekanntes; Lager geht vor Kauf, der Zwischenschritt wird mitgebaut, Ausgerüstetes bleibt', W_b0 && W_b1 && W_q.ok && W_q.price === 0 && r.ok && r.key === 'gewehr_streu_strahl:2' && r.price === 0 && n('gewehr_streu_strahl:2') === 1 && n('gewehr:2') === 1 && s.slots[0] === 'gewehr:2' &&
-      n('strahl:2') === 0 && n('streu:2') === 0 && n('strahl:1') === 1 && s.credits === 100000);
-    W_q = SP.quote({ make: 'zielstrahl:2' }); r = act.build({ make: 'zielstrahl:2' });
+    clear({ 'strahl:2': 2, 'gewehr:2': 1, 'streu:2': 1, 'strahl:1': 1, 'gewehr:1': 1 }); s.recipes = {}; s.offer = []; s.slots[0] = 'strahl:2'; s.credits = 100000; s.completed = {};
+    const W_b0 = act.build({ make: 'strahl_gewehr:1' }).why === 'unknown' && SP.quote({ make: 'nix:1' }).why === 'none' && SP.quote({ make: 'strahl:1' }).why === 'locked' && SP.quote({ raise: 'strahl:9' }).why === 'none';
+    s.completed = { 0: 1 }; SP.learn('strahl_gewehr'); SP.learn('strahl_gewehr_streu');
+    let W_q = SP.quote({ make: 'strahl_gewehr:1' });
+    const W_b1 = W_q.ok && W_q.price === 0 && W_q.uses.length === 2 && W_q.buys.length === 0 && W_q.key === 'strahl_gewehr:1';
+    W_q = SP.quote({ make: 'strahl_gewehr_streu:2' }); r = act.build({ make: 'strahl_gewehr_streu:2' });
+    ok('W Angebot: nur Bekanntes; Lager geht vor Kauf, der Zwischenschritt wird mitgebaut, Ausgerüstetes bleibt', W_b0 && W_b1 && W_q.ok && W_q.price === 0 && r.ok && r.key === 'strahl_gewehr_streu:2' && r.price === 0 && n('strahl_gewehr_streu:2') === 1 && n('strahl:2') === 1 && s.slots[0] === 'strahl:2' &&
+      n('gewehr:2') === 0 && n('streu:2') === 0 && n('strahl:1') === 1 && s.credits === 100000);
+    W_q = SP.quote({ make: 'strahl_gewehr:2' }); r = act.build({ make: 'strahl_gewehr:2' });
     ok('W Angebot = Abbuchung: gemischt aus Lager und Kauf, andere Fusionen und Ausgerüstetes unberührt', W_q.ok && W_q.price === MD.strahl.price + MD.gewehr.price && W_q.uses.length === 2 && W_q.buys.length === 2 && r.ok && r.price === W_q.price && s.credits === 100000 - W_q.price &&
-      n('zielstrahl:2') === 1 && n('strahl:1') === 0 && n('gewehr:1') === 0 && n('gewehr:2') === 1 && s.slots[0] === 'gewehr:2' && n('gewehr_streu_strahl:2') === 1);
-    W_q = SP.quote({ make: 'zielstrahl:1' }); s.credits = W_q.price - 1; was = snap();
-    ok('W zu wenig Credits: nichts ändert sich', W_q.price === MD.strahl.price + MD.gewehr.price && SP.quote({ make: 'zielstrahl:1' }).why === 'credits' && act.build({ make: 'zielstrahl:1' }).why === 'credits' && snap() === was);
+      n('strahl_gewehr:2') === 1 && n('strahl:1') === 0 && n('gewehr:1') === 0 && n('strahl:2') === 1 && s.slots[0] === 'strahl:2' && n('strahl_gewehr_streu:2') === 1);
+    W_q = SP.quote({ make: 'strahl_gewehr:1' }); s.credits = W_q.price - 1; was = snap();
+    ok('W zu wenig Credits: nichts ändert sich', W_q.price === MD.strahl.price + MD.gewehr.price && SP.quote({ make: 'strahl_gewehr:1' }).why === 'credits' && act.build({ make: 'strahl_gewehr:1' }).why === 'credits' && snap() === was);
     clear({ 'strahl:1:1:0': 1, 'strahl:1': 1 }); s.credits = 50000;
     W_q = SP.quote({ raise: 'strahl:1' }); r = act.build({ raise: 'strahl:1:1:0' });
     ok('W Waffen mit Upgrades sind keine Zutat; die aufgewertete behält ihre', W_q.ok && W_q.price === MD.strahl.price && W_q.uses.length === 0 && r.ok && r.price === 0 && r.key === 'strahl:2:1:0' && n('strahl:2:1:0') === 1 && n('strahl:1') === 0 && s.credits === 50000 && s.ups.rate === SP.save.ups.rate);
-    clear({ 'kanone:1:0:2': 1, 'blase:1': 1 }); s.slots[1] = 'kanone:1:0:2'; s.credits = 50000;
-    r = act.build({ raise: 'kanone:1:0:2', slot: 1 });
-    ok('W ausgerüstete Waffe steigt an ihrem Platz auf', r.ok && r.price === MD.kanone.price && s.slots[1] === 'kanone:2:0:2' && n('kanone:2:0:2') === 1 && n('kanone:1:0:2') === 0 && s.credits === 50000 - MD.kanone.price && n('blase:1') === 1);
+    clear({ 'blase:1:0:2': 1, 'laser:1': 1 }); s.slots[1] = 'blase:1:0:2'; s.credits = 50000;
+    r = act.build({ raise: 'blase:1:0:2', slot: 1 });
+    ok('W ausgerüstete Waffe steigt an ihrem Platz auf', r.ok && r.price === MD.blase.price && s.slots[1] === 'blase:2:0:2' && n('blase:2:0:2') === 1 && n('blase:1:0:2') === 0 && s.credits === 50000 - MD.blase.price && n('laser:1') === 1);
     clear({ 'strahl:3': 1, 'strahl:2': 1, 'strahl:1': 1 }); s.credits = 500000; s.bought = {}; s.completed = { 0: 1, 1: 1, 2: 1 };   // Händler bis Stufe 4
     W_q = SP.quote({ raise: 'strahl:3' }); r = act.build({ raise: 'strahl:3' });
     const W_m1 = W_q.ok && W_q.price === MD.strahl.price && W_q.uses.length === 2 && r.ok && r.key === 'strahl:4' && Object.keys(s.inv).join() === 'strahl:4' && s.credits === 500000 - MD.strahl.price;
@@ -1141,23 +1135,23 @@ s.recipes = {}; s.offer = []; SP.recipeList().filter(function (id) { return !SP.
     clear({ 'strahl:1': 1, 'gewehr:1': 1 }); s.slots[0] = 'strahl:1'; s.recipes = {};
     ok('W steckt die Zutat im Schiff, sagt es SP.combineUsesEquipped', SP.combineUsesEquipped('strahl:1', 'gewehr:1') && (s.slots[0] = null, !SP.combineUsesEquipped('strahl:1', 'gewehr:1')) && SP.combineUsesEquipped('gewehr:1', 'gewehr:1'));
     /* Verkaufen */
-    clear({ 'strahl:2:1:1': 1, 'zielstrahl:3': 1, 'blase:1': 1 }); s.ups = { rate: 1, crit: 0 }; s.credits = 0;
+    clear({ 'strahl:2:1:1': 1, 'strahl_gewehr:3': 1, 'blase:1': 1 }); s.ups = { rate: 1, crit: 0 }; s.credits = 0;
     const W_vL = SP.roundPrice(0.5 * MD.strahl.price * 2), W_vR = SP.roundPrice(0.5 * (MD.gewehr.price + MD.strahl.price) * 4);
-    ok('W Verkaufswert: halber Kaufpreis der Basiswaffen, je Stufe doppelt', SP.SELL === 0.5 && W_vL > 0 && SP.sellValue('strahl:2:1:1') === W_vL && SP.sellValue('zielstrahl:3') === W_vR && SP.sellValue('blase:1') === SP.roundPrice(MD.blase.price / 2) && SP.sellValue('nix:1') === 0);
+    ok('W Verkaufswert: halber Kaufpreis der Basiswaffen, je Stufe doppelt', SP.SELL === 0.5 && W_vL > 0 && SP.sellValue('strahl:2:1:1') === W_vL && SP.sellValue('strahl_gewehr:3') === W_vR && SP.sellValue('blase:1') === SP.roundPrice(MD.blase.price / 2) && SP.sellValue('nix:1') === 0);
     r = act.sell('strahl:2:1:1');
     ok('W Verkauf schreibt den Erlös gut, eingebaute Upgrades kommen zurück', r.ok && r.gain === W_vL && s.credits === W_vL && n('strahl:2:1:1') === 0 && s.ups.rate === 2 && s.ups.crit === 1);
     r = act.sell('rate', 2);
-    ok('W lose Upgrades bringen einen festen Erlös', r.ok && r.gain === 2 * SP.UP_SELL && s.credits === W_vL + 2 * SP.UP_SELL && s.ups.rate === 0 && act.sell('rate').why === 'none' && act.sell('nix:1').why === 'none' && act.sell('zielstrahl:3', 2).why === 'none');
+    ok('W lose Upgrades bringen einen festen Erlös', r.ok && r.gain === 2 * SP.UP_SELL && s.credits === W_vL + 2 * SP.UP_SELL && s.ups.rate === 0 && act.sell('rate').why === 'none' && act.sell('nix:1').why === 'none' && act.sell('strahl_gewehr:3', 2).why === 'none');
     s.slots[0] = 'blase:1'; was = snap();
-    const W_l1 = act.sell('blase:1').why === 'last' && snap() === was && act.sell('zielstrahl:3').ok && n('zielstrahl:3') === 0;
+    const W_l1 = act.sell('blase:1').why === 'last' && snap() === was && act.sell('strahl_gewehr:3').ok && n('strahl_gewehr:3') === 0;
     ok('W die letzte Waffe des Schiffs wird nicht verkauft', W_l1 && act.sell('blase:1').why === 'last' && n('blase:1') === 1 && s.slots[0] === 'blase:1');
-    clear({ 'kanone:1': 2, 'strahl:1': 1 }); s.slots[0] = 'kanone:1'; s.slots[1] = 'strahl:1';
-    const e1s = act.sell('kanone:1').ok && s.slots[0] === 'kanone:1' && n('kanone:1') === 1;
-    ok('W ein ausgerüstetes Exemplar geht erst weg, wenn kein freies mehr da ist', e1s && act.sell('kanone:1').ok && s.slots[0] === null && s.slots[1] === 'strahl:1' && act.sell('strahl:1').why === 'last');
+    clear({ 'blase:1': 2, 'strahl:1': 1 }); s.slots[0] = 'blase:1'; s.slots[1] = 'strahl:1';
+    const e1s = act.sell('blase:1').ok && s.slots[0] === 'blase:1' && n('blase:1') === 1;
+    ok('W ein ausgerüstetes Exemplar geht erst weg, wenn kein freies mehr da ist', e1s && act.sell('blase:1').ok && s.slots[0] === null && s.slots[1] === 'strahl:1' && act.sell('strahl:1').why === 'last');
     /* Entwicklermodus */
     SP.resetSave(); s = SP.save;
     const W_df = SP.devForce; SP.devForce = null;
-    const W_d0 = SP.dev(), W_g0 = act.devGive('zielstrahl').why;
+    const W_d0 = SP.dev(), W_g0 = act.devGive('strahl_gewehr').why;
     act.setDev(true);
     const W_d1 = SP.dev() && document.body.classList.contains('devmode') && SP.importSave(SP.exportSave()) && SP.save.dev === true;
     s = SP.save; SP.ui.show('werkstatt'); SP.ui.wsTab('buch');
@@ -1166,26 +1160,26 @@ s.recipes = {}; s.offer = []; SP.recipeList().filter(function (id) { return !SP.
     const W_d2 = SP.dev() === false && all$('[data-act="devRecipe"]') === 0;
     SP.devForce = null; act.setDev(false); SP.ui.render();
     ok('W Entwicklermodus: aus = keine Rezeptliste, kein Testgelände; an = alle Rezepte; ?dev= geht vor', W_d0 === false && W_g0 === 'locked' && W_d1 && devN === SP.recipeList().length && menuT !== 'none' && W_d2 && !SP.dev() && !document.body.classList.contains('devmode') &&
-      all$('[data-act="devRecipe"]') === 0 && getComputedStyle(document.querySelector('#scr-menu [data-arg="test"]')).display === 'none' && act.build({ make: 'zielstrahl:1' }).why === 'unknown');
+      all$('[data-act="devRecipe"]') === 0 && getComputedStyle(document.querySelector('#scr-menu [data-arg="test"]')).display === 'none' && act.build({ make: 'strahl_gewehr:1' }).why === 'unknown');
     SP.devForce = W_df;
     /* … und über die Oberfläche */
-    clear({ 'strahl:1': 1, 'gewehr:1': 1, 'impuls:1': 1 }); s.recipes = {}; bench.set(null, null); SP.ui.wsTab('werkbank');
+    clear({ 'strahl:1': 1, 'gewehr:1': 1, 'strahl_kanone:1': 1 }); s.recipes = {}; bench.set(null, null); SP.ui.wsTab('werkbank');
     const W_u0 = all$('.b-sock') === 2 && all$('.b-sock.full') === 0 && all$('[data-act="fuse"]') === 0;
-    const W_u1 = tap('[data-act="benchTile"][data-arg="strahl"]') && tap('[data-act="benchTile"][data-arg="impuls"]'), W_u1b = all$('.b-out.s-bad') === 1 && all$('[data-act="benchGo"]') === 0;
-    const W_u2 = tap('.b-sock[data-arg="b"]') && all$('.b-sock.full') === 1 && tap('[data-act="benchTile"][data-arg="gewehr"]') && all$('.b-out.s-known') === 1 && n('strahl:1') === 1 && n('gewehr:1') === 1 && SP.knows('zielstrahl');
+    const W_u1 = tap('[data-act="benchTile"][data-arg="strahl"]') && tap('[data-act="benchTile"][data-arg="strahl_kanone"]'), W_u1b = all$('.b-out.s-bad') === 1 && all$('[data-act="benchGo"]') === 0;
+    const W_u2 = tap('.b-sock[data-arg="b"]') && all$('.b-sock.full') === 1 && tap('[data-act="benchTile"][data-arg="gewehr"]') && all$('.b-out.s-known') === 1 && n('strahl:1') === 1 && n('gewehr:1') === 1 && SP.knows('strahl_gewehr');
     SP.ui.halle.stop(); const W_u3 = tap('.b-act [data-act="benchGo"]'); SP.ui.halle.stop();
-    ok('W Werkbank: Tipp-Tipp probiert, Antippen legt zurück, Ungültiges ist begründet, dann bauen', W_u0 && W_u1 && W_u1b && W_u2 && W_u3 && n('zielstrahl:1') === 1 && all$('.fit.gross') === 1);
+    ok('W Werkbank: Tipp-Tipp probiert, Antippen legt zurück, Ungültiges ist begründet, dann bauen', W_u0 && W_u1 && W_u1b && W_u2 && W_u3 && n('strahl_gewehr:1') === 1 && all$('.fit.gross') === 1);
     s.completed = { 0: 1 }; SP.ui.wsTab('meine');
-    const W_k0 = tap('.recs.built [data-act="pickRecipe"][data-arg="zielstrahl"]') && bench.state().shop === 'meine' && all$('.recs.built .tile') === 1 && all$('[data-act="devRecipe"]') === 0 && document.querySelector('.b-count').textContent.indexOf('1 of ' + SP.recipeList().length) === 0;
+    const W_k0 = tap('.recs.built [data-act="pickRecipe"][data-arg="strahl_gewehr"]') && bench.state().shop === 'meine' && all$('.recs.built .tile') === 1 && all$('[data-act="devRecipe"]') === 0 && document.querySelector('.b-count').textContent.indexOf('1 of ' + SP.recipeList().length) === 0;
     s.credits = 9000; s.completed = { 0: 1 }; SP.ui.render();
     const W_k1 = all$('.b-pick') === 1 && document.querySelector('.recs.built .t-price').textContent.indexOf(String(MD.strahl.price + MD.gewehr.price).slice(0, 1)) >= 0 && tap('[data-act="pickLvl"][data-arg="1"]') && bench.state().pick.lvl === 2 && tap('[data-act="pickLvl"][data-arg="-1"]');
-    const W_k2 = tap('[data-act="pickBuild"]') && n('zielstrahl:1') === 2 && s.credits === 9000 - MD.strahl.price - MD.gewehr.price;
-    SP.ui.wsTab('lager'); tap('[data-act="selW"][data-arg="zielstrahl:1"]');
-    const W_k3 = tap('[data-act="raiseW"][data-arg="zielstrahl:1"]') && n('zielstrahl:2') === 1 && n('zielstrahl:1') === 0 && all$('.detail [data-vor]') >= 3 && tap('[data-act="upAdd"][data-arg="crit|zielstrahl:2"]') && n('zielstrahl:2:0:1') === 1;
+    const W_k2 = tap('[data-act="pickBuild"]') && n('strahl_gewehr:1') === 2 && s.credits === 9000 - MD.strahl.price - MD.gewehr.price;
+    SP.ui.wsTab('lager'); tap('[data-act="selW"][data-arg="strahl_gewehr:1"]');
+    const W_k3 = tap('[data-act="raiseW"][data-arg="strahl_gewehr:1"]') && n('strahl_gewehr:2') === 1 && n('strahl_gewehr:1') === 0 && all$('.detail [data-vor]') >= 3 && tap('[data-act="upAdd"][data-arg="crit|strahl_gewehr:2"]') && n('strahl_gewehr:2:0:1') === 1;
     ok('W Händler baut Entdecktes fertig (Preis auf der Kachel, Blatt mit Stufe); im Detailblatt Stufe und Upgrade direkt kaufen', W_k0 && W_k1 && W_k2 && W_k3 && all$('.dock-tab') >= 1);
     clear({ 'strahl:1': 1, 'gewehr:1': 1 }); s.slots[0] = 'strahl:1'; bench.set('strahl:1', 'gewehr:1'); SP.ui.wsTab('werkbank');
     const W_q1 = all$('.b-out.s-known') === 1 && tap('[data-act="benchAuch"]') && tap('.b-act [data-act="benchGo"]'), W_q2 = all$('.fit [data-act="fitDone"]') === 1;
-    ok('W ausgerüstete Zutat: nur nach ausdrücklicher Wahl, das Ergebnis sitzt in ihrer Fassung', W_q1 && W_q2 && n('zielstrahl:1') === 1 && n('strahl:1') === 0 && s.slots[0] === 'zielstrahl:1');
+    ok('W ausgerüstete Zutat: nur nach ausdrücklicher Wahl, das Ergebnis sitzt in ihrer Fassung', W_q1 && W_q2 && n('strahl_gewehr:1') === 1 && n('strahl:1') === 0 && s.slots[0] === 'strahl_gewehr:1');
     s.credits = 5000; s.recipes = {}; s.offer = []; SP.ui.wsTab('regal');
     const W_sh = all$('.recs [data-act="pickOffer"]'), W_first = W_sh ? document.querySelector('[data-act="buyRecipe"]').dataset.arg : '';
     tap('[data-act="buyRecipe"][data-arg="' + W_first + '"]');

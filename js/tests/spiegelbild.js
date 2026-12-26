@@ -10,7 +10,7 @@
     ok('SB steht in keiner Liste der Kampagne: Gegner, Boss und Welt sind nicht aufzählbar', !!SP.BOSSES.spiegelbild && Object.keys(SP.BOSSES).indexOf('spiegelbild') < 0 && Object.keys(SP.ENEMIES).indexOf('spiegelflug') < 0 && Object.keys(SP.ARMS.boss).indexOf('spiegelbild') < 0);
 
     /* Eigener Stand */
-    SP.saveReadonly = false; SP.resetSave(); const s = SP.save; s.dev = true; s.balken = 1; s.tipps.an = false; s.unlocked = 3; s.inv = { 'laser:4': 1, 'streu:3': 1 }; s.slots[0] = 'laser:4'; s.slots[1] = 'streu:3'; SP.importSave(JSON.stringify(s)); SP.persist();
+    SP.saveReadonly = false; SP.resetSave(); const s = SP.save; s.dev = true; s.balken = 1; s.tipps.an = false; s.unlocked = 3; s.inv = { 'laser:4': 1, 'blase_streu:3': 1 }; s.slots[0] = 'laser:4'; s.slots[1] = 'blase_streu:3'; SP.importSave(JSON.stringify(s)); SP.persist();
     const echt = SP.save, stand = SP.exportSave(), disk = localStorage.getItem(KEY), heil = function () { return SP.save === echt && !SP.saveReadonly && SP.exportSave() === stand && localStorage.getItem(KEY) === disk; };
     const an = echt.slots.slice(0, SP.SHIPS[echt.ship].slots).filter(Boolean);
     UI.show('pruefstand'); UI.show('szenarien'); if (!q('.sb canvas')) tap('.sb [data-act="sbOffen"]');
@@ -37,7 +37,7 @@
     r.click(); ok('SB Rückweg startet den Einsatz', !!G.S && G.S.L.spiegel); A.quit(); UI.show('menu'); ok('SB Spielstand unverändert, Knopf weg', heil() && r.hidden);
 
     /* Kraft: so zäh wie das eigene Schiff, und die Verstärkung zählt nicht mit (sonst wüchse das Bild mit ihr) */
-    { const kr = function (h, sch, hilfe) { const st = Object.assign({}, SP.shipStats('vanguard'), { hull: h * (1 + hilfe), shield: sch * (1 + hilfe), cool: 1e6 }); st.dmg *= 1 + hilfe; return sys.spiegelKraft(['schwarzesonne:6', 'gauss:6', 'photon:6'].map(function (k) { return SP.buildWeapon(k, st); }), st, hilfe); };
+    { const kr = function (h, sch, hilfe) { const st = Object.assign({}, SP.shipStats('vanguard'), { hull: h * (1 + hilfe), shield: sch * (1 + hilfe), cool: 1e6 }); st.dmg *= 1 + hilfe; return sys.spiegelKraft(['schwarzesonne:6', 'strahl_licht_kanone_gewehr:6', 'photon:6'].map(function (k) { return SP.buildWeapon(k, st); }), st, hilfe); };
       const voll = kr(700, 200, 0), duenn = kr(300, 150, 0), mit = kr(300, 150, 0.6);
       ok('SB Kraft des Bilds: halb so viel Hülle und Schild, halb so zäh; die Verstärkung macht es nicht stärker', voll > B.boden * 2 && Math.abs(duenn / voll - 0.5) < 0.01 && Math.abs(mit / duenn - 1) < 0.03 && kr(50, 10, 0) >= voll * B.zaeh.min * 0.99 && kr(5000, 0, 0) <= voll * 1.01); }
 
@@ -63,7 +63,7 @@
     duell([]); let da = 0; laufe(12, function (S) { da = Math.max(da, S.eb.length); }); ok('SB auch ohne brauchbare Waffe wehrt sich das Bild', !!S.boss && da > 2); G.stop();
 
     /* Ausweichbar: gemischte, zielende, wildeste Ausrüstung; ruhig stehend in beiden Hälften des Kampfs */
-    const zu = [], CREW = [['kanone:9', 'laser:9', 'drohne:9', 'streu:9'], ['rail:9', 'gewehr_laser_lader_blitz:9', 'flak:9'], WILD, ['glutvorhang:8', 'zwillingsgestirn:8', 'gewehr_streu_laser_blitz:8']], SCHIFFE = ['vanguard', 'phantom', 'aegis', 'phantom'];
+    const zu = [], CREW = [['blase_kanone:9', 'laser:9', 'blase_drohne:9', 'blase_streu:9'], ['rail:9', 'strahl_licht_gewehr_lader:9', 'blase_kanone_streu:9'], WILD, ['strahl_licht_streu:8', 'zwillingsgestirn:8', 'spinnennetz:8']], SCHIFFE = ['vanguard', 'phantom', 'aegis', 'phantom'];
     let probe = 0; CREW.forEach(function (k, i) { [0.9, 0.5, 0.2].forEach(function (f, j) {
       const x = [200, 70, 310][(i + j) % 3], R = SP.ausweichProbe({ mission: 8, x: x, y: 0.85, sek: 20, saat: 7 * i + j + 3, hoch: [640, 844, 560][j], f: f, auf: function (sys, S, D) {
         S.ship = SP.SHIPS[SCHIFFE[i]]; S.L = Object.assign({}, S.L, E.karte, { druck: null }); S.weapons = k.map(function (w) { return SP.buildWeapon(w, S.st); }); sys.spiegelStart(S); S.weapons = []; S.sb.i = 99; sys.spawnBoss();

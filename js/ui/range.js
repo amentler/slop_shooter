@@ -1,7 +1,7 @@
 /* Schießstand in der Werkstatt: das Probefenster in den Blättern (kurzer Probeschuss beim Auswählen) und die große Ansicht
    zum Ausprobieren jeder Waffe. Gerechnet und gezeichnet wird in js/game/range.js mit der Spiellogik des Flugs; der
    Spielstand ändert sich hier nur über die Hauptknöpfe (Einbauen, Kaufen, Bauen), nie durch das Schießen.
-     H.peek(k)             HTML des Probefensters zur Waffe k (tippen öffnet den Schießstand)
+     H.peek(k)             HTML des Probefensters zur Waffe k (tippen öffnet den Schießstand), bei losen Bausteinen ihr Zeichen
      UI.range.scan(root)   nach dem Zeichnen: füllt die Fenster und startet den Probeschuss des obersten
      UI.range.show(k)      Schießstand mit der Waffe k, ohne k mit der ganzen Bewaffnung des Schiffs
      UI.range.close()      beendet alles (auch bei jedem Seitenwechsel) */
@@ -17,6 +17,7 @@
 
   /* ---------- Probefenster ---------- */
   H.peek = function (k) {
+    if (!SP.waffe(k)) return '<span class="peek teil"><canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas></span>';   // loser Baustein: schießt nicht
     return '<button class="peek" data-act="tryOut" data-arg="' + esc(k) + '" aria-label="' + esc(plain(SP.parseKey(k).id) + ' – try on the firing range') + '"><canvas data-peek="' + esc(k) + '"></canvas><i>Test</i></button>';
   };
   function calm() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
@@ -56,13 +57,13 @@
   };
   const SAY = { ziel: 'One enemy', schwarm: 'Swarm', panzer: 'Tank', schild: 'Shielded tank' };
   /* Alles, was man ausprobieren darf: die ganze Bewaffnung, eigene Waffen (je Art die höchste Stufe), entdeckte Rezepte und
-     Basiswaffen, die der Händler führt. Unentdeckte Fusionen fehlen – sie verraten nichts. */
+     Kerne, die der Händler führt. Unentdeckte Fusionen fehlen – sie verraten nichts. */
   function offers() {
     const own = {}, out = [];
-    Object.keys(SP.save.inv).forEach(function (k) { const p = SP.parseKey(k); if (!own[p.id] || SP.parseKey(own[p.id]).lvl < p.lvl) own[p.id] = k; });
+    Object.keys(SP.save.inv).forEach(function (k) { const p = SP.parseKey(k); if (SP.istWaffe(p.id) && (!own[p.id] || SP.parseKey(own[p.id]).lvl < p.lvl)) own[p.id] = k; });
     Object.keys(own).forEach(function (id) { out.push({ k: own[id], own: true }); });
     Object.keys(SP.save.recipes).reverse().forEach(function (id) { if (!own[id] && SP.recipeOf(id) && SP.knows(id)) out.push({ k: id + ':1', make: true }); });
-    Object.keys(SP.MODULES).forEach(function (id) { const d = SP.MODULES[id]; if (!own[id] && !d.from && d.unlock <= SP.completedCount()) out.push({ k: id + ':1', buy: true }); });
+    Object.keys(SP.MODULES).forEach(function (id) { const d = SP.MODULES[id]; if (!own[id] && !d.from && d.kern && d.unlock <= SP.completedCount()) out.push({ k: id + ':1', buy: true }); });
     return out;
   }
   function find(k) { return Z.list.filter(function (o) { return o.k === k; })[0]; }

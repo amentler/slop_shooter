@@ -1987,6 +1987,8 @@ Ausrüstung jetzt eher leicht; vor den neuen Waffen brauchten sie je 2,1 Versuch
 
 ## 31. Waffen angeglichen, Stoffe mit eigenem Verhalten (25.12.2026)
 
+Überholt, was Fusionen und `SP.TRAITS` betrifft: Seit dem 26.12.2026 gilt Abschnitt 38.
+
 Gemessen im Schießstand mit allen 1563 Waffen: Stufe 1 und 7, je 12 s, fünf Aufbauten (Einzelziel fern und nah, Ziel zur Seite, 20 Ziele im Raster, 20 sterbliche
 Ziele). „Stärke“ = Einzelziel, Raster und Abschüsse zusammen, bezogen auf die Mitte aller Waffen mit gleich vielen Bausteinen. „Vorher“ = `main` vor diesem
 Zweig, beide Male ohne Hitzegrenze. Die Ziele stehen still: Suchende Waffen sehen hier schwächer aus als im Flug.
@@ -2399,3 +2401,50 @@ Sonarring und Maulstrahl ab; die Ansagen bleiben gleich lang. Vorher = Geschütz
   käme sonst kein Geschütz ein zweites Mal, und keines fiele.
 - Sechs Reihen streuen um etwa einen halben Versuch; 0,1 und 0,15 sind damit kaum zu trennen, 0,35 ist schwerer als vorher.
 - Grenze: Der Pilot fliegt sofort los und trifft in Etappe 1 kein Tor. Wie oft ein Mensch zu spät ist, sagt die Messung nicht.
+
+## 38. Waffen aus Kern, Element und Zusätzen (26.12.2026)
+
+Regeln und Faktoren stehen in `CRAFTING.md` 3, die Werte in `SP.FORMER` (`js/data/weapons.js`). Vorher = `main` mit freier Fusion.
+
+### 38.1 Was ein Zusatz am Ziel bringt
+
+Waffenprüfung im Schießstand, Stufe 1, alle Waffen: dieselbe Waffe mit und ohne den Zusatz, Median des Verhältnisses. Einzelziel / Gruppe; in Klammern die Hitze.
+
+| Zusatz | Energy Orb | Energy Beam | Flammen | Shockwave |
+|---|---|---|---|---|
+| Rapid Fire (1,70) | 1,52 / 1,42 | 1,56 / 1,52 | 1,60 / 1,62 | 1,59 / 1,45 |
+| Sniper (1,08) | 1,39 / 1,52 | 1,62 / 2,40 | 1,35 / 1,75 | 1,24 / 1,12 |
+| Scattergun (1,10) | 1,39 / 1,56 | 1,60 / 1,54 | 1,06 / 1,38 | 1,39 / 1,61 |
+| Weaver (1,08) | 1,27 / 1,28 | 1,20 / 1,19 | 1,23 / 1,27 | 1,27 / 1,28 |
+| Seeker Drones (1,08) | 1,41 / 1,29 | 1,40 / 1,31 | 1,26 / 1,29 | 1,25 / 1,25 |
+| Cannon (0,75) | 1,72 / 1,08 | 1,78 / 1,01 | 1,69 / 0,99 | 1,75 / 1,40 |
+| Miniaturizer (0,35) | 0,57 / 0,55 | 0,60 / 0,58 | 0,58 / 0,53 | 0,58 / 0,35 |
+
+- Die Cannon trifft ein Ziel hart, räumt kleine Gegner aber langsamer (0,4 bis 0,8). Je Hitze ist sie so ergiebig wie der Miniaturizer (1,27 / 0,75 = 1,69 gegen 0,6 / 0,35 = 1,71); ein
+  Weg zu einer kühlen Dauerwaffe ist nur er. Zuerst stand ihre Hitze bei 0,5, damit wäre er überflüssig gewesen.
+- Der Sniper ist auf Strahlen stark, weil die Railgun jeden auf der Bahn voll trifft.
+- Die Ziele stehen still: Zielen und Lenken sind im Flug mehr wert als hier.
+
+### 38.2 Alle Waffen, vorher und nachher
+
+| | vorher | jetzt |
+|---|---|---|
+| Waffen | 1563 | 1504 |
+| Doppelgänger | 0 | 2 |
+| Waffen unter ihrer Zutat | 1 | 0 |
+| Ausreißer | 8 | 6 (Frost Beam und Pulse Wave mit Cannon oder Weaver) |
+
+Die beiden Doppelgänger gleichen sich nur im Schießstand: Rapid Orb und Mini Rapid Orb, Forge Blow und Super Scatter Fire Roller. Alte Waffen werden beim Laden übersetzt; je Sekunde macht
+die neue im Median 1,47-mal so viel Schaden (mindestens 0,77) bei 1,03-facher Hitze (neun von zehn höchstens 1,63).
+
+### 38.3 Mission 1 mit der Startausrüstung
+
+Rapid Orb und Orb Cannon haben dieselben Werte wie Rapid Fire und Cannon zuvor (119 Schaden je Sekunde).
+
+| Pilot, Reihen | Versuche vorher / jetzt | Boss s | Einbruch % |
+|---|---|---|---|
+| 6, acht | 1,0 / 1,0 | 35 / 35 | 35 / 47 |
+| 4, acht | 1,0 / 1,1 | 35 / 38 | 72 / 63 |
+| 6 „menschlich“, vier | 1,0 / 1,0 | 85 / 82 | 46 / 46 |
+
+Bei Pilot 4 ist das eine Niederlage in neun Flügen; das liegt in der Streuung.

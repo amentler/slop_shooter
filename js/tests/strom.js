@@ -14,8 +14,8 @@
     };
     const bilanz = function () { const st = SP.shipStats(SP.save.ship); return SP.energieBilanz(st, SP.shipLoadout(st)); }, dauer = function () { const st = SP.shipStats(SP.save.ship); return SP.kampfStrom(st, SP.shipLoadout(st)).leerNach; }, kampf = function () { const st = SP.shipStats(SP.save.ship); return SP.kampfStrom(st, SP.shipLoadout(st)); }, marke = function () { return q('.dock-stats .hz.energy'); };
     const gelb = function () { const m = marke(), b = dauer(); return !!m && m.classList.contains('rot') === SP.heatStufe(b) > 1 && SP.heatStufe(b) > 0 && m.textContent.indexOf(Math.round(b) + ' s') > 0 && /!/.test(m.textContent); };
-    const PH = ['phantom', { gen: 1, boost: 1, tractor: 1 }, 4, {}, ['brandhagel:3:10:7', 'schrot:2:0:10', 'laser:2']];
-    const BW = [{ gen: [1, 4], cooler: 4, boost: 1, shield: 1 }, 4, { shield: 3, regen: 3 }, ['brandhagel:3:10:7', 'kanone_blase_drohne:2:3:3', 'streu_laser_drohne:2:3:3']];
+    const PH = ['phantom', { gen: 1, boost: 1, tractor: 1 }, 4, {}, ['blase_flamme_kanone_streu:3:10:7', 'blase_streu:2:0:10', 'laser:2']];
+    const BW = [{ gen: [1, 4], cooler: 4, boost: 1, shield: 1 }, 4, { shield: 3, regen: 3 }, ['blase_flamme_kanone_streu:3:10:7', 'blase_kanone_drohne:2:3:3', 'strahl_licht_streu_drohne:2:3:3']];
     let s = setz.apply(null, PH);
     const a1 = gelb() && !!q('.dock-stats .hz.heat'), box = document.createElement('div');
     ok('E Prüffall Phantom, Generator 1: Energiemarke für Dauerfeuer neben der Hitze', a1);
@@ -51,9 +51,9 @@
     /* Geeicht an zwei gemessenen Schiffen (BALANCE.md 36): eine voll ausgebaute Vanguard ohne Generator fällt im Bosskampf aus, eine ausgebaute Falcon mit Generator 5 nicht */
     { const P = SP.pruefstand, F = SP.devForce; SP.devForce = true; P.betreten();
     const bau = function (schiff, waffen, kuehler, geraete) { P.setze({ schiff: schiff, waffen: waffen, kuehler: kuehler, geraete: geraete, punkte: SP.ATTRS.map(function (a) { return SP.attrMax(schiff, a.id) * SP.ATTR_PTS; }) }, true); return kampf(); };
-    const vw = ['kanone:3:4:10', 'kanone_gewehr_streu_stoss:3:5:10'], v2 = bau('vanguard', vw, [4, 4], { boost: ['schub:2'], shield: ['kapgen:2'] }), v4 = bau('vanguard', vw, [4, 4], { boost: ['schub:4'], shield: ['kapgen:4'] });
+    const vw = ['blase_kanone:3:4:10', 'stoss_kanone_gewehr_streu:3:5:10'], v2 = bau('vanguard', vw, [4, 4], { boost: ['schub:2'], shield: ['kapgen:2'] }), v4 = bau('vanguard', vw, [4, 4], { boost: ['schub:4'], shield: ['kapgen:4'] });
     const fo = [H.folgeZeile({ kind: 'boost', slot: 0, k: 'schub:5' }), H.folgeZeile({ kind: 'boost', slot: 0, k: 'schub:3' })]; P.setze(Object.assign(P.jetzt(), { geraete: { boost: ['schub:3'], shield: ['kapgen:3'] } }), true); const rot = SP.stromStufe(kampf()) === 2, gleich = H.folgeZeile({ kind: 'boost', slot: 0, k: 'schub:4' });
-    const f4 = bau('falke', ['kanone:4:5:10', 'kanone_gewehr_streu_stoss:3:6:10:5', 'blase_welle_drohne_blitz:2:1:0:0'], [4, 4, 2], { gen: ['energie:5'], boost: ['schub:4', 'manoever:2'], shield: ['kapgen:4'], cooler: ['kuehler:4'], tractor: ['traktor:1'] });
+    const f4 = bau('falke', ['blase_kanone:4:5:10', 'stoss_kanone_gewehr_streu:3:6:10:4', 'hydrabiss:2:1:0:0'], [4, 4, 2], { gen: ['energie:5'], boost: ['schub:4', 'manoever:2'], shield: ['kapgen:4'], cooler: ['kuehler:4'], tractor: ['traktor:1'] });
     ok('E Geeicht: Vanguard ohne Generator, voll ausgebaut, ist rot und leer nach 12 bis 23 s (' + v4.leerNach.toFixed(1) + ', vor dem Ausbau ' + v2.leerNach.toFixed(1) + ')', SP.stromStufe(v4) === 2 && v4.leerNach >= 12 && v4.leerNach <= 23 && v2.leerNach > v4.leerNach + 3);
     ok('E Geeicht: Falcon mit Generator 5 reicht im Bosskampf, aber nur knapp (' + f4.bedarf.toFixed(1) + ' von ' + SP.shipStats('falke').energyGen.toFixed(1) + ')', f4.reicht && f4.knapp && SP.stromStufe(f4) === 1);
     ok('E Wird es bei gleicher Farbe früher leer, warnt der Kauf trotzdem und nennt die Zeit vorher und nachher (' + gleich.replace(/<[^>]*>/g, '') + ')', rot && /Power: empty in \d+ s → \d+ s/.test(gleich) && fo[1] === '');

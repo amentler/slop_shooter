@@ -1,4 +1,4 @@
-/* Zustände der Gegner durch Eis und Elektro, Kettensprung und rohe Stoffe am Schiff. Werte: SP.ZUSTAND (balance.js).
+/* Zustände der Gegner durch Eis und Elektro, Kettensprung. Werte: SP.ZUSTAND (balance.js).
    Felder am Gegner: coldT (kalt, Sekunden), chill (Kälte bis zum Einfrieren), haltT und haltBy ('eis' | 'blitz': festgehalten),
    iceImm und haltImm (so lange nicht wieder). S.funken = Lichtbögen fürs Zeichnen: { x1, y1, x2, y2, t, color }. */
 (function () {
@@ -57,16 +57,5 @@
     if (src.hold) hold(e, src.hold, 'blitz');
     if (src.chain) jump(e, d, src.chain, src.color);
   }
-  /* Rohstoff: wirkt nur auf Gegner, die das Schiff fast berühren. */
-  function aura(w) {
-    const S = G.S, p = S.p;
-    for (const e of S.enemies) {
-      if (e.dead || !sys.near(e, p.x, p.y, Z.aura)) continue;
-      if (e.def.koloss) { sys.kolossAura(e, w); continue; }   // js/game/schleichflug.js
-      sys.dot(e, w.dmg);
-      if (w.burn && !e.dead) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
-      if (w.frost && !e.dead && !solid(e)) e.coldT = Z.kalt.t;
-    }
-  }
-  Object.assign(sys, { bogen: arc, hold: hold, chill: chill, flow: flow, jump: jump, strike: strike, aura: aura });
+  Object.assign(sys, { bogen: arc, hold: hold, chill: chill, flow: flow, jump: jump, strike: strike });
 })();

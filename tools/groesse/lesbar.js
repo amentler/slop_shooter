@@ -11,9 +11,9 @@
   const SP = w0.SP, G = SP.game, gfx = SP.gfx, V = gfx.view, L = gfx.leucht, P = SP.pruefstand, out = {}, N = +(q.get('n') || 24);
   const W = function (m, waffen, co) { return { m: m, schiff: 'aegis', waffen: waffen, co: co, kuehler: 4, geraete: ['kapgen:4', 'kapgen:4', 'energie:4', 'energie:4', 'panzer:4', 'copilot:4'], attr: 9 }; };
   const WILD = {   // Stufe 10 mit vollen Feuerraten
-    wild1: W(8, ['prisma:10:10:10', 'zwillingsgestirn:10:10:10', 'kaleidoskop:10:10:10', 'supernova:10:10:10', 'photonenfaecher:10:10:10'], 'kaleidoskop:10:10:10'),
-    wild2: W(9, ['brandhagel:10:10:10', 'streu:10:10:10', 'kanone_blase_drohne:10:10:10', 'streu_laser_drohne:10:10:10', 'napalm:10:10:10'], 'streu_blase_eis:10:10:10'),
-    wild3: W(6, ['laser:10:10:10', 'laser:10:10:10', 'streu_laser_eis:10:10:10', 'plasmasturm:10:10:10', 'gauss:10:10:10'], 'laser:10:10:10')
+    wild1: W(8, ['strahl_licht_gewehr_streu:10:10:10', 'zwillingsgestirn:10:10:10', 'kaleidoskop:10:10:10', 'explosiv:10:10:10', 'blase_licht_streu:10:10:10'], 'kaleidoskop:10:10:10'),
+    wild2: W(9, ['blase_flamme_kanone_streu:10:10:10', 'blase_streu:10:10:10', 'blase_kanone_drohne:10:10:10', 'strahl_licht_streu_drohne:10:10:10', 'blase_flamme_kanone:10:10:10'], 'blase_eis_streu:10:10:10'),
+    wild3: W(6, ['laser:10:10:10', 'laser:10:10:10', 'strahl_licht_streu:10:10:10', 'blase_kanone_streu:10:10:10', 'strahl_licht_kanone_gewehr:10:10:10'], 'laser:10:10:10')
   };
   let z = 1; const rng = function () { z = z + 0x6D2B79F5 | 0; let t = Math.imul(z ^ z >>> 15, 1 | z); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const hilf = document.createElement('canvas'), hx = hilf.getContext('2d', { willReadFrequently: true });

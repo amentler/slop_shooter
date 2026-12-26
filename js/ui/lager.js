@@ -28,7 +28,7 @@
   /* Lager: ein Raster aus Waffen und Upgrades. Läuft das Kombinieren, tragen die Kacheln unten den Hinweis. */
   R.html = function () {
     const s = SP.save, comb = UI.ws.comb(), keys = R.keys().filter(function (k) { return SP.freeCount(k) > 0; });   // was im aktuellen Schiff steckt, ist am Schiff zu sehen
-    return (comb ? '' : H.rawWarn()) + UI.raster.html('lager', '', keys.map(function (k) { return 'w|' + k; }).concat(Object.keys(SP.WUP).map(function (u) { return 'u|' + u; })), function (x) {
+    return UI.raster.html('lager', '', keys.map(function (k) { return 'w|' + k; }).concat(Object.keys(SP.WUP).map(function (u) { return 'u|' + u; })), function (x) {
         const k = x.slice(2); if (x.charAt(0) === 'u') return up(k);
         const sel = UI.ws.sel(), selSlot = UI.ws.selSlot();   // erst hier: die Kachel entsteht oft lange nach dem Zeichnen der Ansicht
         const p = SP.parseKey(k), d = SP.MODULES[p.id], n = SP.freeCount(k), fremd = SP.spareCount(k) < n ? SP.otherShips(k).join(', ') : '', only = comb && comb.k === k && s.inv[k] < 2, hint = comb ? only ? 'on bench' : R.hint(comb.k, k) : '';
@@ -39,8 +39,8 @@
       (!keys.length ? comb ? '' : leer() : keys.length < 4 ? '<p class="dim small hint">Tap a weapon and try it out.</p>' : '');
   };
   /* ---------- Nichts frei im Lager: Vorschläge statt Leere ----------
-     Bis zu vier Kacheln: Basiswaffen des Händlers für freie Plätze (Bezahlbares, noch nie Besessenes und Träger zuerst), danach die
-     nächste Stufe eingebauter Waffen; ist beides knapp, noch nie Besessenes, das ins Schiff passt. Darunter der Einstieg in die Werkbank, auch wenn der Händler geschlossen hat. */
+     Bis zu vier Kacheln: Kerne des Händlers für freie Plätze (Bezahlbares und noch nie Besessenes zuerst), danach die
+     nächste Stufe eingebauter Waffen; ist beides knapp, noch nie besessene Bausteine. Darunter der Einstieg in die Werkbank, auch wenn der Händler geschlossen hat. */
   function angebote() {
     if (!SP.shopOpen()) return [];
     const s = SP.save, done = SP.completedCount(), M = SP.MODULES;
@@ -49,7 +49,7 @@
     }).sort(function (a, b) { return a.rang - b.rang || b.p - a.p; }), neu = alle.filter(function (x) { return SP.fitDefault(x.id + ':1') >= 0; });
     const besser = SP.fitPlaces('blase:1').filter(function (f) { return f.k; }).map(function (f) { return { slot: f.slot, k: f.k, q: SP.quote({ raise: f.k, slot: f.slot }) }; }).filter(function (x) { return x.q.key && (x.q.ok || x.q.why === 'credits'); });
     const l = neu.slice(0, besser.length && neu.length > 3 ? 3 : 4).concat(besser).slice(0, 4);
-    return l.length > 1 ? l : l.concat(alle.filter(function (x) { return neu.indexOf(x) < 0 && !(s.had && s.had[x.id]) && SP.fitPlaces(x.id + ':1').some(function (f) { return !f.why; }); }).slice(0, 3));
+    return l.length > 1 ? l : l.concat(alle.filter(function (x) { return neu.indexOf(x) < 0 && !(s.had && s.had[x.id]) && true; }).slice(0, 3));
   }
   /* Eine noch nicht versuchte Kombination aus vorhandenen Zutaten. Ob sie geht, bleibt offen; sie wechselt erst, wenn etwas
      Neues probiert ist. Bei sehr vielen Zutaten genügen die ersten 30 (im Lager zuerst). */
@@ -57,7 +57,7 @@
     const own = {}, s = SP.save; Object.keys(s.inv).forEach(function (k) { own[SP.parseKey(k).id] = 1; });
     const l = SP.parts().sort(function (a, b) { return (own[b] || 0) - (own[a] || 0); }).slice(0, 30), paare = [];
     l.forEach(function (a, i) { l.slice(i + 1).forEach(function (b) { paare.push([a, b]); }); });
-    const von = (Object.keys(s.tried || {}).length + SP.knownRecipes().length) * 7;
+    const von = SP.knownRecipes().length * 7;
     for (let i = 0; i < paare.length; i++) { const p = paare[(von + i) % paare.length]; if (!SP.pairState(p[0], p[1])) return p; }
     return null;
   }
@@ -85,14 +85,14 @@
     kaufN: function (id) { if (!H.bought(SP.act.buyWeapon(id))) return; if (SP.fitDefault(id + ':1') >= 0) UI.fit.install(id + ':1', SP.fitDefault(id + ':1')); else UI.ws.pick(null); UI.render(); },
     forsch: function (p) { const l = p ? p.split('|') : [null, null]; UI.wsTab('werkbank'); UI.bench.set(null, null); UI.bench.set(l[0], l[1]); UI.render(); }
   });
-  /* Händler: Basiswaffen kaufen */
+  /* Händler: Kerne, Elemente und Zusätze kaufen */
   R.shop = function () {
     const s = SP.save, done = SP.completedCount();
     return '<div class="inv">' +
       Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }).map(function (id) {
         const d = SP.MODULES[id], locked = d.unlock > done, price = SP.unitPrice(id, 1), out = locked || price === null;
         return '<button class="tile shop' + (out ? ' none' : s.credits < price ? ' teuer' : '') + (UI.bench.state().base === id ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="pickBase" data-arg="' + esc(id) + '"' + (locked ? ' disabled' : '') + ' title="' + esc(d.desc) + '">' +
-          '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + H.artTag(id) + tname(d.name) + '<span class="t-price">' + (locked ? 'from ' + H.wann(d.unlock + 1) : price === null ? 'ausverkauft' : cr(price)) + '</span></button>';
+          '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + H.artTag(id) + tname(d.name) + '<span class="t-price">' + (locked ? 'from ' + H.wann(d.unlock + 1) : price === null ? 'sold out' : cr(price)) + '</span></button>';
       }).join('') + '</div>';
   };
 

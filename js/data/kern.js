@@ -11,11 +11,11 @@
   'use strict';
   const SP = window.SP;
   /* Hitze 0..1. schuss = Anstieg je Sekunde Dauerfeuer der ganzen Bewaffnung bei bezug Schaden/s; stärkere und schwächere heizen nach ihrem Schaden, höchstens deckel-mal so stark
-     feuer, eis = Zuschlag für Waffen mit diesen Eigenschaften, rohEis = je Sekunde für rohes Eis · ruhe = Sekunden ohne Schuss, danach kuehlen je Sekunde · ventil = Abschuss
+     feuer, eis = Zuschlag für Waffen mit diesen Eigenschaften · ruhe = Sekunden ohne Schuss, danach kuehlen je Sekunde · ventil = Abschuss
      alarm = Ansage der Hitzewelle, welle = Anteil von Hülle und Schild, danach = Balken nach der Welle, ab = darunter bricht die Ansage ab, hoch = Warnstufe
      tempo = Fahrt je Sekunde, heiss und kalt = Faktor im Gang einer Gabelung, flucht = Fahrt nach dem Boss · wand = Schaden einer Wandberührung (mal dmgMul) · weit = so nah muss ein Geschütz sein, damit es feuert (gleich auf hohen und flachen Bildern) */
   SP.KERN = {
-    schuss: 0.115, bezug: 2400, deckel: 1.6, feuer: 0.5, eis: -0.5, rohEis: -0.06, ruhe: 0.5, kuehlen: 0.1, ventil: 0.25,
+    schuss: 0.115, bezug: 2400, deckel: 1.6, feuer: 0.5, eis: -0.5, ruhe: 0.5, kuehlen: 0.1, ventil: 0.25,
     alarm: 1.8, welle: 0.25, danach: 0.5, mitte: 0.35, hoch: 0.8, ab: 0.9, tempo: 72, heiss: 1.4, kalt: 0.85, flucht: 150, wand: 4, wandTakt: 0.9, weit: 540,
     strahl: { an: 1.1, aus: 1.9, vor: 0.55, dmg: 7 }, truemmer: { alle: 1.05, vor: 0.8, r: 13, tempo: 330, dmg: 7 },
     rakete: { hp: 12, r: 7, tempo: 170, wende: 2.1, lenkt: 2.2, leben: 4, dmg: 11, max: 4 }, tor: { dmg: 14 },

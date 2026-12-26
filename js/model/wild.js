@@ -26,7 +26,7 @@
   };
   /* Welche davon hat das Profil w? Liste der Kennungen, die auffälligste zuerst */
   function arten(w) {
-    const schuss = (w.form === 'bullet' || w.form === 'orb') && !w.rail, X = { lade: w.charge, expl: (schuss || w.form === 'front') && w.explode >= SP.WILD.expl, kalt: w.form !== 'aura' && w.frost > 0,
+    const schuss = (w.form === 'bullet' || w.form === 'orb') && !w.rail, X = { lade: w.charge, expl: (schuss || w.form === 'front') && w.explode >= SP.WILD.expl, kalt: w.frost > 0,
       such: schuss && w.homing && !w.charge, pendel: schuss && w.wave && !w.homing, streu: schuss && w.count > 1, durch: schuss && w.pierce > 0 };
     return Object.keys(X).filter(function (k) { return X[k]; });
   }

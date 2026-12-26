@@ -15,8 +15,8 @@
     /* ---------- Profil, Erbe, Ankündigung ---------- */
     ok('Z jede der sieben Eigenschaften hat eine Waffe (' + ZEUG.map(function (t) { return t + ': ' + mit[t]; }).join(', ') + ')', ZEUG.length === 7 && ZEUG.every(function (t) { return mit[t]; }));
     ok('Z erst ab Stufe 7, bis Stufe 10 stärker, Ketten höchstens drei Glieder', ZEUG.every(function (t) { return !w(mit[t], 6).wild && [7, 8, 9, 10].every(function (l) { const x = w(mit[t], l).wild; return x[t] && x.k === (l - 6) / 4 && x.glieder <= 3; }); }));
-    const erb = SP.recipeList().filter(function (id) { const x = w(id, 7), a = x.wild || {}, s = (x.form === 'bullet' || x.form === 'orb') && !x.rail; return s && M[id].from.some(function (z) { const y = w(z, 7).wild || {}; return (y.durch && !a.durch) || (y.expl && !a.expl) || (y.kalt && !a.kalt) || (y.streu && !a.streu); }); });
-    ok('Z Fusionen, die schießen, erben Durchschlag, Explosion, Eis und Splitter' + (erb.length ? ': ' + erb.slice(0, 4).join(', ') : ''), !erb.length);
+    const erb = SP.recipeList().filter(function (id) { const x = w(id, 7), a = x.wild || {}, s = (x.form === 'bullet' || x.form === 'orb') && !x.rail; const g = SP.waffeAus([M[id].kern].concat(M[id].element || [])), y = w(g, 7).wild || {}; return s && g !== id && !M[id].zusatz.some(function (z) { return z === 'mini' || z === 'kanone'; }) && ((y.durch && !a.durch) || (y.expl && !a.expl) || (y.kalt && !a.kalt)); });
+    ok('Z jeder Zusatz lässt der Grundwaffe Durchschlag, Explosion und Eis; nur kleine Schüsse (Rapid Fire, Miniaturizer) explodieren zu klein für eine Kette' + (erb.length ? ': ' + erb.slice(0, 4).join(', ') : ''), !erb.length);
     ok('Z das Waffenblatt kündigt es schon auf Stufe 1 an', /From level 7:/.test(SP.ui.h.wild(mit.durch + ':1')) && SP.ui.h.wild(mit.durch + ':1').indexOf(Q.kurz.durch) > 0 && SP.ui.h.wildListe(mit.durch + ':1').indexOf(Q.text.durch) > 0 && Object.keys(M).every(function (id) { return SP.ui.h.wild(id + ':10').replace(/<[^>]+>/g, '').length <= 50; }) && /Fully unleashed/.test(SP.ui.h.wild(mit.durch + ':10')));
 
     /* ---------- Wirkung ---------- */

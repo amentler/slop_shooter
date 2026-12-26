@@ -49,19 +49,18 @@
     V.beute = Math.max(V.bot, V.H - V.block[2] + 4);
   };
 
-  /* Zielanzeige des Scharfschützengewehrs: beim Feuern ein dünner Bogen auf dem Zielradius in Schussrichtung und eine
+  /* Zielanzeige des Scharfschützengewehrs: beim Feuern ein dünner Bogen vor der Mündung in Schussrichtung und eine
      kleine Marke am erfassten Gegner; beides verblasst bis zum nächsten Schuss. */
   function drawAim(c) {
     const S = SP.game.S;
-    const p = S.p, cone = SP.MOUNT.cone * Math.PI / 180;
+    const p = S.p, weit = 44 * KS;
     for (const w of S.weapons) {
       if (!w.aimR || !w.on || !(w.aimFx > 0)) continue;
       const mx = p.x + w.mx * KS, my = p.y + w.my * KS;   // Mündung des Platzes; gezielt wird im Kegel um die Platzrichtung
       const k = w.aimFx / 0.4, e = w.aimT && !w.aimT.dead ? w.aimT : null;
       const a = e ? Math.atan2(e.y - my, e.x - mx) : w.dirA;
       c.strokeStyle = w.color; c.lineWidth = 1;
-      c.globalAlpha = 0.07 + 0.3 * k; c.beginPath(); c.arc(mx, my, w.aimR, a - 0.3, a + 0.3); c.stroke();
-      c.globalAlpha = 0.07 * k; c.beginPath(); c.arc(mx, my, w.aimR, w.dirA - cone, w.dirA + cone); c.stroke();
+      c.globalAlpha = 0.07 + 0.3 * k; c.beginPath(); c.arc(mx, my, weit, a - 0.3, a + 0.3); c.stroke();
       if (e) {
         const r = e.r + 5 + 6 * (1 - k);
         c.globalAlpha = 0.75 * k; c.lineWidth = 1.5;
@@ -238,7 +237,7 @@
     if (!p.dead) {
       drawAim(c);
       drawCharge(c, t);
-      gfx.drawStoffe(c, S, t);
+      gfx.drawBomben(c, S);
       hull(c, t);
       for (const w of S.wings) {
         if (w === S.wings[0] && SP.gabeDa('ebenbild')) { gfx.drawShip(c, S.halter, w.x, w.y, 0.52 * KS, t, 0); continue; }   // Belohnung aus Mission 9 (js/model/gaben.js)

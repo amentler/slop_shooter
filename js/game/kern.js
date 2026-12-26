@@ -38,13 +38,12 @@
   /* Waffe w feuert sek Sekunden lang (Ladewaffen: die ganze Ladung auf einmal, das ist ihr Takt). ohne w: Wingman mit dps Schaden/s */
   sys.kernHeizt = function (w, sek, dps) {
     const S = G.S, b = S.kern; if (S.over || b.verloren) return;
-    if (w && w.form === 'aura') { if (w.frost) heizen(b, K.rohEis * sek); return; }
     const J = S.boss; if (J && b.gesicht(J) < 0 && S.t - (J.kaltT || -9) < 0.6) return;   // das kalte Gesicht nimmt die Wärme auf, solange man es trifft
-    let D = 0; for (const q of S.weapons) if (q.form !== 'aura') D += q.dps;
+    let D = 0; for (const q of S.weapons) D += q.dps;
     const f = w ? Math.max(0.25, 1 + (w.burn ? K.feuer : 0) + (w.frost ? K.eis : 0)) : 1;
     heizen(b, K.schuss * f * Math.min(K.deckel, D / K.bezug) * (w ? w.dps : dps) / Math.max(1, D) * sek);
   };
-  const wing = sys.wingStill; sys.wingStill = function () { const S = G.S; return wing() || (!!S.kern && !S.weapons.some(function (w) { return w.on && w.form !== 'aura' && !w.charge; })); };   // auch einzeln ausgeschaltet
+  const wing = sys.wingStill; sys.wingStill = function () { const S = G.S; return wing() || (!!S.kern && !S.weapons.some(function (w) { return w.on && !w.charge; })); };   // auch einzeln ausgeschaltet
   function treffer(e, d) {
     const S = G.S, b = S.kern; if (!b || !(d > 0) || e.hp - d > 0) return d;
     if (e.def === K.arten.ventil || e.type === 'w_ventil') { heizen(b, -K.ventil); b.dampf.push({ x: e.x, s: e.sK, t: 0, a: e.ein }); FX.ring(e.x, e.y, 90, e.def.color, 0.5); }

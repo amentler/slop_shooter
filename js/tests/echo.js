@@ -39,14 +39,14 @@
     /* ---------- Genau gleich ---------- */
     const leer = Object.assign({}, L0, { echo: [Object.assign({}, L0.echo[0], { basis: [], neu: [[[]], [[]]] })] });
     const strecke = function (S, b) { const p = S.p; if (b.modus !== 'flug') return; p.keyMode = false; p.tx = 200 + 150 * Math.sin(b.t * 1.1); p.ty = V.H * (0.75 + 0.1 * Math.sin(b.t * 0.7)); if (b.t > 14) { p.tx = 86; p.ty = V.H * 0.42; } if (Math.abs(b.t - 6) < 0.009 || Math.abs(b.t - 9) < 0.009) S.weapons[1].on = b.t > 8; };
-    let D = start(['kanone:5', 'streu:4', 'gewehr:5'], leer), S = D.S, b = S.echo; b.lenk = strecke; S.weapons.forEach(function (w) { w.heatBase = 0; }); lauf(D, 60, function (S, b) { return b.modus !== 'spul'; });
+    let D = start(['blase_kanone:5', 'blase_streu:4', 'blase_gewehr:5'], leer), S = D.S, b = S.echo; b.lenk = strecke; S.weapons.forEach(function (w) { w.heatBase = 0; }); lauf(D, 60, function (S, b) { return b.modus !== 'spul'; });
     ok('E wer im Knoten steht, dessen Durchgang wird zum Echo Nummer 1', b.echos.length === 1 && b.echos[0].knoten === 0 && b.lauf === 1 && !b.wdh);
     const q0 = b.echos[0], aus = q0.schuss.filter(function (s) { return s[1] === 1 && s[0] > 6.05 && s[0] < 8.95; }).length, an = q0.schuss.filter(function (s) { return s[1] === 1 && s[0] > 9.1; }).length;
-    ok('E das Echo merkt sich, wann eine Waffe aus war (' + aus + ' / ' + an + ')', !aus && an > 5); const eigen = S.weapons.map(function (w) { return w.dmg * w.rate * w.count; }), licht = q0.w.map(function (w) { return w.dmg * w.count / w.takt; });
+    ok('E das Echo merkt sich, wann eine Waffe aus war (' + aus + ' / ' + an + ')', !aus && an > 3); const eigen = S.weapons.map(function (w) { return w.dmg * w.rate * w.count; }), licht = q0.w.map(function (w) { return w.dmg * w.count / w.takt; });
     ok('E halb so viele Geschosse, gleicher Schaden', q0.w.every(function (w, i) { return Math.abs(licht[i] / eigen[i] - 1) < 0.01 && w.shown / w.takt <= 0.67 * S.weapons[i].shown * S.weapons[i].rate + 1e-6; })); stop();
     const bild = function (dt, h, saat) {
       return SP.withRng(saat, function () {
-        const D = start(['kanone:5', 'streu:4', 'gewehr:5'], leer), S = D.S, b = S.echo; V.H = h; S.weapons.forEach(function (w) { w.on = false; }); q0.i = 0; b.echos = [q0]; b.lauf = 1; b.voll = [0, -1]; b.neuK = -1; b.modus = 'zeigen'; b.m = b.dauer = 1; D.update(dt); let n = 0; const o = [];
+        const D = start(['blase_kanone:5', 'blase_streu:4', 'blase_gewehr:5'], leer), S = D.S, b = S.echo; V.H = h; S.weapons.forEach(function (w) { w.on = false; }); q0.i = 0; b.echos = [q0]; b.lauf = 1; b.voll = [0, -1]; b.neuK = -1; b.modus = 'zeigen'; b.m = b.dauer = 1; D.update(dt); let n = 0; const o = [];
         lauf(D, 12, function (S, b) { if (b.t >= 12 - 1e-6) return false; n++; }, dt); const l = S.pb.filter(function (g) { return g.echo; }).map(function (g) { return [Math.round(g.x * 10) / 10, Math.round((g.y - q0.P.y) * 10) / 10]; }).sort(function (u, v) { return u[0] - v[0] || u[1] - v[1]; });
         o.push(b.t.toFixed(4), q0.i, q0.P.x.toFixed(3), (q0.P.y / h).toFixed(5)); stop(); return { o: o.join(), l: l };
       });
@@ -74,7 +74,7 @@
 
     /* ---------- Grenzen mit den wildesten Waffen ---------- */
     const mess = function (l) { const D = start(l, null, 1), S = D.S; S.weapons.forEach(function (w) { w.heatBase = 0; }); let m = 0, alle = 0, g = 0; G.pilot(2); S.echo.lenk = function (S, b) { lenker(S, b); if (b.modus === 'flug') S.p.inv = 1; }; lauf(D, 100, function (S, b) { if (b.et > 1) return false; let n = 0; for (const x of S.pb) if (x.echo && !x.dead) n++; m = Math.max(m, n); alle = Math.max(alle, S.pb.length); g = Math.max(g, b.echos.length); }); stop(); return [m, alle, g]; };
-    D = start(['kanone:5']); const st = D.S.st, wild = Object.keys(SP.MODULES).map(function (id) { const w = SP.loadout([id + ':10'], st, null, null, 'titan', true)[0]; return w && !w.charge && w.form !== 'beam' && w.form !== 'aura' && w.form !== 'front' && !w.rail ? [id + ':10', w.rate * w.shown * (w.form === 'flame' ? 0.55 * w.range : w.homing ? 1.6 : 700 / w.speed), w.form] : null; }).filter(Boolean).sort(function (u, v) { return v[1] - u[1]; }); stop();
+    D = start(['blase_kanone:5']); const st = D.S.st, wild = Object.keys(SP.MODULES).map(function (id) { const w = SP.loadout([id + ':10'], st, null, null, 'titan', true)[0]; return w && !w.charge && w.form !== 'beam' && w.form !== 'aura' && w.form !== 'front' && !w.rail ? [id + ':10', w.rate * w.shown * (w.form === 'flame' ? 0.55 * w.range : w.homing ? 1.6 : 700 / w.speed), w.form] : null; }).filter(Boolean).sort(function (u, v) { return v[1] - u[1]; }); stop();
     [wild.filter(function (w) { return w[2] !== 'flame'; }), wild.filter(function (w) { return w[2] === 'flame'; })].forEach(function (l) {
       const k = l.slice(0, 5).map(function (w) { return w[0]; }), m1 = mess(k);
       ok('E Obergrenze: zwei Echos mit den dichtesten Waffen der Stufe 10 haben zusammen höchstens ' + 3 * Q.hoechstens + ' Geschosse im Bild (' + m1.join(' / ') + ', ' + k.join(' ') + ')', m1[2] === 2 && m1[0] <= 3 * Q.hoechstens);

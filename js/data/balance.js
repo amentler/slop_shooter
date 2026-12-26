@@ -104,9 +104,8 @@
        dmg    – Schadensfaktor nach Platzart: Heck- und Seitenplätze treffen härter, weil selten etwas davorsteht
                 (ein einzelner Platz kann ihn mit seinem Feld dmg überschreiben)
        rundum – ab diesem Fächer (Bogenmaß) gilt eine Waffe als richtungslos (Rundum-Salve): für sie zählt kein Platzbonus
-       cone   – Zielkegel der beim Abfeuern selbst zielenden Waffen (Scharfschützengewehr): ± Grad um die Platzrichtung
      Leichte Fassungen (leicht in SHIPS[id].mounts) tragen keine aufladende Waffe. */
-  SP.MOUNT = { dmg: { heck: 1.5, seite: 1.5 }, rundum: 5, cone: 35 };
+  SP.MOUNT = { dmg: { heck: 1.5, seite: 1.5 }, rundum: 5 };
   /* Credits: Startkapital eines neuen Spielstands. ECO: Stand der Wirtschaft (v) und Umrechnung älterer Spielstände –
      ihre Credits × mul, mindestens min (WIRTSCHAFT.md 7); cap = höchster Kontostand, den ein Spielstand führen kann. */
   SP.START_CREDITS = 0;
@@ -234,7 +233,7 @@
      bei s gestellten Stufen × (1 + heat × s + heat3 × s³) aus WUP.rate (SP.rateHeat): bei 3 das 1,24-Fache, bei 7 das 2,5-Fache, bei 10 das 4,9-Fache. Denn die Feuerrate begrenzt die Hitze, die Waffenstufe der Preis. Mit der
      Waffenstufe steigt die Hitze je Sekunde höchstens um HEAT_STUFE je Stufe (Streulauf und Superwaffen, alle anderen gar nicht).
      Das Schiff führt cool pro Sekunde ab. Bei 100 überhitzt es und feuert erst unter HEAT_RESUME wieder. */
-  SP.HEAT = { bullet: 2.1, orb: 3.5, flame: 0.75, beam: 3.75, front: 13.75, aura: 0.5, fusion: 1, dreifach: 1 };
+  SP.HEAT = { bullet: 2.1, orb: 3.5, flame: 0.75, beam: 3.75, front: 13.75 };
   SP.HEAT_STUFE = 0.035;
   /* Panzerung der Bosse gegen sehr hohen Schaden: Ein Boss nimmt je Sekunde höchstens 1/zeit seines Lebens voll (zeit je Boss in
      world.js), buf Sekunden davon auf einmal; was darüber hinausgeht, zählt nur mit dem Anteil over. Passend ausgerüstete
@@ -246,11 +245,10 @@
      kalt: slow = Tempo und Schussfolge, voll = Kälte bis zum Einfrieren (danach t gefroren, immun = so lange nicht wieder);
      halt: festgehalten durch Elektro. Bosse frieren nie ein; Festhalten bremst sie nur kurz (boss).
      kette: Sprungweite (weiter = je möglichem Sprung mehr), Schadensanteil des ersten Sprungs, danach je Sprung × sanft; folge = so viele
-     Sekunden später erscheint jeder weitere Bogen, bild = so oft zeigt sich höchstens eine Kette, max = Bögen zugleich; takt = Abstand der Sprünge (und Explosionen) eines Strahls.
-     aura: Reichweite roher Stoffe um die Schiffsmitte. */
+     Sekunden später erscheint jeder weitere Bogen, bild = so oft zeigt sich höchstens eine Kette, max = Bögen zugleich; takt = Abstand der Sprünge (und Explosionen) eines Strahls. */
   SP.ZUSTAND = {
     kalt: { t: 2.5, slow: 0.6, voll: 4, boss: 0.85 }, frost: { t: 1.5, immun: 4 },
-    halt: { immun: 2, boss: { t: 0.25, slow: 0.3, immun: 5 } }, kette: { reach: 130, weiter: 3, dmg: 0.6, sanft: 0.82, takt: 0.3, folge: 0.035, bild: 0.08, max: 40 }, aura: 26
+    halt: { immun: 2, boss: { t: 0.25, slow: 0.3, immun: 5 } }, kette: { reach: 130, weiter: 3, dmg: 0.6, sanft: 0.82, takt: 0.3, folge: 0.035, bild: 0.08, max: 40 }
   };
   /* Waffen-Upgrades: werden im Flug eingesammelt, liegen im Inventar und werden auf EINE Waffe angewendet
      (höchstens WUP_MAX je Art und Waffe). Sie lassen sich wieder ausbauen. */

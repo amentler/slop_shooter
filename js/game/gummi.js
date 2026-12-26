@@ -20,7 +20,6 @@
     b.fed--; b.dmg *= Q.schaden; if (b.chain > Q.kette) b.chain = Q.kette; b.platt = G.S.t + 0.1;
     if (b.hit) for (const e of b.hit) if (!b.war || b.war.indexOf(e) < 0) (b.war || (b.war = [])).push(e);
     b.hit = null;
-    if (b.form === 'flame') b.life = Math.min(b.max, b.life + Q.flamme);
     zeigen(b.x, b.y, b.r, b.color);
   }
   function spiegeln(b, nx, ny) { const d = b.vx * nx + b.vy * ny; if (d < 0) { b.vx -= 2 * d * nx; b.vy -= 2 * d * ny; } return d < 0; }
@@ -74,11 +73,10 @@
     }
     return best;
   }
-  /* Vom Gegner e: weiter zum nächsten, sonst nach den Regeln des Aufpralls. Eine Flamme ohne nächstes Ziel brennt einfach durch ihn hindurch. */
+  /* Vom Gegner e: weiter zum nächsten, sonst nach den Regeln des Aufpralls. */
   function gegner(b, e) {
     const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, px = b.x - b.vx * 0.012 - e.x, py = b.y - b.vy * 0.012 - e.y, l = Math.sqrt(px * px + py * py) || 1, platte = e.def.solid === 'wand', n = platte ? [0, b.vy > 0 ? -1 : 1] : [px / l, py / l];   // Mauerplatte: flach und nicht gleich zur nächsten Platte
-    const flamme = b.form === 'flame', z = ziel(b.x, b.y, (flamme ? 0.6 : (b.w && b.w.sprung) || 1) * Q.weite, flamme ? null : n, platte ? G.S.enemies.filter(function (o) { return o.type === e.type; }) : [e], b.war);
-    if (flamme && !z) { (b.hit || (b.hit = [])).push(e); return; }
+    const z = ziel(b.x, b.y, ((b.w && b.w.sprung) || 1) * Q.weite, n, platte ? G.S.enemies.filter(function (o) { return o.type === e.type; }) : [e], b.war);
     if (z) {   // hält vor
       const t = Math.sqrt((z.x - b.x) * (z.x - b.x) + (z.y - b.y) * (z.y - b.y)) / sp, dx = z.x + (z.mvx || 0) * t - b.x, dy = z.y + (z.mvy || 0) * t - b.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
       b.vx = dx / d * sp; b.vy = dy / d * sp;
@@ -128,11 +126,9 @@
     const S = G.S, w = f.w, n = f.echo === undefined ? w.prall : f.echo;
     if (!(n > 0) || f.ring || S.fronts.length >= SP.STOSS.max) return null;
     const q = Object.assign({}, f, { hit: [], satt: (f.satt || 0) + f.hit.length * 0.5, out: 0, r: 0, dmg: f.dmg * Q.schaden, sprung: false, last: null, echo: n - 1, lim: undefined, dead: false });
-    if (!w.fern) {
-      let weg = f.R; if (f.lim) weg = Math.max(20, Math.min(weg, f.lim[f.lim.length >> 1] - 14));
-      const a = sys.frontDir(f), x = f.x + Math.cos(a) * weg, y = f.y + Math.sin(a) * weg;
-      q.x = Math.max(8, Math.min(W - 8, x)); q.y = Math.max(8, Math.min(V.H - 8, y)); q.a = a + Math.PI; q.R = f.R * 0.92;
-    }
+    let weg = f.R; if (f.lim) weg = Math.max(20, Math.min(weg, f.lim[f.lim.length >> 1] - 14));
+    const a = sys.frontDir(f), x = f.x + Math.cos(a) * weg, y = f.y + Math.sin(a) * weg;
+    q.x = Math.max(8, Math.min(W - 8, x)); q.y = Math.max(8, Math.min(V.H - 8, y)); q.a = a + Math.PI; q.R = f.R * 0.92;
     zeigen(q.x, q.y, 10, f.color);
     return q;
   }

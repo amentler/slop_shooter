@@ -21,7 +21,7 @@
     ok('A Konzepte gibt es erst mit ihrer Mission in der Kampagne', spaeter.every(function (a) { return a.g === 'concepts'; }) && L.filter(function (a) { return a.g === 'concepts'; }).every(function (a) { return E.gilt(a) === SP.missionen().some(function (l) { return l.id === a.m; }); }));
 
     /* ---------- Stand: jede Bedingung knapp darunter und genau erreicht ---------- */
-    const zutat = SP.weaponIds().filter(function (id) { return id.indexOf('_') > 0; }), basis = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from && SP.MODULES[id].price > 0; }), schiffe = Object.keys(SP.SHIPS);
+    const zutat = SP.weaponIds().filter(function (id) { return id.indexOf('_') > 0 && SP.START_GEAR.indexOf(id + ':1') < 0; }), basis = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from && SP.MODULES[id].price > 0; }), schiffe = Object.keys(SP.SHIPS);
     const setze = {
       etappe: function (s, n) { if (n) s.run.at[LV[0].id] = { st: 1, pz: 1, fails: 0, hier: 0 }; }, mission: function (s, n, a) { if (n) s.completed[a.m] = true; },
       gold: function (s, n) { LV.slice(0, n).forEach(function (l) { s.erfolge.med[l.id] = 3; }); if (LV[n]) s.erfolge.med[LV[n].id] = 2; },

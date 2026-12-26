@@ -99,7 +99,7 @@
       }
       r.gezaehlt = S.ber && S.ber.m ? S.ber.m.teile.reduce(function (n, a) { return n + a.wi[2]; }, 0) : r.n; return r;
     }); };
-    const a1 = ausfall(7, ['blase:1', 'kanone:1', 'gewehr:1'], 0.12), a2 = ausfall(7, ['blase:1', 'kanone:1', 'gewehr:1'], 0.12), a3 = ausfall(7, ['blase:1'], 0.12), a4 = ausfall(7, ['blase:1', 'kanone:1'], 0.02);
+    const a1 = ausfall(7, ['blase:1', 'blase_kanone:1', 'blase_gewehr:1'], 0.12), a2 = ausfall(7, ['blase:1', 'blase_kanone:1', 'blase_gewehr:1'], 0.12), a3 = ausfall(7, ['blase:1'], 0.12), a4 = ausfall(7, ['blase:1', 'blase_kanone:1'], 0.02);
     t.ok('W Waffenausfall: genau eine Waffe schweigt rund 2 s, danach Pause, nie die letzte, leichte Treffer nie, wiederholbar (' + a1.n + '× in 40 s)',
       a1.n >= 2 && a1.n <= 5 && Math.abs(a1.dauer / a1.n - I.ausfall.dauer) < 0.1 && a1.schuss === 0 && a1.letzte === 0 && a1.log === a2.log && a1.gezaehlt === a1.n && a3.n === 0 && a4.n === 0);
     const sperre = field(0, 3, function (D, S) { const p = S.p, sys = SP.game.sys; S.stufe = 9; sys.sperren(2); treffer(S, 0.14); const lang = p.stunT; p.stunT = 0; p.effT = 0; treffer(S, 0.14); const kurz = p.stunT; sys.sperren(2); const beide = p.stunT; for (let i = 0; i < 123; i++) D.update(1 / 60); return [lang, kurz, beide, p.stunT]; });

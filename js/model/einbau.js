@@ -70,7 +70,7 @@
 
   /* ---------- Verkaufen ----------
      Verkauft alle Stücke aus list { "w|<Waffe>" | "u|<Upgrade>" | "g|<Gerät>": Anzahl } in einem Vorgang, ganz oder gar nicht. Was im
-     aktuellen Schiff steckt, ist unverkäuflich (why 'fest'); aus anderen Schiffen verschwindet das Verkaufte, die letzte Waffe bleibt (why 'last'). had, tried und Rezepte bleiben. */
+     aktuellen Schiff steckt, ist unverkäuflich (why 'fest'); aus anderen Schiffen verschwindet das Verkaufte, die letzte Waffe bleibt (why 'last'). had und Rezepte bleiben. */
   A.sellAll = function (list) {
     const s = SP.save, l = Object.keys(list || {}), no = function (why) { return { ok: false, why: why }; };
     if (!l.length) return no('none');
@@ -80,11 +80,11 @@
       const a = v.charAt(0), k = v.slice(2), n = list[v];
       if (!(n >= 1) || n !== Math.floor(n) || !(a === 'w' ? SP.parseKey(k) : a === 'g' ? SP.parseGear(k) : a === 'u' && SP.has(SP.WUP, k))) { why = 'none'; return; }
       if ((a === 'w' ? SP.freeCount(k) : a === 'g' ? SP.gearFree(k) : s.ups[k]) < n) why = why || 'fest';
-      if (a === 'w') weg += n;
+      if (a === 'w' && SP.waffe(k)) weg += n;
       gain += n * (a === 'w' ? SP.sellWert(k) : a === 'g' ? SP.itemWert(k) : SP.UP_SELL);
     });
     if (why) return no(why);
-    if (weg && Object.keys(s.inv).reduce(function (n, k) { return n + s.inv[k]; }, 0) - weg < 1) return no('last');
+    if (weg && Object.keys(s.inv).reduce(function (n, k) { return n + (SP.waffe(k) ? s.inv[k] : 0); }, 0) - weg < 1) return no('last');
     const before = state(), gear = JSON.stringify(s.gear), fit = fits(), c0 = kassen();
     s.credits = Math.min(SP.ECO.cap, s.credits + gain);
     l.forEach(function (v) {
@@ -106,7 +106,7 @@
   /* Baut aus den Exemplaren a und b, was SP.combine dafür nennt: nächste Stufe oder Fusion. Bei gleicher Stufe kostenlos;
      bei verschiedenen Stufen gilt lvl = gewählte Stufe des Ergebnisses (SP.mixOptions, ohne Angabe die höhere) samt Preis. Ein bis dahin
      unbekanntes Rezept wird dabei bekannt (fresh) – auch wenn das Geld nicht reicht (why aus SP.quote, price). Scheitert es, wird nichts verbraucht; why kommt aus SP.combine
-     ('max', 'solo', 'nofusion', 'none') oder ist 'none', wenn die Exemplare nicht im Lager liegen.
+     ('max', 'nofusion' mit grund, 'none') oder ist 'none', wenn die Exemplare nicht im Lager liegen.
      War eine Zutat ausgerüstet, übernimmt das Ergebnis ihre Fassung. slot = Fassung, deren Exemplar gemeint ist: dann sitzt
      das Ergebnis genau dort, auch wenn im Lager noch ein freies Exemplar der Zutat lag (das bleibt dafür im Lager).
      Liefert key, id, lvl, kind, fresh, slot (Fassung des Ergebnisses oder −1 = es liegt im Lager), was (Waffe, die vorher in
@@ -114,7 +114,7 @@
      die eine Zutat mitbenutzt haben: [{ ship, slots }]). */
   A.craft = function (a, b, slot, lvl) {
     const c = SP.combine(a, b);
-    if (!c.ok) return { ok: false, why: c.why, text: c.text };
+    if (!c.ok) return { ok: false, why: c.why, grund: c.grund, wer: c.wer };
     if (!SP.combineInStock(a, b)) return { ok: false, why: 'none' };
     const fresh = c.kind === 'fusion' && !c.known;
     if (fresh) SP.selbstEntdeckt(c.id);
@@ -125,13 +125,12 @@
     return made(c, o.q, fresh, slot, a, b, null);
   };
   /* Forschen: a und b (Kennungen) probieren. Kostet und verbraucht nichts. Gültig: das Rezept ist für immer entdeckt (fresh =
-     eben erst). Ungültig: nur die Meldung, die Paarung bleibt als probiert vermerkt. Mit einer vollen Waffe (why 'voll') ist es kein Versuch: nichts wird vermerkt. */
+     eben erst). Geht es nicht, sagt grund (aus SP.verbinde), warum; das ist kein Versuch, und nichts wird vermerkt. */
   A.research = function (a, b) {
     if (!SP.isPart(a) || !SP.isPart(b)) return { ok: false, why: 'none' };
-    if (a !== b && (SP.voll(a) || SP.voll(b))) return { ok: false, why: 'voll' };
-    const id = a === b ? a : SP.fusionOf(a, b), s = SP.save;
+    const v = a === b ? { id: a } : SP.verbinde(a, b), id = v.id, s = SP.save;
+    if (!id) return { ok: false, why: 'nofusion', grund: v.why, wer: v.wer };
     s.used = [b, a].concat(s.used || []).filter(function (x, i, l) { return l.indexOf(x) === i; }).slice(0, 12);
-    if (!id) { SP.noteTried(a, b); SP.commit(); return { ok: false, why: 'nofusion', text: 'Combination not possible' }; }
     const fresh = a !== b && !SP.knows(id), lohn = fresh ? SP.selbstEntdeckt(id) : 0;
     SP.commit();
     return { ok: true, id: id, fresh: fresh, lohn: lohn };

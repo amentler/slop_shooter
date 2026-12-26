@@ -25,7 +25,7 @@
         treff: 7, duesen: [[-5, 12], [5, 12]],
         skill: { id: 'fokus', name: 'Target Lock', cd: 16, desc: 'For four seconds every hit is a critical hit with double damage.' }
       }),
-      waffen: ['gewehr_laser_lader:4:1:1', 'blase_flamme_lader:4:1:1', 'lader_stoss:4:1:1', 'kanone_lader:4:1:1', 'drohne_lader_blitz:4:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:2', 'kapgen:2'], attr: 4, m: 2,
+      waffen: ['strahl_licht_gewehr_lader:4:1:1', 'blase_flamme_lader:4:1:1', 'stoss_lader:4:1:1', 'blase_kanone_lader:4:1:1', 'blase_blitz_drohne_lader:4:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:2', 'kapgen:2'], attr: 4, m: 2,
       karte: {
         name: 'Five Shots', boss: 'leviathan', bossHp: 1.45, hpMul: 3.4, dmgMul: 4.2, bossDmg: 0.6, druck: { every: 12, art: ['flanke', 'jagd'] }, terrain: [],
         waves: [
@@ -56,7 +56,7 @@
         treff: 5, duesen: [[-6, 9], [6, 9]],
         skill: { id: 'entladung', name: 'Dis\u00ADcharge', cd: 12, desc: 'Lightning jumps to the eight nearest enemies and wipes out shots on the way. The fuller the energy storage, the stronger.' }
       }),
-      waffen: ['blase_flamme_drohne:5:1:1', 'kanone_drohne_blitz:5:1:1', 'streu_welle_drohne:5:1:1', 'kanone_drohne_lader:5:1:1', 'drohne_eis:5:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:3'], attr: 3, m: 4,
+      waffen: ['blase_flamme_drohne:5:1:1', 'blase_blitz_kanone_drohne:5:1:1', 'blase_streu_welle_drohne:5:1:1', 'blase_kanone_drohne_lader:5:1:1', 'blase_eis_drohne:5:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:3'], attr: 3, m: 4,
       karte: {
         name: 'The Swarm', boss: 'hydra', bossHp: 1.75, tempo: 1.25, hpMul: 3.2, dmgMul: 7, bossDmg: 0.6, druck: { every: 10, boss: 10, art: ['jagd'] }, terrain: [],
         waves: [
@@ -85,7 +85,7 @@
         treff: 7, duesen: [[-4, 12], [4, 12]],
         skill: { id: 'schild', name: 'Protective Pulse', cd: 14, desc: 'Briefly invulnerable, shield full, shock front against projectiles and enemies.' }
       }),
-      waffen: ['drachenfaecher:4:1:1', 'eis_stoss:4:1:1', 'kanone_stoss:4:1:1', 'flamme_lader:4:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:3', 'panzer:3', 'panzer:3', 'kapgen:3'], attr: 4, m: 3,
+      waffen: ['strahl_flamme_gewehr_streu:4:1:1', 'stoss_eis:4:1:1', 'stoss_kanone:4:1:1', 'strahl_flamme_lader:4:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:3', 'panzer:3', 'panzer:3', 'kapgen:3'], attr: 4, m: 3,
       karte: {
         name: 'Arm\'s Length', boss: 'goliath', bossHp: 1.9, hpMul: 3.6, dmgMul: 7, bossDmg: 0.8, druck: { every: 12, boss: 12, art: ['jagd'] },
         terrain: [{ kind: 'meteore', t: 40, dur: 14, every: 1.1, size: [14, 30], fest: 0.2, speed: [55, 85] }],
