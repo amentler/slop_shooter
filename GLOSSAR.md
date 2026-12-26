@@ -139,6 +139,7 @@ Weitere Vorsilben: Super- = Super, Fern- = Remote, Knick- = Bending, Echo- = Ech
 | Spinne am Faden | Dangler | Spits sticky nets. Cut her thread and down she goes. |
 | Anglerfisch | Angler | That coin is not a coin. |
 | Papagei | Parrot | Swallows your shots. Spits back every single one. |
+| Kuckucksuhr | Cuckoo | Always on time. Every fourth tick, duck. |
 
 **Missionen:** Debris Field (Trümmerfeld), Ion Nebula (Ionennebel), Citadel (Zitadelle), Mine Belt (Minengürtel), Swarm Carrier (Schwarmträger), The Maw (Der Schlund), Mirror Sea (Spiegelmeer), Twilight (Zwielicht), The Hunt (Treibjagd), Heartworks (Herzwerk).
 

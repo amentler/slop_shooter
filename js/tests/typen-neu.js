@@ -64,6 +64,21 @@
       };
       const p0 = fuettern(0), p5 = fuettern(5), pS = fuettern(0, true);
       ok('T Parrot: schluckt fünf Schüsse und spuckt fünf zurück, ohne Futter keinen, bei einem Strahl höchstens ' + SP.ENEMIES.parrot.kropf.max + '; beim Kauen verwundbar ' + JSON.stringify([p0.zahl, p5.n, p5.zahl, pS.zahl]), p0.zahl === 0 && p5.heil && p5.n === 5 && p5.zahl === 5 && p5.wund && p5.unten && p5.eng > 0.15 && pS.heil && pS.zahl === SP.ENEMIES.parrot.kropf.max);
+
+      /* ---------- Cuckoo ---------- */
+      const uhr = function (drunter) {
+        const D = start(), S = D.S, e = stell(D, 'cuckoo', 200, 160), hurt = sys.hurt; let n = 0, zitter = 0, vor = 0, zu = 0, offen = 0, weit = 0, wach = true;
+        sys.hurt = function (d, o) { if (o && o.wer === 'Cuckoo') n++; hurt.apply(null, arguments); };
+        try {
+          lauf(D, 5.5, function (S) {
+            const U = e.uhr; S.p.x = S.p.tx = drunter ? e.x : e.x + 40; S.p.y = S.p.ty = e.y + 130; if (!U) return; if (U.bereit > 0) zitter += 1 / 60; if (U.raus > 0 && !vor) vor = zitter; weit = Math.max(weit, U.lang * e.def.feder.weit * e.z);
+            const hp = e.hp; sys.damage(e, 1, false); if (e.hp < hp) offen++; else zu++; if ((e.hp < hp) !== (U.lang > 0.05)) wach = false; S.p.inv = 0; S.p.hull = S.st.hull;
+          });
+        } finally { sys.hurt = hurt; }
+        return { n: n, vor: vor, offen: offen / 60, zu: zu / 60, weit: weit, wach: wach };
+      };
+      const u1 = uhr(true), u0 = uhr(false);
+      ok('T Cuckoo: zittert ' + u1.vor.toFixed(2) + ' s, dann schnellt der Kuckuck ' + u1.weit.toFixed(0) + ' weit gerade nach unten, trifft je Stoß einmal, daneben nie; verwundbar nur solange er draußen ist (' + u1.offen.toFixed(1) + ' s) ' + [u1.n, u0.n], u1.n >= 1 && u1.n <= 2 && u0.n === 0 && u1.vor > 0.4 && u1.wach && u1.zu > u1.offen && u1.offen > 1);
     } finally { SP.rng = rng; V.H = hv; G.stop(); SP.importSave(keep); SP.saveReadonly = ro; }
   });
 })();

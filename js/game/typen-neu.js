@@ -2,7 +2,8 @@
      Puffer   bläst sich nach dem erlittenen Schaden auf (e.luft), lässt die Luft wieder ab und zerplatzt in einen Stachelring, der alle trifft
      Dangler  seilt sich ab, pendelt und spuckt Netze; ist der Faden ab, fällt sie harmlos durchs Bild und reißt andere mit
      Angler   lauert im Dunkeln hinter einer falschen Münze und beißt zu, wenn jemand sie holen will
-     Parrot   schluckt mit offenem Schnabel jeden Schuss und spuckt danach genau so viele zurück */
+     Parrot   schluckt mit offenem Schnabel jeden Schuss und spuckt danach genau so viele zurück
+     Cuckoo   rückt im Takt vor, gepanzert; bei jedem vierten Schlag schnellt der Kuckuck an seiner Feder nach unten */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, TAU = Math.PI * 2;
@@ -151,5 +152,35 @@
     const K = e.kropf; if (!K || K.art !== 'offen') return d;
     if (K.frei >= 1 && K.n < e.def.kropf.max) { K.frei--; K.n++; K.gulp = 1; if (K.n % 2) SP.audio.play('shotOrb', { vol: 0.6, k: 0.9 + 0.1 * K.n }); }
     return 0;
+  };
+
+  /* ---------- Cuckoo ---------- */
+  /* e.uhr: n = Schlag, i = der wievielte von vieren, k = Fortschritt des Schritts · lang = Feder ausgefahren 0..1, v = ihr Tempo, raus = noch so lange draußen · bereit = Zittern vorher 0..1 · traf = dieser Stoß hat schon getroffen */
+  function schlag(u) {   // Nummer des Schlags und Rest bis zum nächsten
+    const m = sys.takt(), z = m ? m.per / 4 : u.takt, v = m ? m.per - m.t : 0; return m ? { n: m.n * 4 + Math.floor(v / z + 1e-6), rest: z - v % z } : { n: Math.floor(G.S.t / z), rest: z - G.S.t % z };
+  }
+  G.AI.cuckoo = function (e, dt, d) {
+    const q = d.uhr, f = d.feder, z = schlag(q), S = G.S, U = e.uhr || (e.uhr = { n: z.n, n0: z.n + (SP.rng() < 0.5 ? 1 : 0), i: 0, k: 1, vx: e.x, vy: e.y, zx: e.x, zy: Math.max(e.y, 34), s: e.x < W / 2 ? 1 : -1, lang: 0, v: 0, raus: 0, bereit: 0, traf: false });
+    if (e.t <= dt * 1.5) { U.vy = e.y; U.k = 0; }
+    if (U.n !== z.n) {
+      U.n = z.n; U.i = (z.n - U.n0 + 8) % 4;
+      if (U.i === 3 && darf(e) && e.y > 30 && e.y < V.H * 0.6) { U.raus = f.drin; U.traf = false; SP.audio.play('split', { vol: 1 }); }
+      else if (U.raus <= 0) { U.vx = e.x; U.vy = e.y; U.k = 0; U.s = -U.s; U.zx = cap(e.x + U.s * 12, 26, W - 26); U.zy = e.y + q.schritt * (e.t > 18 ? 2 : 1); SP.audio.play('click', { vol: 0.5, k: 0.6 }); }
+    }
+    if (U.k < 1) { U.k = Math.min(1, U.k + dt / 0.5); const k = U.k * U.k * (3 - 2 * U.k); e.x = U.vx + (U.zx - U.vx) * k; e.y = U.vy + (U.zy - U.vy) * k; }
+    const an = sys.ansage(e, f.vor); U.bereit = U.raus <= 0 && U.i === 2 && z.rest < an && e.y > 0 && e.y < V.H * 0.6 ? 1 - z.rest / an : 0;
+    /* Feder: schnellt hinaus und wippt, zieht ihn gemächlich zurück */
+    if (U.raus > 0) { U.raus -= dt; U.v += ((1 - U.lang) * 700 - U.v * 21) * dt; U.lang += U.v * dt; if (U.raus <= 0) { U.v = 0; SP.audio.play('remove', { vol: 0.5 }); } }
+    else U.lang = Math.max(0, U.lang - dt / 0.4);
+    const da = U.lang > 0.05, l = [[0, 0, 19]]; e.block = !da;
+    if (da) { const w = U.lang * f.weit; l.push([0, 14 + w, f.r]); for (let y = 24; y < w; y += 12) l.push([0, y, 4]); }
+    sys.setHits(e, l); e.all = [[0, 0, 19 * e.z]];   // Zusammenstoß gibt es nur mit dem Häuschen; der Kuckuck hat seine eigene Regel
+  };
+  SP.ENEMIES.cuckoo.nah = function (e, dt) {
+    const S = G.S, p = S.p, U = e.uhr, f = e.def.feder; if (e.y > V.H + 50) { e.dead = e.gone = true; return; }
+    sys.rammen(e, dt); if (e.dead || !U || U.traf || U.raus <= 0 || p.dead || S.over) return;
+    const y = e.y + (14 + U.lang * f.weit) * e.z, r = f.r * e.z + 9 * SP.SIZE.ship, x = p.x - e.x, oben = e.y + 20 * e.z;
+    if (Math.abs(x) > r || p.y < oben || p.y > y + r || (p.y > y && x * x + (p.y - y) * (p.y - y) > r * r)) return;
+    U.traf = true; sys.hurt(f.dmg * S.L.dmgMul, { wer: e.def.name, hit: f.hit }, x < 0 ? -0.5 : 0.5, 1);
   };
 })();

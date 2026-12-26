@@ -187,4 +187,49 @@
     for (let s = -1; s <= 1; s += 2) auge(c, e, s * 11, -9 - 1.5 * a, 4.3 + 0.9 * a, 2.1 - 0.7 * a, blinzelt && !a ? 1 : kaut ? 0.62 : trauer ? 0.45 : 0.18 * (1 - a), kaut ? 0.4 : trauer ? -0.45 : 0.15, PO, 0);
     c.restore();
   };
+
+  /* ---------- Cuckoo: Kuckucksuhr mit Gesicht im Zifferblatt; hinter dem Türchen sitzt der Kuckuck auf einer Feder ---------- */
+  const CU = SP.ENEMIES.cuckoo.color, CD = '#ff6f5a', CV = '#5cc4ff';
+  gfx.SHAPES.cuckoo = art.mir([0, 19, 16, 19, 16, -4, 22, -7, 0, -28]); MAP.cuckoo = 'zersplittern';
+  art.part('cuckoo-h', 25, 31, function (c) {
+    art.body(c, art.mir([0, 19, 16, 19, 16, -8, 0, -22]), CU, [[[0, 19, 16, 19, 16, 8, 0, 8], 0.6], [[16, 8, 16, -8, 0, -22, 0, 8], 0.8]], [[0, 8, 16, 8], [11, 8, 11, 19]], { lw: 1.6 });
+    art.body(c, art.mir([0, -28, 23, -8, 20, -2.5, 0, -19]), CD, [[[0, -28, 23, -8, 20, -2.5, 0, -19], 0.85]], [[8, -21, 6, -14], [16, -14, 13, -8]], { lw: 1.6 });
+    c.fillStyle = '#2a1410'; c.beginPath(); c.arc(0, -5, 12.6, 0, TAU); c.fill(); c.strokeStyle = '#fff2dc'; c.lineWidth = 1.7; c.stroke();
+    c.lineWidth = 1.2; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, q = i % 3 ? 11 : 9.8; c.beginPath(); c.moveTo(Math.cos(a) * q, -5 + Math.sin(a) * q); c.lineTo(Math.cos(a) * 11.8, -5 + Math.sin(a) * 11.8); c.stroke(); }
+  });
+  art.part('cuckoo-t', 5, 6, function (c) { art.body(c, [-3.6, -4.8, 3.6, -4.8, 3.6, 4.8, -3.6, 4.8], CD, [[[-3.6, -4.8, 3.6, -4.8, 3.6, 4.8], 0.5]], null, { mirror: false, lw: 1.1 }); });   // Türflügel
+  art.part('cuckoo-p', 6, 17, function (c) { c.strokeStyle = CU; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, -15); c.lineTo(0, 9); c.stroke(); c.fillStyle = tone('#fff2dc', 0.8); c.beginPath(); c.arc(0, 11, 4.4, 0, TAU); c.fill(); c.strokeStyle = '#fff2dc'; c.lineWidth = 1.3; c.stroke(); });   // Pendel
+  art.part('cuckoo-v', 15, 15, function (c) {   // Kuckuck: Kopf mit Schopf, Schnabel kommt darüber
+    art.body(c, art.mir([0, 9.6, 6, 8, 9.6, 2, 8.6, -5, 4, -9, 2.4, -13.5, 0, -9.6]), CV, [[[0, 9.6, 6, 8, 9.6, 2, 0, 0], 0.8, '#e6f6ff'], [[9.6, 2, 8.6, -5, 4, -9, 0, -9.6, 0, 0], 0.5]], null, { lw: 1.5 });
+  });
+  E.cuckoo = function (c, e, t, fl) {
+    const S = SP.game.S, U = e.uhr || { n: 0, i: 0, k: 1, lang: 0, bereit: 0, raus: 0, s: 1 }, f = e.def.feder, b = U.bereit, da = U.lang > 0.05, auf = da ? 1 : 0.42 * b, takt = U.k < 1 ? Math.sin(U.k * Math.PI) : 0;
+    const zi = b * 1.3 * Math.sin(t * 71), kipp = U.s * 0.16 * takt + b * 0.05 * Math.sin(t * 53);
+    c.save(); c.translate(zi, da ? -3 * Math.min(1, Math.max(0, U.raus - 1.1) * 4) : -3 * takt); c.rotate(kipp);
+    const pw = 0.5 * Math.cos(t * (b ? 14 : 3.14)); art.put(c, 'cuckoo-p', -Math.sin(pw) * 15, 18 + Math.cos(pw) * 13, pw, 1, 1, fl);
+    art.put(c, 'cuckoo-h', 0, 0, 0, 1, 1, fl);
+    /* Türchen */
+    c.fillStyle = '#0a0610'; c.beginPath(); c.rect(-7.4, 8.6, 14.8, 10); c.fill();
+    if (b > 0.15 && !da) { c.fillStyle = '#ffffff'; for (let s = -1; s <= 1; s += 2) { c.beginPath(); c.arc(s * 2.1, 13.4, 1.35, 0, TAU); c.fill(); } }   // im Spalt wartet schon einer
+    for (let s = -1; s <= 1; s += 2) art.put(c, 'cuckoo-t', s * (3.7 + 4.6 * auf), 13.6, 0, s * (1 - 0.62 * auf), 1, fl);
+    /* Gesicht im Zifferblatt: döst, reißt die Augen auf, kneift sie zu, wenn er hinausschießt. Die Zeiger springen auf zwölf */
+    const zw = Math.max(b, da ? 1 : 0), w1 = (1 - zw) * (e.t * 0.5 + e.x0) % TAU, w2 = (1 - zw) * ((U.n % 12) / 12 * TAU);
+    c.strokeStyle = '#ffd36a'; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 1.7; c.beginPath(); c.moveTo(0, -4); c.lineTo(Math.sin(w2) * 5.5, -4 - Math.cos(w2) * 5.5); c.moveTo(0, -4); c.lineTo(Math.sin(w1) * 9, -4 - Math.cos(w1) * 9); c.stroke();
+    if (da) { c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); for (let s = -1; s <= 1; s += 2) { c.moveTo(s * 8.6, -10.4); c.lineTo(s * 3.6, -7.4); c.lineTo(s * 8.6, -4.6); } c.stroke(); }
+    else for (let s = -1; s <= 1; s += 2) auge(c, e, s * 5.4, -7.4, 4.5 + 0.6 * b, 2.1 - 0.9 * b, 0.42 * (1 - b), -0.1, CU, 0);
+    c.strokeStyle = '#fff2dc'; c.lineWidth = 1.5; c.beginPath(); if (da) { c.moveTo(-3.6, 2.2); c.lineTo(-1.2, 0.8); c.lineTo(1.2, 2.2); c.lineTo(3.6, 0.8); } else if (b > 0.3) c.arc(0, 1.8, 1.7, 0, TAU); else c.arc(0, -1, 3.2, 0.35, Math.PI - 0.35); c.stroke();
+    if (e.block && e.blockT > S.t) { c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.globalAlpha = 0.9; c.beginPath(); c.moveTo(0, -28); c.lineTo(23, -8); c.lineTo(16, -3); c.lineTo(16, 19); c.lineTo(-16, 19); c.lineTo(-16, -3); c.lineTo(-23, -8); c.closePath(); c.stroke(); c.globalAlpha = 1; }   // prallt ab
+    c.restore();
+    if (!da) return;
+    /* Feder und Kuckuck */
+    const y1 = 14 + U.lang * f.weit, n = 14, wipp = U.raus > 0 ? cap(U.v * 0.05, -1, 1) : 0, sx = 2.5 * Math.sin(t * 9) * (U.raus > 0 ? 1 : 0.3);
+    c.strokeStyle = '#dfe8ff'; c.lineWidth = 1.7; c.lineJoin = 'round'; c.beginPath(); c.moveTo(0, 14); for (let i = 1; i < n; i++) c.lineTo((i % 2 ? 4.4 : -4.4) + sx * i / n, 14 + (y1 - 22) * i / n); c.lineTo(sx, y1 - 8); c.stroke();
+    c.save(); c.translate(sx, y1); c.rotate(0.12 * Math.sin(t * 13)); c.scale(1 - 0.12 * wipp, 1 + 0.18 * wipp);
+    for (let s = -1; s <= 1; s += 2) art.put(c, 'puffer-f', s * 12, -1, s * 0.7 * Math.sin(t * 24), s * 0.8, 0.8, fl);
+    art.put(c, 'cuckoo-v', 0, 0, 0, 1.12, 1.12, fl);
+    const ruft = U.raus > 0 ? 0.55 + 0.45 * Math.sin(t * 19) : 0.1;
+    c.fillStyle = '#ffb070'; c.strokeStyle = '#3a1408'; c.lineWidth = 0.9; for (let s = -1; s <= 1; s += 2) { c.beginPath(); c.moveTo(s * 0.6, 3); c.lineTo(s * 4.2, 4); c.lineTo(s * (1 + 4 * ruft), 13); c.closePath(); c.fill(); c.stroke(); }
+    for (let s = -1; s <= 1; s += 2) { c.fillStyle = DUNKEL; c.beginPath(); c.arc(s * 4.6, -2.6, 4.7, 0, TAU); c.fill(); c.fillStyle = WEISS; c.beginPath(); c.arc(s * 4.6, -2.6, 4, 0, TAU); c.fill(); c.fillStyle = DUNKEL; c.beginPath(); c.arc(s * 4.6 - s * 1.6 + 0.5 * Math.sin(t * 17), -1.4 + 0.5 * Math.cos(t * 17), 1.6, 0, TAU); c.fill(); }   // schielt
+    c.restore();
+  };
 })();
