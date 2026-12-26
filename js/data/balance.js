@@ -29,11 +29,11 @@
   /* Tempo und Wendigkeit wachsen immer flacher: Aus dem Zuwachs r von Geräten und Attribut zusammen (0,5 = + 50 %) wird r × m / (m + r).
      Die ersten Stufen bleiben fast voll erhalten, mehr als + m erreicht kein Schiff (BALANCE.md 19). 0 = ohne Abflachung. */
   SP.FLACH = { speed: 0.85, agile: 1.8 };
-  /* Ziehen mit dem Finger: Das Schiff fliegt höchstens so viel Mal sein Tempo (Tasten: 1,4). Kleine Sprünge, je nach Schiff bis rund 30 bis 40 Einheiten, erreichen diese Grenze nie und
+  /* Ziehen mit dem Finger: Das Schiff fliegt höchstens so viel Mal sein Tempo (Tasten ebenso). Kleine Sprünge, je nach Schiff bis rund 30 bis 40 Einheiten, erreichen diese Grenze nie und
      bleiben gleich direkt; nur weite, schnelle Sprünge dauern bei kleinerem Wert länger. Hier nachstellen, wenn sich das Schiff zu schnell oder zu träge anfühlt. */
-  SP.ZIEHEN = 1.5;   // 1,8 war dem Auftraggeber noch zu schnell (BALANCE.md 27.1)
+  SP.ZIEHEN = 1.4;   // Vorgabe vom 26.12.2026: mit dem Finger genauso schnell wie mit den Tasten, beide lesen diesen Wert (vorher 1,5; BALANCE.md 27.1)
   /* So weit wandert das Schiff je Einheit Fingerweg (js/game/core.js, js/game/range.js): 1 = es bleibt genau unter dem Finger. Über 1 macht ein kurzer Wisch das Schiff schneller als den Daumen. */
-  SP.FINGER = 1.3;   // kürzere Daumenwege (Wunsch des Auftraggebers); das Höchsttempo des Schiffs begrenzt weiter allein SP.ZIEHEN
+  SP.FINGER = 1.43;   // kürzere Daumenwege (Wunsch des Auftraggebers); das Höchsttempo des Schiffs begrenzt weiter allein SP.ZIEHEN
   SP.attrCost = function (lvl) { return [500, 900, 1500, 2500, 4200, 7000, 12000, 20000, 35000, 60000, 100000][lvl]; };   // die elfte nur mit ATTR_PLUS; 500 × 1,7^Stufe, gerundet (WIRTSCHAFT.md 2.5)
   /* Rundung berechneter Preise: unter 10 000 auf 100, unter 100 000 auf 1 000, unter 1 Mio auf 5 000, darüber auf 50 000. */
   SP.roundPrice = function (n) { const s = n < 1e4 ? 100 : n < 1e5 ? 1000 : n < 1e6 ? 5000 : 50000; return Math.round(n / s + 1e-9) * s; };
