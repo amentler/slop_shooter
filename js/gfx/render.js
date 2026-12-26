@@ -27,9 +27,10 @@
     const fw = gfx.fixed ? gfx.fixed[0] : vw, fh = gfx.fixed ? gfx.fixed[1] : vh;
     V.H = Math.max(600, Math.min(860, Math.round(W * fh / fw)));
     V.cssScale = Math.min(vw / W, vh / V.H);
-    /* Waffenknöpfe unten: Größe nach Bühnenbreite; das Schiff bleibt oberhalb (bot = Höhe des Knopfstreifens in Spieleinheiten) */
+    /* Waffenknöpfe unten: Größe und Plätze nach der Bühnenbreite V.knopf (js/ui/hud.js); das Schiff bleibt über der untersten Reihe (bot = Höhe
+       dieses Streifens in Spieleinheiten, eine Spielregel: Sie hängt nicht an der gezeichneten Größe der Knöpfe) */
     const button = function (scale) { return Math.max(38, Math.min(60, Math.floor(W * scale * 0.125))); }, fs = gfx.fixed ? Math.min(fw / W, fh / V.H) : V.cssScale;
-    stage.style.setProperty('--wb', Math.max(44, button(V.cssScale)) + 'px'); V.bot = Math.max(28, Math.round((button(fs) + 26) / fs));
+    V.knopf = Math.floor(W * V.cssScale); V.bot = Math.max(28, Math.round((button(fs) + 26) / fs));
     stage.style.width = Math.floor(W * V.cssScale) + 'px';
     stage.style.height = Math.floor(V.H * V.cssScale) + 'px'; gfx.knopfblock();
     const q = gfx.quality.stufe(), dpr = Math.min(window.devicePixelRatio || 1, q.dichte, q.punkte / V.cssScale);
