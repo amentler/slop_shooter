@@ -28,7 +28,7 @@ Sie gelten für jede Aufgabe. Was sich als Textsuche prüfen lässt, prüft `too
 
 - **V7** `localStorage` fasst nur die Ablage an: `SP.ablage` in `js/model/bericht.js` (2.11). Altfälle sind `js/model/save.js`, `js/model/kampagne.js` und `js/model/endlos.js`. (`ablage`)
 - **V8** Ein neues Feld kommt über `SP.savePart` in der Modell-Datei seines Themas; `fresh` und `bauen` in `js/model/save.js` bekommen keine Felder mehr. Wer alte Daten umrechnet, führt in seinem Abschnitt einen eigenen Zähler; `v` wird nicht mehr erhöht.
-- **V9** Was im Spielstand steht, wird nie umbenannt oder neu vergeben: Feldnamen, Kennungen von Waffen, Schiffen, Missionen, Geräten und Achievements, die Reihenfolge von `SP.BASE_ORDER`. Ersatz nur über `SP.migrateKey`. Dafür gibt es noch keine maschinelle Prüfung.
+- **V9** Was im Spielstand steht, wird nie umbenannt oder neu vergeben: Feldnamen, Kennungen von Waffen, Schiffen, Missionen, Geräten und Achievements, die Reihenfolge von `SP.BAU`. Ersatz nur über `SP.migrateKey`. Dafür gibt es noch keine maschinelle Prüfung.
 - **V10** Geschrieben wird nur über `SP.persist` (in Handlungen über `SP.commit`); ob es gelang, sagt `SP.gespeichert`. Spielstände von Spielern werden nie eingecheckt, Prüfdaten sind künstlich erzeugt.
 
 **Texte**
