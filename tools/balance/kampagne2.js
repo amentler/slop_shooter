@@ -2,12 +2,16 @@
      szenarien.ps1 -query "?m=k2&flug=zitadelle:m4-knapp,zitadelle:m4-passend"
    flug = Kennung der Mission : Szenario, dessen Ausrüstung gilt (m4-… = Stufe 4 usw.). Dazu &seeds=1,2,3 · &max=6 · &pilot=4 wie in szenarien.js (das sind die Vorgaben).
    Pilot 6 ist geeicht am Auftraggeber (BALANCE.md 21) und gilt für die Richtwerte; Pilot 4 fliegt Mission 1 und 2 als Neuling (Feld lern in bal.js). Einbruch = tiefster Stand von Hülle und Schild, 100 = zerstört.
-   Versuche = Flüge bis zum Sieg, mit der Verstärkung nach Niederlagen wie im Spiel. Etappen = Niederlagen je Etappe. ez-morgenstern fliegt immer die Leihmaschine (Szenario beliebig).
+   &treff=0.8: Am Boss zählt nur dieser Anteil des Schadens, wie bei einem Menschen, der öfter danebenschießt (geeicht in BALANCE.md 35).
+   &kanone=0: Wer die Aufladewaffe nie auslöst. Mission 1 fliegt immer mit der Startausrüstung (SP.START_GEAR), gleich welches Szenario angegeben ist.
+   abgeschossen % = Anteil der Gegner in den Siegen, der nicht entkommt. Versuche = Flüge bis zum Sieg, mit der Verstärkung nach Niederlagen wie im Spiel. Etappen = Niederlagen je Etappe. ez-morgenstern fliegt immer die Leihmaschine (Szenario beliebig).
    Die Regel des Echos kennt der Messpilot selbst (js/game/echo.js), die von Schleichflug und Kernschmelze lernt er hier. */
 (function () {
   'use strict';
   window.BALMODI.k2 = function (T) {
-    const SP = T.SP, Z = window.SZTEILE, f0 = Z.f0, f1 = Z.f1, z = [['Mission', 'Ausrüstung', 'Kraft', 'Schaden/s', 'Leben', 'Versuche', 'je Reihe', 'verloren je Etappe', 'Einbruch %', 'Treffer/min', 'Boss s', 'Wächter s', 'Sieg s', 'Münzen Tsd', 'heiß %', 'leer %', 'Resistenz', 'abgehalten %']];
+    const SP = T.SP, Z = window.SZTEILE, f0 = Z.f0, f1 = Z.f1, z = [['Mission', 'Ausrüstung', 'Kraft', 'Schaden/s', 'Leben', 'Versuche', 'je Reihe', 'verloren je Etappe', 'Einbruch %', 'Treffer/min', 'Boss s', 'Wächter s', 'Sieg s', 'Münzen Tsd', 'heiß %', 'leer %', 'Resistenz', 'abgehalten %', 'abgeschossen %']];
+    const treff = +(T.q.get('treff') || 1); if (treff < 1) Object.keys(SP.BOSSES).forEach(function (b) { const d = SP.BOSSES[b]; if (!d.treffer) d.treffer = function (e, x) { return x * treff; }; });
+    if (T.q.get('kanone') === '0') { const upd = SP.game.sys.bossCheck; SP.game.sys.bossCheck = function () { SP.game.S.weapons.forEach(function (w) { if (w.charge) { w.ready = false; w.fireT = 9; } }); return upd.apply(this, arguments); }; }
     Z.oeffnen(SP); const X = Z.mitlesen(T.win, SP);
     const res = { stoff: '', ab: 0, dm: 0 }, mEnde = SP.game.sys.mEnde;   // Resistenz des Bosses: Stoff und Anteil des abgehaltenen Schadens am Schaden, der den Boss erreichen sollte
     SP.game.sys.mEnde = function () { const v = mEnde.apply(this, arguments); if (v && v.res) { res.stoff = v.res[0]; v.teile.forEach(function (a) { if (a.art === 'boss') { res.ab += a.rs || 0; res.dm += (a.dm || 0) + (a.ds || 0); } }); } return v; };
@@ -15,12 +19,12 @@
     SP.game.sys.hurt = function (d, o) { const S = SP.game.S, p = S.p, a = p.hull + p.shield; hurt.apply(this, arguments); const x = a - p.hull - p.shield, k = S.stage + (S.boss ? 'B' : S.guard ? 'W' : '') + ' ' + (o && o.wer || S.wer || '?'); if (x > 0) wer[k] = (wer[k] || 0) + x; };
     const fall = SP.EINSAETZE.filter(function (e) { return e.id === 'ez-morgenstern'; })[0]; fall.karte = Object.assign({}, SP.MISSION['ez-morgenstern'], { leih: undefined, stages: undefined });
     T.list('flug', 'zitadelle:m4-passend').forEach(function (q) {
-      const p = q.split(':'), s = p[0] === 'ez-morgenstern' ? Object.assign({}, fall, { m: SP.missionIdx(p[0]) }) : Object.assign({}, SP.szenario.von(p[1]), { m: SP.missionIdx(p[0]) });
+      const p = q.split(':'), s = p[0] === 'ez-morgenstern' ? Object.assign({}, fall, { m: SP.missionIdx(p[0]) }) : Object.assign({}, SP.szenario.von(p[0] === 'truemmer' ? 'm1-knapp' : p[1]), { m: SP.missionIdx(p[0]) });
       regeln(SP);
       Object.keys(wer).forEach(function (k) { delete wer[k]; }); res.stoff = ''; res.ab = res.dm = 0;
       const R = Z.messen(T, s, X); SP.szenario.laden(s); const w = Z.werte(SP), sieg = R.etappen.map(function (E) { return E.t / Math.max(1, E.n); }).reduce(function (a, b) { return a + b; }, 0);
       { const l = Object.keys(wer).sort(function (a, b) { return wer[b] - wer[a]; }), g = l.reduce(function (a, k) { return a + wer[k]; }, 0); T.log(q + ': ' + l.slice(0, 9).map(function (k) { return k + ' ' + f0(100 * wer[k] / g); }).join(' · ')); }
-      z.push([p[0], p[1], f0(Math.sqrt(w.dps * w.hp)), f0(w.dps), f0(w.hp), (R.offen ? '>' : '') + f1(Z.mittel(R.versuche)), R.versuche.join(' '), R.etappen.map(function (E) { return E.tot + '/' + E.n; }).join(' '), f0(Z.mittel(R.verlust)), f1(60 * R.hits / R.t), f0(Z.mittel(R.boss)), f0(Z.mittel(R.waechter)), f0(sieg), f1(Z.mittel(R.geld) / 1000), f0(100 * R.hot / R.t), f0(100 * R.leer / R.t), res.stoff || '–', res.dm + res.ab > 0 ? f0(100 * res.ab / (res.dm + res.ab)) : '–']);
+      z.push([p[0], p[1], f0(Math.sqrt(w.dps * w.hp)), f0(w.dps), f0(w.hp), (R.offen ? '>' : '') + f1(Z.mittel(R.versuche)), R.versuche.join(' '), R.etappen.map(function (E) { return E.tot + '/' + E.n; }).join(' '), f0(Z.mittel(R.verlust)), f1(60 * R.hits / R.t), f0(Z.mittel(R.boss)), f0(Z.mittel(R.waechter)), f0(sieg), f1(Z.mittel(R.geld) / 1000), f0(100 * R.hot / R.t), f0(100 * R.leer / R.t), res.stoff || '–', res.dm + res.ab > 0 ? f0(100 * res.ab / (res.dm + res.ab)) : '–', R.da ? f0(100 * R.weg / R.da) : '–']);
     });
     T.log(''); T.log('Pilot ' + (+(T.q.get('pilot') || 4)) + (T.q.get('pilot') ? '' : ' (Vorgabe, weil &pilot fehlt; die Tabellen in BALANCE.md 30 gelten für Pilot 6)') + ' · Reihen ' + T.list('seeds', '1,2,3').join(' ') + ' · höchstens ' + (+(T.q.get('max') || 6)) + ' Niederlagen'); Z.tabelle(T, z); return 'k2';
   };

@@ -86,7 +86,7 @@ Nähe, Funkenschlag mittlere Nähe. Sie feuern dauernd und heizen dauernd – ab
 
 | Formgeber | Kennung | Macht aus einem Stoff | Allein heißt er … und tut | Profil St. 1 (V) | Zielart | Preis | ab | Farbe |
 |---|---|---|---|---|---|---|---|---|
-| **Energieblase** | `blase` (bleibt) | eine **Kugel**: groß, langsam, platzt beim Treffer (Radius 24), kann Nutzlast tragen | **Energieblase** – die Startwaffe. Ein Treffer zerstört in Mission 1 fast alles, die Dicken brauchen 2–3. | 37 × 1,11/s = 41 DPS, Tempo ×0,65, Hitze 5,1 (Profil der bisherigen Pistole) | Geschick | 500 | Start | Goldgelb `#ffe066` (übernimmt die Pistolenfarbe; Blau wird frei für Wasser) |
+| **Energieblase** | `blase` (bleibt) | eine **Kugel**: groß, langsam, platzt beim Treffer (Radius 24), kann Nutzlast tragen | **Energieblase** – bis zum 26.12.2026 die Startwaffe; seither beginnt man mit Schnellfeuer und Kanone (`SP.START_GEAR`, BALANCE.md 35). Ein Treffer zerstört in Mission 1 fast alles, die Dicken brauchen 2–3. | 37 × 1,11/s = 41 DPS, Tempo ×0,65, Hitze 5,1 (Profil der bisherigen Pistole) | Geschick | 500 | Start | Goldgelb `#ffe066` (übernimmt die Pistolenfarbe; Blau wird frei für Wasser) |
 | **Energiestrahl** | `strahl` (neu) | einen **Strahl**: trifft sofort, solange man in der Spalte steht | **Energiestrahl**: Dauerstrahl bis 60 % der Feldhöhe, endet am ersten Ziel. | 12,5 × 3 = 38 DPS, Hitze 9,0 (Profil des bisherigen Lasers) | Geschick | 1 500 | nach M1 | Türkis `#3de0ff` |
 | **Schnellfeuer** | `kanone` (bleibt) | einen **Geschosshagel**: klein, schnell, viele Treffer – trägt Zustände am schnellsten auf | **Schnellfeuer**: wie heute. | 6,2 × 5,7 = 35 DPS, Hitze 9,7 | Geschick | 1 200 | Start | Bernstein `#ffa126` |
 
@@ -125,7 +125,7 @@ dringt durch Schilde.
 | Heute | Künftig |
 |---|---|
 | Pistole | **entfällt**; die Energieblase übernimmt Rolle, Profil und Farbe. Alte Pistolen werden Energieblasen gleicher Stufe. |
-| Energieblase | Formgeber, **Startwaffe** (1 Stück Stufe 1 im ersten Waffenplatz). Ist jetzt Fusionszutat. |
+| Energieblase | Formgeber, bis 26.12.2026 **Startwaffe** (1 Stück Stufe 1 im ersten Waffenplatz). Ist jetzt Fusionszutat. |
 | Schnellfeuer | Formgeber „Geschosshagel" – macht aus einem Stoff kleine, schnelle Geschosse (bisher Wirkung). |
 | Laser | wird **Ergebnis**: Licht + Energiestrahl. Die Kennung `laser` bleibt als Rezeptkennung gültig. |
 | Flammenwerfer | ist der rohe Stoff Feuer; Name und Verhalten bleiben. |
@@ -184,7 +184,7 @@ Jede Zelle: **Name** – Wirkung. Die Logik ist immer dieselbe: Handschrift des 
 
 | Stoff | roh | + Energieblase (Kugel) | + Energiestrahl | + Schnellfeuer (Hagel) | roh + Kanone (Entladung) |
 |---|---|---|---|---|---|
-| *Energie* (kein Stoff) | – | **Energieblase** – Startwaffe | **Energiestrahl** – kurz, endet am ersten Ziel | **Schnellfeuer** | **Kanone** – ein großes Geschoss |
+| *Energie* (kein Stoff) | – | **Energieblase** | **Energiestrahl** – kurz, endet am ersten Ziel | **Schnellfeuer** – Startwaffe | **Kanone** – ein großes Geschoss, zweite Startwaffe: schießt als einziger Formgeber auch allein brauchbar |
 | **Licht** | Streulicht – alle im Bild, minimal | **Photonengeschoss** – doppelt so schnell, durchdringt alle, Treffer ×0,75 | **Laser** – volle Feldhöhe, durchdringt alle, ×0,8 | **Lichtnadeln** – sehr schnelle Nadeln, Durchschlag 2 | **Blendblitz Ü** – alle Gegner im Bild: kräftiger Schaden und 2,5 s geblendet. Die schwächste Waffe wird zur bildweiten Entladung. |
 | **Feuer** | Flammenwerfer | **Sprengkopf** – explodiert (Radius 70) und zündet | **Feuerstrahl** – mittlere Reichweite, Brand stapelt sich schnell auf allem Berührten | **Brandgeschosse** – jeder Treffer zündet nach | **Feuerstoß** – Flammenwalze vom Schiff nach vorn |
 | **Eis** | Frosthauch | **Frostkugel** – zweiter Treffer friert ein; Gefrorenes nimmt von Kugeln ×1,5 | **Eisstrahl** – friert sein Ziel nach 1 s ein | **Eisnadeln** – schnellster Kälteaufbau, wenig Schaden | **Kältestoß** – Ring vom Schiff: friert alles im Radius 2 s ein, bremst Gegnergeschosse darin um die Hälfte |

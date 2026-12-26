@@ -11,7 +11,7 @@
     s.recipes = {}; ids.filter(function (id) { return SP.recipeOf(id); }).forEach(function (id) { s.recipes[id] = 1; });
     s.gear = {}; Object.keys(SP.ITEMS).forEach(function (id) { s.gear[SP.gearKey(id, SP.EQ_MAX_LVL)] = 12; });
     s.ups = { rate: 12, crit: 12 }; s.credits = 1e6;
-    UI.bench.set(null, null);
+    s.slots = s.slots.map(function () { return null; }); UI.bench.set(null, null);
     const shop = function (v) { UI.bench.shop(v); return UI.bench.shopHtml('narrow', UI.lager.shop, UI.gear.shop); };
     const VIEWS = { Lager: ['p-lager', UI.lager.html], Geräte: ['p-lager', UI.gear.lager], Kaufen: ['p-haendler', function () { return shop('waffen'); }], Gerätekauf: ['p-haendler', function () { return shop('geraete'); }],
       Rezepte: ['p-haendler', function () { return shop('meine'); }], Werkbank: ['p-haendler', function () { return shop('bank'); }], Verkauf: ['p-haendler', function () { return shop('verkauf'); }],

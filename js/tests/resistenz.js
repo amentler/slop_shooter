@@ -77,7 +77,7 @@
     /* Missionsvorschau */
     G.stop(); SP.resetSave(); SP.save.unlocked = SP.LEVELS.length; SP.LEVELS.slice(0, 3).forEach(function (l) { SP.save.completed[l.id] = true; });   // gewählt ist dann die Zitadelle
     const v0 = X.vorschau(0), v9 = X.vorschau(SP.LEVELS.length - 1), aus = ['schleich', 'ez-morgenstern', 'kernschmelze', 'spiegelbild', 'echo'].every(function (id) { return X.vorschau(SP.missionIdx(id)) === null; }), root = document.createElement('div'); root.innerHTML = SP.ui.views.kampagne(); SP.ui.views.kampagne.after(root); const hin = root.querySelector('.ka-b > .ka-res');
-    ok('RS Missionsvorschau: Hinweis ab Stufe ' + R.abStufe + ' mit dem Stoff des eingebauten Waffensatzes [' + (hin ? hin.textContent : '') + ']', v0 === null && X.vorschau(1) === null && aus && v9 && v9.stoff === 'energie' && hin && hin.textContent === 'BOSS RESISTS ENERGY −40% · MIX WEAPONS' && !!X.vorschau(SP.LEVELS.length));
+    ok('RS Missionsvorschau: Hinweis ab Stufe ' + R.abStufe + ' mit dem Stoff des eingebauten Waffensatzes [' + (hin ? hin.textContent : '') + ']', v0 === null && X.vorschau(1) === null && aus && v9 && v9.stoff === 'kugel' && hin && hin.textContent === 'BOSS RESISTS KINETIC −40% · MIX WEAPONS' && !!X.vorschau(SP.LEVELS.length));
     SP.resetSave();
   });
 })();

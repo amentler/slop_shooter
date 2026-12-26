@@ -790,7 +790,7 @@ Ohne Schiff, Upgrades und Krit, Anfälligkeit 1:
 
 | Waffe | Rechnung | DPS Einzelziel | Kosten | Vergleich heute |
 |---|---|---|---|---|
-| Energieblase 1 (Startwaffe) | 40 × 1,02 | 41 | 1 | Pistole 41 |
+| Energieblase 1 | 40 × 1,02 | 41 | 1 | Pistole 41 |
 | Scharfschützengewehr 1 | × 0,99 × 0,7 | 28 | 1 | 27 |
 | Suchdrohnen 1 | × 0,95 × 0,55 | 21 | 1 | 18 |
 | Sprengkopf 1 | 40 × 1,3 × 0,98 | 51 | 2 | 48 |

@@ -28,9 +28,9 @@ const Q = SP.geldkurve, A = SP.act;
 function saat(a) { SP.zufall.random = function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const wuerfel = function () { return SP.zufall.random(); };
 
-/* Schiffe, die der Spieler auf dem Weg zum Szenario kauft, das letzte fliegt er */
+/* Schiffe, die der Spieler auf dem Weg zum Szenario kauft, das letzte fliegt er. m1-knapp und m1-passend fehlen: Sie sind fest die Startausrüstung (SP.START_GEAR). */
 const WEG = {
-  'm1-knapp': [], 'm1-passend': [], 'm1-stark': ['stilett'],
+  'm1-stark': ['stilett'],
   'm2-knapp': [], 'm2-passend': ['sammler'], 'm2-stark': ['phantom'],
   'm3-knapp': ['phantom'], 'm3-passend': ['igel'], 'm3-stark': ['phantom'],
   'm4-knapp': ['phantom', 'falke'], 'm4-passend': ['phantom', 'tandem'], 'm4-stark': ['phantom', 'dynamo'],

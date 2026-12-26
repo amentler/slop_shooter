@@ -16,7 +16,7 @@
     UI.show('pruefstand'); const a1 = P.an() && SP.saveReadonly && SP.save !== echt && P.jetzt().schiff === 'vanguard' && !!q('.ps');
     A.psSchnell('voll'); let c = P.jetzt(); const st = SP.shipStats(c.schiff);
     const a2 = c.waffen.filter(Boolean).length === SP.SHIPS.vanguard.slots && SP.shipLoadout(st).every(function (w) { return w.lvl === SP.WEAPON_MAX_LVL && w.upRate === SP.WUP_MAX && w.cut > 0; }) && c.punkte[0] === SP.attrMax('vanguard', 'hull') * SP.ATTR_PTS;
-    A.psSchnell('leer'); c = P.jetzt(); const a3 = c.waffen.filter(Boolean).length === 1 && c.punkte.every(function (n) { return n === 0; }) && !c.kuehler.some(Boolean);
+    A.psSchnell('leer'); c = P.jetzt(); const a3 = c.waffen.filter(Boolean).join() === SP.START_GEAR.join() && c.punkte.every(function (n) { return n === 0; }) && !c.kuehler.some(Boolean);
     ok('P Schnellwahl füllt und leert das Schiff', a1 && a2 && a3);
     const alle = Object.keys(SP.SHIPS).every(function (id) { return ['leer', 'mittel', 'voll'].every(function (x) {
       P.setze(P.schnell(P.norm({ schiff: id }), x)); const z = P.jetzt(), s = SP.save;

@@ -2071,6 +2071,7 @@ Der Auftraggeber (Pilot 6) soll Goliath nicht leichter finden. Schaden und Leben
 - **Verstärkung in Mission 1** (`SP.RUN.hilfe.frueh`) schon ab der ersten Niederlage: +70 %, dann +105 %, höchstens +140 %. Ab Mission 2 wie bisher.
 - **Ankündigungen Goliaths** in Mission 1 mit voller Grundzeit statt 80 % (`SP.ANSAGE.neuling`), die Breitseite also 1,3 statt 1,04 s. Lichtbahnen unter den geladenen
   Stückpforten zeigen, wo sie fliegt; die Lücke bleibt dunkel. Den Nutzen der Bahnen kann kein Pilot messen.
+  **Beides seit dem 26.12.2026 zurückgenommen:** Der Auftraggeber fand die Bahnen unnötig; Goliath kündigt wieder überall gleich an (80 %).
 
 Sechzehn Reihen, Versuche und Einbruch (tiefster Stand von Hülle und Schild, 100 = zerstört):
 
@@ -2215,3 +2216,39 @@ etwa gleich oft). Die Treibjagd streut am stärksten: 4,0 in den ersten sechs Re
 
 `tools/balance/szenarien-pilot.json` ist mit diesem Stand neu gemessen (`?m=szpilot`, drei Reihen, 30 Szenarien): Die Datei enthielt noch Szenarien der alten Mission 5 und keine
 für Mission 11.
+
+## 35. Mission 1 mit der Startausrüstung (26.12.2026)
+
+### 35.1 Startwaffen Schnellfeuer und Kanone
+
+Entscheidung des Auftraggebers: Man beginnt mit einem Dauerfeuer und einem Schuss zum Aufladen. Beide Waffen, ihre Knöpfe und ihre Bedienung gab es schon; geändert sind nur
+die Startausrüstung (`SP.START_GEAR`) und die Werte der Kanone, wenn sie allein schießt.
+
+| Waffe, Stufe 1 | Schüsse/s | Schaden je Schuss | Schaden/s rechnerisch |
+|---|---|---|---|
+| vorher: Energieblase | 1,11 | 37 | 43 |
+| Schnellfeuer (unverändert) | 5,7 | 6,2 | 37 |
+| Kanone (vorher 36 Schaden je Schuss) | 0,39 | 100, durchschlägt einen Gegner | 41 |
+
+- **Fusionen bleiben, wie sie waren:** Als Zutat zählen die alten Werte der Kanone (Feld `kern`). Alle Waffen außer der Kanone ergeben auf Stufe 1, 5 und 10 dieselben Prüfsummen.
+- **Hitze:** beide zusammen 14,4 bei 15 Kühlung, der Strom reicht (8,8 von 20).
+- **Alte Stände:** Wer mit der Vanguard nur die Energieblase der Stufe 1 fliegt (daneben höchstens Rohstoff oder Formgeber), bekommt beide Startwaffen eingebaut; das Alte liegt im Lager.
+- **Das erste Paar zum Fusionieren** wird weiter geschenkt: Die beiden Startwaffen miteinander zählen nicht als Paar (`SP.hasPair`).
+
+**Mission 1 wird nur noch mit der echten Startausrüstung gemessen:** `m1-knapp` und `m1-passend` sind beide `SP.START_GEAR`, `?m=k2` nimmt sie für das Trümmerfeld immer, und
+`js/tests/startwaffen.js` vergleicht sie mit einem neuen Spielstand. `m1-stark` bleibt für die Rückkehr mit Geld und taugt nicht zum Austarieren.
+
+**Trefferquote eines Menschen:** `&treff=0.65` lässt am Boss nur 65 % des Schadens zählen, zusätzlich zu dem, was der Messpilot selbst verfehlt. Damit braucht Pilot 6 mit der alten
+Startwaffe rund 130 s für Goliath; der Auftraggeber brauchte 132 s. `&kanone=0` löst die Kanone nie aus.
+
+Gemessen in Mission 1 mit unveränderten Gegnern und unverändertem Goliath (4700 Leben), sechs Reihen:
+
+| Pilot | Boss s | Versuche | Einbruch % | abgeschossen % |
+|---|---|---|---|---|
+| 6, trifft wie der Pilot | 62 | 1,0 | 50 | 70 |
+| 6, davon 79 % (`&treff=0.79`) | 77 | 1,0 | 48 | 70 |
+| 6, davon 79 %, Kanone nie ausgelöst | 147 | 1,0 | 66 | 65 |
+| 4 (Neuling) | 37 | 2,0 | 71 | 77 |
+
+Rechnerisch: 4700 Leben bei 78 Schaden/s und 79 % Treffern sind 76 s, ohne Kanone 160 s. Der Messpilot löst die Kanone sofort aus, wenn sie voll ist. Pilot 4 verliert jeden ersten
+Versuch und ist im zweiten verstärkt, darum ist sein Bosskampf kürzer.

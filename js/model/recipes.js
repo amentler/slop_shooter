@@ -179,19 +179,19 @@
   SP.combineInStock = function (a, b) { return a === b ? SP.invCount(a) >= 2 : SP.invCount(a) >= 1 && SP.invCount(b) >= 1; };
 
   /* ---------- Lenkung: es soll immer etwas zu kombinieren geben ---------- */
-  /* Liegt im Lager ein Paar, das eine Fusion ergibt? Ausgerüstete Waffen zählen mit. */
+  /* Liegt im Lager ein Paar, das eine Fusion ergibt? Ausgerüstete Waffen zählen mit; die beiden Startwaffen miteinander nicht, die hat jeder. */
   SP.hasPair = function () {
-    const ks = Object.keys(SP.save.inv).map(SP.parseKey);
-    return ks.some(function (a, i) { return a && ks.some(function (b, j) { return j > i && b && a.lvl === b.lvl && SP.fusionOf(a.id, b.id); }); });
+    const ks = Object.keys(SP.save.inv).map(SP.parseKey), start = function (p) { return SP.START_GEAR.indexOf(SP.key(p.id, p.lvl)) >= 0; };
+    return ks.some(function (a, i) { return a && ks.some(function (b, j) { return j > i && b && a.lvl === b.lvl && !(start(a) && start(b)) && SP.fusionOf(a.id, b.id); }); });
   };
-  /* Partner für eine vorhandene Waffe, solange es kein Paar gibt: { id, lvl } oder null. row = Stufen, die fallen dürfen. */
+  /* Partner für eine vorhandene Waffe, solange es kein Paar gibt, nie eine Startwaffe: { id, lvl } oder null. row = Stufen, die fallen dürfen. */
   SP.partner = function (row) {
     if (!SP.save || SP.hasPair()) return null;
     const done = SP.completedCount(), out = [];
     Object.keys(SP.save.inv).forEach(function (k) {
       const p = SP.parseKey(k);
       if (!p || !(row[p.lvl - 1] > 0)) return;
-      Object.keys(M).forEach(function (id) { if (!M[id].from && M[id].unlock <= done && M[id].art !== 'traeger' && SP.fusionOf(id, p.id)) out.push({ id: id, lvl: p.lvl }); });
+      Object.keys(M).forEach(function (id) { if (!M[id].from && M[id].unlock <= done && M[id].art !== 'traeger' && SP.START_GEAR.indexOf(id + ':1') < 0 && SP.fusionOf(id, p.id)) out.push({ id: id, lvl: p.lvl }); });
     });
     return out.length ? out[Math.floor(Math.random() * out.length)] : null;
   };
