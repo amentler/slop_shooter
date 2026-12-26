@@ -58,7 +58,7 @@
     return (TEILE[id] = l.filter(function (x, i) { return l.indexOf(x) === i; }));
   };
   /* Grundzutaten: was es ab der ersten Mission gibt, liegt von Anfang an auf der Werkbank, auch nie Besessenes. */
-  const GRUND = Object.keys(M).filter(function (id) { return !M[id].from && !M[id].unlock; });
+  const BASIS = Object.keys(M).filter(function (id) { return !M[id].from; }), GRUND = BASIS.filter(function (id) { return !M[id].unlock; });
   SP.grundzutaten = function () { return GRUND.slice(); };
 
   /* ---------- Forschen auf der Werkbank ----------
@@ -74,7 +74,7 @@
     const o = besessen(), s = SP.save;
     Object.keys(o).forEach(function (id) { SP.bausteine(id).forEach(function (b) { o[b] = 1; }); });
     Object.keys(s.recipes || {}).forEach(function (id) { if (has(M, id) && s.recipes[id]) o[id] = 1; });
-    GRUND.forEach(function (id) { o[id] = 1; });
+    BASIS.forEach(function (id) { if (M[id].unlock <= SP.completedCount()) o[id] = 1; });   // was der Händler führt, liegt auch auf der Werkbank
     if (tief) menge = o;
     return o;
   }
