@@ -151,4 +151,40 @@
     c.globalAlpha = 0.35 + 0.4 * M.wach; c.strokeStyle = '#9ab8ff'; c.lineWidth = 1.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -17 + vor); c.bezierCurveTo(30, -30, 34, 24, M.lx, M.ly - 6); c.stroke();
     c.globalAlpha = aus * k; const art2 = SP.coinKind(Math.max(SP.COINS.round, 12 * (S.L.creditMul || 1))); gfx.drawCoin(c, M.lx, M.ly, art2, t * 3 + e.x0, 1.7 * k); c.globalAlpha = 1;
   };
+
+  /* ---------- Parrot: runder, bunter Vogel mit zu großem Schnabel; der Kropf ist durchsichtig und zeigt, was drin ist ---------- */
+  const PG = SP.ENEMIES.parrot.color, PB = '#4aa8ff', PO = '#ff7a4a', PE = '#ffb632';
+  gfx.SHAPES.parrot = art.mir([0, 18, 9, 16, 15, 9, 17, -1, 13, -12, 6, -17, 0, -18]); MAP.parrot = 'verpuffen';
+  art.part('parrot-b', 19, 20, function (c) {
+    art.body(c, gfx.SHAPES.parrot, PG, [[[0, 18, 9, 16, 15, 9, 7, 4, 0, 6], 0.75, '#e8ff8a'], [[15, 9, 17, -1, 13, -12, 7, -4, 7, 4], 0.42], [[0, -18, 6, -17, 13, -12, 7, -4, 0, -7], 0.8, PO], [[0, 6, 7, 4, 7, -4, 0, -7], 0.5]], null, { lw: 1.7 });
+  });
+  art.part('parrot-w', 14, 12, function (c) {   // Flügel: drei Schwungfedern, Gelenk links
+    [[PB, [-11, -3, 4, -10, 12, -8, 5, -2, -9, 2]], [PG, [-11, -1, 6, -3, 13, 1, 5, 3, -9, 3]], [PO, [-11, 1, 4, 4, 9, 9, 1, 8, -9, 4]]].forEach(function (f) { art.body(c, f[1], f[0], [[[f[1][0], f[1][1], f[1][2], f[1][3], f[1][4], f[1][5]], 0.7]], null, { mirror: false, lw: 1.4 }); });
+  });
+  art.part('parrot-h', 9, 11, function (c) { [[-4, -0.45, PB], [4, 0.45, PO], [0, 0, PG]].forEach(function (f) { c.save(); c.translate(0, 9); c.rotate(f[1]); art.body(c, [-2, 0, -2.6, -11, 0, -18, 2.6, -11, 2, 0], f[2], [[[0, 0, 2.6, -11, 0, -18], 0.7]], null, { mirror: false, lw: 1.2 }); c.restore(); }); });   // Haube
+  art.part('parrot-o', 12, 16, function (c) {   // Oberschnabel mit Haken
+    art.body(c, art.mir([0, 14, 2, 8.5, 7.5, 5, 9.8, -2, 6, -8.5, 0, -10]), PE, [[[0, 14, 2, 8.5, 7.5, 5, 0, 0], 0.95, '#e0701c'], [[7.5, 5, 9.8, -2, 6, -8.5, 0, -10, 0, 0], 1]], null, { lw: 1.6 }); c.fillStyle = '#1a1420'; [1, -1].forEach(function (s) { c.beginPath(); c.arc(s * 2.8, -6, 1.1, 0, TAU); c.fill(); });
+  });
+  art.part('parrot-u', 9, 7, function (c) { art.body(c, art.mir([0, 5.5, 5, 3.5, 7.4, -3.5, 0, -1.5]), '#e0701c', [[[0, 5.5, 5, 3.5, 7.4, -3.5, 0, -1.5], 0.95]], null, { lw: 1.4 }); });
+  E.parrot = function (c, e, t, fl) {
+    const K = e.kropf || { art: 'zu', n: 0, spei: 0, auf: 0, leer: 0, gulp: 0, ruck: 0, t: 1 }, kaut = K.art === 'kauen', voll = Math.min(1, (K.n - K.spei) / 6), f = t * (kaut ? 26 : 13) + e.x0, sch = 0.55 * Math.sin(f), bebt = kaut ? 0.5 * Math.sin(t * 52) : 0;
+    c.save(); c.translate(bebt, 1.6 * Math.cos(f) - 2.5 * K.ruck); c.rotate(cap(e.vx * 0.0012, -0.1, 0.1) + 0.05 * Math.sin(e.t * 3));
+    const dick = 1 + 0.1 * (kaut ? 1 : 0) + 0.05 * K.gulp;
+    art.put(c, 'parrot-h', 0, -20 - (K.auf > 0.5 || kaut ? 1.5 : 0), 0.1 * Math.sin(t * 4), 1 + 0.35 * K.auf, 0.75 + 0.35 * Math.max(K.auf, kaut ? 1 : 0), fl);
+    art.put(c, 'parrot-w', 22 * dick, -1, sch, 1.05, 1.05, fl); art.put(c, 'parrot-w', -22 * dick, -1, -sch, -1.05, 1.05, fl);
+    art.put(c, 'parrot-b', 0, 0, 0, dick, dick, fl);
+    /* Kropf: wächst mit jedem Schuss, die Schüsse kullern darin */
+    if (K.n > K.spei) {
+      const r = 6.5 + 6.5 * voll + 0.8 * K.gulp, y = 13 + 3.5 * voll + 8 * K.auf; c.globalAlpha = 0.5; c.fillStyle = '#5a1838'; c.beginPath(); c.ellipse(0, y, r * 1.12, r, 0, 0, TAU); c.fill(); c.globalAlpha = 1; c.strokeStyle = '#ffb0cc'; c.lineWidth = 1.4; c.stroke();
+      for (let i = 0; i < K.n - K.spei; i++) { const a = i * 2.4 + t * (kaut ? 7 : 1.6), q = r * 0.62 * Math.sqrt((i + 0.4) / Math.max(1, K.n - K.spei)); c.fillStyle = '#ff4a94'; c.beginPath(); c.arc(Math.cos(a) * q, y + Math.sin(a) * q, 1.9, 0, TAU); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(Math.cos(a) * q, y + Math.sin(a) * q, 0.8, 0, TAU); c.fill(); }
+    }
+    /* Schnabel: weit offen mit Zunge; beim Kauen fest zu und schief */
+    const a = K.auf, mahlt = kaut ? 1.1 * Math.sin(t * 24) : 0;
+    if (a > 0.08) { c.fillStyle = '#2a0614'; c.beginPath(); c.ellipse(0, 3 + 5 * a, 6 + 1.6 * a, 1 + 9 * a, 0, 0, TAU); c.fill(); c.fillStyle = '#ff6a8a'; c.beginPath(); c.ellipse(0, 5 + 8 * a, 3.8, 3 * a, 0, 0, TAU); c.fill(); }
+    art.put(c, 'parrot-u', mahlt, 6.5 + 11 * a, 0, 1 + 0.12 * a, 1, fl); art.put(c, 'parrot-o', 0, -3.5 * a, 0, 1 + 0.1 * a, 1 - 0.12 * a, fl);
+    /* Augen: frech → gierig aufgerissen → zugekniffen, die Backen voll → enttäuscht */
+    const blinzelt = (t * 0.6 + e.x0) % 2.9 < 0.11, trauer = K.leer > 0.2 && K.art === 'zu';
+    for (let s = -1; s <= 1; s += 2) auge(c, e, s * 11, -9 - 1.5 * a, 4.3 + 0.9 * a, 2.1 - 0.7 * a, blinzelt && !a ? 1 : kaut ? 0.62 : trauer ? 0.45 : 0.18 * (1 - a), kaut ? 0.4 : trauer ? -0.45 : 0.15, PO, 0);
+    c.restore();
+  };
 })();

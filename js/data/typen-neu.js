@@ -21,7 +21,12 @@
     /* Anglerfisch. koeder: y = so weit vor ihm hängt die falsche Münze, r = Berührung · seh = ab diesem Abstand wacht er auf und reißt das Maul auf · schnapp = Sekunden bis zum Biss ·
          satt = Sekunden Kauen, in denen er niemanden aufhält und kein Köder brennt */
     angler: { name: 'Angler', hp: 76, r: 24, speed: 44, ai: 'angler', credits: 38, color: '#5f8cff', rest: 'angler',
-      koeder: { y: 42, r: 10, seh: 135, schnapp: 0.15, satt: 2.8, dmg: 17, hit: { wk: 'anglerBiss' } } }
+      koeder: { y: 42, r: 10, seh: 135, schnapp: 0.15, satt: 2.8, dmg: 17, hit: { wk: 'anglerBiss' } } },
+    /* Papagei. kropf: offen, kauen, zu = Sekunden je Abschnitt · max = mehr Schüsse passen nicht hinein (er schluckt sie trotzdem) · rate = so viele zählt er höchstens je Sekunde: Dauerfeuer
+         und Strahlen sind damit nicht schlechter dran als einzelne Schüsse · bleibt = Sekunden, bis er abfliegt
+       spucke: Fächer nach unten, abstand = Winkel zwischen zweien (Bogenmaß), takt = Sekunden von einem zum nächsten */
+    parrot: { name: 'Parrot', hp: 46, r: 18, speed: 78, ai: 'parrot', credits: 30, color: '#4fe07a',
+      kropf: { offen: 2, kauen: 0.8, zu: 1.5, max: 9, rate: 9, bleibt: 17 }, spucke: { speed: 120, dmg: 11, abstand: 0.2, takt: 0.05 } }
   });
   SP.WIRKUNG.angriffe.danglerNetz = { art: 'slow', sek: 1.4 };
   SP.WIRKUNG.angriffe.anglerBiss = { art: 'hook', sek: 0.5 };
@@ -32,6 +37,7 @@
     hpMul: 4.2, dmgMul: 5.6, creditMul: 42, reward: 0, first: 0, druck: null, terrain: [], einfluege: [],
     waves: [[1, 'puffer', 1, 0, 0.5], [6, 'puffer', 3, 0.9, 's'], [13, 'mine', 5, 0.3, 's'], [13.6, 'puffer', 3, 0.7, 'z'],
       [22, 'dangler', 1, 0, 0.35], [27, 'dangler', 3, 0.8, 's'], [31, 'drone', 8, 0.3, 's'], [36, 'dangler', 4, 0.5, 'z'], [38, 'puffer', 3, 0.8, 's'],
-      [46, 'angler', 1, 0, 0.5], [52, 'angler', 2, 1.5, 'v'], [54, 'dangler', 2, 0.6, 's']] };
+      [46, 'angler', 1, 0, 0.5], [52, 'angler', 2, 1.5, 'v'], [54, 'dangler', 2, 0.6, 's'],
+      [64, 'parrot', 1, 0, 0.5], [71, 'parrot', 2, 0.8, 'v'], [74, 'drone', 6, 0.3, 'r']] };
   SP.PROBEN.push({ id: 'pr-typen', art: 'probe', name: 'New Foes', eigen: true, sonder: true, m: 3, karte: PROBE });
 })();

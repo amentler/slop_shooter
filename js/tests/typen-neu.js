@@ -53,6 +53,17 @@
       };
       const a1 = angeln(false), a0 = angeln(true), vorM = a0.S.coins.length + a0.S.pickups.length; a0.S.smallT = 0; a0.S.coins.length = 0; sys.kill(a0.e); let wert = 0; a0.S.coins.forEach(function (m) { wert += m.v; });
       ok('T Angler: Wer die falsche Münze berührt, wird einmal gebissen und hängt am Haken; wer vorbeifliegt, nicht. Vorher reißt er das Maul auf; seine Beute ist mehr wert als der Köder ' + [a0.biss, a0.wk, a1.biss, a0.offen.toFixed(2), wert], a0.biss === 1 && a0.wk && a1.biss === 0 && a0.offen > 0.8 && wert >= 30 * a0.S.L.creditMul && a0.S.pickups.length > 0);
+
+      /* ---------- Parrot ---------- */
+      const fuettern = function (schuesse, strahl) {
+        const D = start(), S = D.S, e = stell(D, 'parrot', 200, 150); lauf(D, 6, function () { return e.kropf && e.kropf.art === 'offen'; }); const hp = e.hp; let k = 0, takt = 0;
+        lauf(D, 2.6, function () { if (e.kropf.art !== 'offen') return true; if (strahl) sys.damage(e, 5, false, true); else if (k < schuesse && ++takt % 12 === 0) { sys.damage(e, 40, false); k++; } });
+        const heil = e.hp === hp, n = e.kropf.n; let zahl = 0, eng = 9; const seen = [], winkel = []; const offenWund = e.hp; sys.damage(e, 10, false); const wund = e.hp < offenWund;
+        lauf(D, 2.2, function (S) { S.eb.forEach(function (b) { if (seen.indexOf(b) < 0) { seen.push(b); zahl++; winkel.push(Math.atan2(b.vy, b.vx)); } }); }); winkel.sort(function (a, b) { return a - b; }).forEach(function (w, i) { if (i) eng = Math.min(eng, w - winkel[i - 1]); });
+        return { heil: heil, n: n, zahl: zahl, wund: wund, eng: eng, unten: winkel.every(function (w) { return w > 0.4 && w < Math.PI - 0.4; }) };
+      };
+      const p0 = fuettern(0), p5 = fuettern(5), pS = fuettern(0, true);
+      ok('T Parrot: schluckt fünf Schüsse und spuckt fünf zurück, ohne Futter keinen, bei einem Strahl höchstens ' + SP.ENEMIES.parrot.kropf.max + '; beim Kauen verwundbar ' + JSON.stringify([p0.zahl, p5.n, p5.zahl, pS.zahl]), p0.zahl === 0 && p5.heil && p5.n === 5 && p5.zahl === 5 && p5.wund && p5.unten && p5.eng > 0.15 && pS.heil && pS.zahl === SP.ENEMIES.parrot.kropf.max);
     } finally { SP.rng = rng; V.H = hv; G.stop(); SP.importSave(keep); SP.saveReadonly = ro; }
   });
 })();

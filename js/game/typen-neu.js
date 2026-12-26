@@ -1,7 +1,8 @@
 /* Verhalten der Gegner mit Charakter (Werte: js/data/typen-neu.js, Bild: js/gfx/typen-neu.js).
      Puffer   bläst sich nach dem erlittenen Schaden auf (e.luft), lässt die Luft wieder ab und zerplatzt in einen Stachelring, der alle trifft
      Dangler  seilt sich ab, pendelt und spuckt Netze; ist der Faden ab, fällt sie harmlos durchs Bild und reißt andere mit
-     Angler   lauert im Dunkeln hinter einer falschen Münze und beißt zu, wenn jemand sie holen will */
+     Angler   lauert im Dunkeln hinter einer falschen Münze und beißt zu, wenn jemand sie holen will
+     Parrot   schluckt mit offenem Schnabel jeden Schuss und spuckt danach genau so viele zurück */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, TAU = Math.PI * 2;
@@ -122,5 +123,33 @@
   SP.ENEMIES.angler.nah = function (e, dt) {   // Während er kaut, hält er das Schiff nicht auf: Der Haken zieht es an sein Maul, von dort kommt es sofort weg
     if (e.y > V.H + 60) { e.dead = e.gone = true; return; }
     if (!(e.maul && (e.maul.satt > e.def.koeder.satt - 1.4 || e.maul.zu >= 0))) sys.rammen(e, dt);
+  };
+
+  /* ---------- Parrot ---------- */
+  /* e.kropf: art = zu | offen | kauen | spucken, t = Restzeit · n = verschluckte Schüsse, spei = davon schon ausgespuckt · auf = Schnabel offen 0..1 · frei = so viele darf er noch zählen · leer = ging leer aus */
+  G.AI.parrot = function (e, dt, d) {
+    const q = d.kropf, K = e.kropf || (e.kropf = { art: 'zu', t: 0.7, n: 0, spei: 0, auf: 0, frei: 3, leer: 0, gulp: 0, ruck: 0 }), S = G.S;
+    if (e.t > q.bleibt && K.art === 'zu') { e.y -= d.speed * 1.5 * dt; K.auf = Math.max(0, K.auf - 6 * dt); if (e.y < -40) e.dead = e.gone = true; return; }
+    const ty = 50 + e.ty * 0.75; if (e.y < ty) e.y += d.speed * dt; else { const v = K.art === 'zu' ? 1 : 0.35; e.x += e.vx * v * dt; e.y += Math.cos(e.t * 5.5) * 16 * dt; }
+    if (e.x < e.r + 16) e.vx = Math.abs(e.vx); else if (e.x > W - e.r - 16) e.vx = -Math.abs(e.vx);
+    K.frei = Math.min(4, K.frei + q.rate * dt); K.gulp = Math.max(0, K.gulp - dt / 0.18); K.ruck = Math.max(0, K.ruck - dt / 0.12); K.leer = Math.max(0, K.leer - dt);
+    K.auf += ((K.art === 'offen' || K.art === 'spucken' ? 1 : 0) - K.auf) * Math.min(1, dt * 16);
+    if (K.art === 'offen') e.burn = e.burnT = 0;   // auch Feuer schluckt er
+    if ((K.t -= dt) > 0 || e.y < 24) return;
+    if (K.art === 'zu') { if (S.p.dead) return; K.art = 'offen'; K.t = q.offen; K.n = K.spei = 0; }
+    else if (K.art === 'offen') { K.art = K.n ? 'kauen' : 'zu'; K.t = K.n ? sys.ansage(e, q.kauen) : q.zu; if (!K.n) K.leer = q.zu; }
+    else if (K.art === 'kauen') { K.art = 'spucken'; K.t = 0; }
+    else {
+      const f = d.spucke; if (K.spei < K.n && darf(e)) {
+        const a = Math.PI / 2 - (K.spei - (K.n - 1) / 2) * f.abstand, b = sys.eShot(e.x + Math.cos(a) * e.r * 0.8, e.y + e.r * 0.5 + Math.sin(a) * e.r * 0.5, a, f.speed, { dmg: f.dmg }); b.wer = d.name; K.ruck = 1; if (!(K.spei % 3)) SP.audio.play('shotSpread', { vol: 0.7, k: 1.2 });
+        K.spei++; K.t = f.takt; return;
+      }
+      K.art = 'zu'; K.t = q.zu; K.n = K.spei = 0;
+    }
+  };
+  SP.ENEMIES.parrot.treffer = function (e, d) {
+    const K = e.kropf; if (!K || K.art !== 'offen') return d;
+    if (K.frei >= 1 && K.n < e.def.kropf.max) { K.frei--; K.n++; K.gulp = 1; if (K.n % 2) SP.audio.play('shotOrb', { vol: 0.6, k: 0.9 + 0.1 * K.n }); }
+    return 0;
   };
 })();
