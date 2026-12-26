@@ -69,7 +69,7 @@
       if (m.pierce) m.pierce = 99;   // der reine Energiestrahl endet auch aufgeladen am ersten Ziel
       if (hat('gewehr') && hat('kanone')) m.salvo = D3;
     } else if (m.form === 'flame') {
-      m.salvo = L.flame.salvo; m.size = (m.size || 1) * L.flame.size; m.range = (m.range || 1) * L.flame.range; m.arc = Math.max(m.arc || 0, hat('gewehr') ? L.flame.eng : L.flame.arc); delete m.takt;
+      m.salvo = hat('kanone') ? L.flame.viel : L.flame.salvo; m.size = (m.size || 1) * L.flame.size; m.range = (m.range || 1) * L.flame.range; m.arc = Math.max(m.arc || 0, hat('gewehr') ? L.flame.eng : L.flame.arc); delete m.takt;
     } else if (hat('streu')) {
       const n = hat('kanone') ? L.nova.zwei : L.nova.count;
       m.count = n - 1; m.arc = 2 * Math.PI * (n - 1) / n; m.pierce = (m.pierce || 0) + 2; m.wende = L.nova.wende; if (hat('kanone')) m.salvo = 2;
@@ -157,12 +157,14 @@
         B.zusatz.forEach(function (x) { const z = !(rest & BIT[x]) && x !== b && SETS[rest | BIT[x]]; if (z && fertig[z]) nah.push(rgb(M[z].color)); });
       });
       let best = null, bd = -1;
-      f[hart].forEach(function (t) {
+      const grund = d.kern === 'strahl' && d.element === 'licht' && stamm(d.kern, d.element, d.zusatz).d, g0 = grund && (grund.color.pop ? grund.color[0] : grund.color);
+      const toene = grund ? [g0, mische(g0, '#ffffff', 0.3), mische(g0, SP.STOFF.laser, 0.4)] : f[hart];   // Laser, Pulse Laser und Railgun bleiben an ihrer Farbe kenntlich
+      toene.forEach(function (t) {
         let c = mische(t, d.color, SP.STOFF.kern); if (hart === 'schuss') c = SP.shotColor(c, d.element === 'flamme');
         const v = rgb(c), a = nah.reduce(function (m, n) { return Math.min(m, weit(v, n)); }, 999);
         if (a > bd) { bd = a; best = c; }
       });
-      d.color = best; d.c3 = f[hart][0]; fertig[id] = true;
+      d.color = best; d.c3 = grund ? M.laser.c3 : f[hart][0]; fertig[id] = true;
     });
   })();
 

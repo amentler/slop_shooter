@@ -144,13 +144,13 @@
       schuss: { speed: 0.75, setzt: { homing: 1 } }, beam: { setzt: { homing: 1 } }, flame: { setzt: { homing: 1 } }, front: { setzt: { homing: 1 } } },
     /* Miniaturizer: durch = Anteil der Durchschläge, der bleibt */
     mini: { pre: 'Mini', dps: 0.6, hitze: 0.35, tip: 'small and light, hardly any heat', durch: 0.5,
-      schuss: { size: 0.6, explode: 0.75 }, beam: { width: 0.55 }, flame: { size: 0.75, range: 0.85 }, front: { range: 0.8 } },
+      schuss: { size: 0.6, explode: 0.75 }, beam: { width: 0.55 }, flame: { size: 0.75, range: 0.85 }, front: { range: 0.75, arc: 0.75 } },
     /* Cannon: Aus der Waffe wird ein aufgeladener Schuss, von Hand ausgelöst. Eine Ladung enthält den Schaden der Ladezeit.
          pur      – Hitzefaktor der Energiekugel ohne Element: so kühl wie die Startkanone, damit jeder weitere Zusatz an ihr nur wenig kostet
          time     – Ladezeit in Sekunden für eine Waffe von der Stärke des Grundschusses; sie wächst mit der Wurzel der Stärke, begrenzt auf timeMin..timeMax
          gap, folge – Abstand der Schüsse einer Salve in Sekunden, bei Fronten
          beam     – Strahl: burst Sekunden lang, width-mal so breit; durchdringt alles, wenn schon die Waffe durchdringt
-         flame    – Feuerstoß: salvo Stöße kurz nacheinander, größer und weiter, Öffnung mindestens arc (mit Sniper eng)
+         flame    – Feuerstoß: salvo Stöße kurz nacheinander, größer und weiter, Öffnung mindestens arc (mit Sniper eng), mit Rapid Fire viel Stöße, viel = Stöße mit Rapid Fire
          nova     – mit Scattergun: count Geschosse rundum; mit Rapid Fire zwei Ringe kurz nacheinander, jeder mit so vielen Geschossen wie im Feld zwei;
                     nach wende Sekunden, höchstens nach raus px, knickt jedes auf seinen nächsten Gegner in weite px ein und fliegt schub-mal so schnell weiter (js/game/wende.js)
          hail     – mit Rapid Fire: salvo Schüsse kurz nacheinander
@@ -159,10 +159,10 @@
          tiers    – Ausbaustufen ab Waffenstufe from: size (Größe/Breite), more (Faktor auf die Salve), blast (Faktor auf den Explosionsradius, mindestens blastMin),
                     burst (Faktor auf die Strahldauer), time und heat (Ladezeit und Hitze wachsen mit), after (Nachexplosionen je Treffer, je afterDmg des
                     Treffers), burn (Brand je Sekunde als Anteil des Trefferschadens) */
-    lader: { pre: 'Super', dps: 1.27, hitze: 0.5, pur: 0.353, tip: 'charges up and lets go at the push of a button',
+    lader: { pre: 'Super', dps: 1.27, hitze: 0.75, pur: 0.353, tip: 'charges up and lets go at the push of a button',
       time: 3, timeMin: 2.4, timeMax: 6, gap: 0.05, folge: 0.16,
-      beam: { burst: 1, width: 1.8 }, flame: { salvo: 8, size: 1.6, range: 1.4, arc: 0.5, eng: 0.16 },
-      nova: { count: 24, zwei: 16, wende: 0.26, raus: 140, weite: 620, schub: 1.25 }, hail: { salvo: 12, jitter: 0.08 },
+      beam: { burst: 1, width: 1.8 }, flame: { salvo: 8, viel: 14, size: 1.6, range: 1.4, arc: 0.5, eng: 0.16 },
+      nova: { count: 24, zwei: 16, wende: 0.26, raus: 140, weite: 620, schub: 1.25 }, hail: { salvo: 12, jitter: 0.025 },
       druck: { arc: 3, eng: 0.75, range: 2.4, speed: 1.4, size: 1.8, salvo: 4 },
       single: { size: 1.8, pierce: 3, blast: 1.6 },
       tiers: [

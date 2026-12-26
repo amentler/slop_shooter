@@ -323,7 +323,7 @@
     if (w.charge) { w.flashT = 0.22; w.flashA = a0; S.shake = Math.max(S.shake, 4); }
     SP.audio.shot(w); FX.muzzle(w, ox, oy, a0, S.t); w.mz = S.t + 0.034;
     for (let i = 0; i < n; i++) {
-      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.24 * Math.sin(S.t * 3.4 + i * 1.3) : 0), dx = Math.cos(a), dy = Math.sin(a), load = bundle(i, n, w.count);
+      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.8 * schwung(w, ox, oy) * Math.sin(S.t * 3.4 + i * 1.3) : 0), dx = Math.cos(a), dy = Math.sin(a), load = bundle(i, n, w.count);
       const d = w.dmg * load * (1 + w.crit) * (1 + 2 * w.after * (w.afterDmg || 0) * 0.3);   // Krit als Mittelwert; die Nachexplosionen der höchsten Ausbaustufe stecken im Schuss
       let len = sys.terrainRay(ox, oy, dx, dy, V.H + 200); const hits = [];
       for (const e of S.enemies) {

@@ -103,28 +103,26 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | zu leicht, passt, zu schwer | too easy, just right, too hard |
 
 ## Waffenbausteine
-Träger = Core, Rohstoff = Element, Formgeber = Shaper.
+Kern (Träger) = Core, Element (Rohstoff) = Element, Zusatz (Formgeber) = Shaper. Voll entwickelt = Fully developed, Teile = parts („3/6 parts“).
 
-| Deutsch | Englisch | Vorsilbe |
+| Deutsch | Englisch | Vorsatz |
 |---|---|---|
-| Energieblase | Energy Orb | – |
+| Energieblase | Energy Orb | – (kurz Orb) |
+| Energiestrahl | Energy Beam | – (kurz Beam) |
+| Stoßwelle | Shockwave | – |
+| Licht, Feuer, Elektro, Eis, Gummi | Light, Fire, Electro, Ice, Rubber | – |
 | Schnellfeuer | Rapid Fire | Rapid |
-| Scharfschützengewehr | Sniper Rifle | Aimed |
+| Zielgerät, früher Scharfschützengewehr | Sniper | Sniper |
 | Streulauf | Scattergun | Scatter |
-| Laser | Laser | – |
 | Pendellauf | Weaver | Weaving |
 | Suchdrohnen | Seeker Drones | Seeker |
-| Kanone | Cannon | – |
-| Energiestrahl | Energy Beam | – |
-| Flammenwerfer | Flamethrower | – |
-| Stoßwelle | Shockwave | Quake |
-| Gummigeschoss | Rubber Ball | Bouncing |
-| Feuer | Fire | Fire |
-| Eis | Ice | Frost |
-| Elektro | Electro | Shock |
-| Licht | Light | Light |
+| Kanone | Cannon | Super |
+| Verkleinerer | Miniaturizer | Mini |
 
-Weitere Vorsilben: Super- = Super, Fern- = Remote, Knick- = Bending, Echo- = Echo. Vorsilben stehen als eigenes Wort: „Seeker Railgun“.
+Folge der Vorsätze: Mini, Super, Rapid, Seeker, Weaving, Sniper, Scatter; jeder steht als eigenes Wort: „Seeker Railgun“. Sniper „aims, does not steer“, Seeker Drones „steers in flight“.
+
+Feste Waffen: Photon Rocket, Laser, Flashlight · Fire Rocket, Flamethrower, Fire Roller · Electro Shot, Arc Light, Pulse Wave · Frost Orb, Frost Beam, Frost Wave · Giant Bouncer, Bent Beam, Echo Wave.
+Eigennamen: Rapid Orb, Orb Cannon, Pulse Laser, Railgun, Thermal Lance, Tank Buster, Cluster Bombs.
 
 ## Eigennamen
 **Schiffe:** Vanguard, Aegis, Phantom, Corsair, Falcon (Falke), Stiletto (Stilett), Magpie (Elster), Hedgehog (Igel), Tandem, Salamander, Dynamo, Bulwark (Bollwerk); Sonderschiffe Morning Star (Morgenstern), Hornet (Hornisse), Ember Fist (Glutfaust).

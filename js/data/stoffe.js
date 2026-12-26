@@ -30,6 +30,7 @@
       blitz: { schuss: ['#9a52ff', '#c79bff', '#6a58ff'], strahl: ['#9a52ff', '#c79bff', '#6a58ff'], hell: '#eedcff' },
       licht: { schuss: ['#f2ffff', '#8dffdb', '#46f0b8'], strahl: ['#f2ffff', '#8dffdb', '#46f0b8'], hell: '#c8fff2' }
     },
+    laser: '#c45aff',   // dorthin verschiebt sich die Farbe eines Lasers mit Zusätzen
     prisma: ['#6dffd0', '#86c2ff', '#c39bff'],   // Strahlen und Spur des Lichts: die drei Farben, die weder Münze noch Gegnerschuss sind
     text: {
       flamme: 'leaves burning patches that scorch whoever flies into them',

@@ -179,7 +179,7 @@
     ['volFx', 'volMu'].forEach(function (k) { const v = Math.floor(+o[k]); s[k] = o[k] != null && v >= 0 && v <= 3 ? v : 2; });   // fehlt in alten Spielständen: mittel
     SP.refundLost(s, o, old);
     SP.loadGear(s, o);   // nach der Erstattung: s trägt nur noch Geräte, für die es eine Fassung gibt
-    if (!Object.keys(s.inv).some(SP.waffe)) { const lose = Object.keys(s.inv).length; START.forEach(function (k, i) { s.inv[k] = 1; if (lose && !s.slots[i]) s.slots[i] = k; }); }   // nur lose Bausteine: ohne Waffe steht niemand da
+    if (!Object.keys(s.inv).some(SP.waffe)) { const fuell = Object.keys(s.inv).length || !Array.isArray(o.slots); START.forEach(function (k, i) { s.inv[k] = 1; if (fuell && !s.slots[i]) s.slots[i] = k; }); }   // nur lose Bausteine: ohne Waffe steht niemand da
     SP.save = s; SP.fixFit(); SP.fixSlots(); SP.fitSlots();
     /* Rezepte: was im Spielstand steht, dazu alles, was im Inventar liegt („Besitz = bekannt") – so kennen Spielstände aus
        der Zeit vor dem Rezeptbuch die Rezepte ihrer Waffen (Plätze halten nur, was im Inventar liegt). Das Angebot des
