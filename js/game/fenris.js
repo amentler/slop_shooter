@@ -28,7 +28,7 @@
     const n = K.n, l = k.L / (n - 1), f = Math.exp(-(zx ? 2.2 : 1.1) * dt);
     for (let i = 1; i < n; i++) { const x = k.X[i], y = k.Y[i]; k.X[i] += (x - k.A[i]) * f + (zx || 0) * dt * dt; k.Y[i] += (y - k.B[i]) * f + zy * dt * dt; k.A[i] = x; k.B[i] = y; }
     const p = k.fest || k.haken ? pfeiler(k) : null, h = k.fest ? 1 : k.haken;
-    for (let r = 0; r < 10; r++) {
+    for (let r = 0; r < 16; r++) {
       k.X[0] = bx; k.Y[0] = by; if (p) { k.X[n - 1] += (p[0] - k.X[n - 1]) * h; k.Y[n - 1] += (p[1] - k.Y[n - 1]) * h; }
       for (let i = 1; i < n; i++) {
         const dx = k.X[i] - k.X[i - 1], dy = k.Y[i] - k.Y[i - 1], d = wurzel(dx, dy) || 1, m = (d - l) / d, a = i === 1 ? 0 : 0.5, b = i === 1 ? 1 : 0.5;
@@ -70,7 +70,11 @@
 
   /* ---------- Bewegung ---------- */
   function fahr(e, tx, ty, v, acc, dt) {
-    const dx = tx - e.x, dy = ty - e.y, l = wurzel(dx, dy) || 1, w = Math.min(v, l * 4.5); let ux = dx / l * w - e.gvx, uy = dy / l * w - e.gvy; const m = wurzel(ux, uy), c = acc * dt;
+    const dx = tx - e.x, dy = ty - e.y, l = wurzel(dx, dy) || 1, w = Math.min(v, l * 4.5); zieh(e, dx / l * w, dy / l * w, acc, dt);
+  }
+  /* Nähert sein Tempo dem Ziel (vx, vy) mit höchstens acc je Sekunde und bewegt ihn */
+  function zieh(e, vx, vy, acc, dt) {
+    let ux = vx - e.gvx, uy = vy - e.gvy; const m = wurzel(ux, uy), c = acc * dt;
     if (m > c) { ux *= c / m; uy *= c / m; } e.gvx += ux; e.gvy += uy; e.x += e.gvx * dt; e.y += e.gvy * dt;
   }
   /* Hält den Boss in der Reichweite seiner Ketten; liefert, wie hart er hineinfällt (Pixel je Sekunde) */
@@ -80,6 +84,7 @@
       if (!k.fest && !k.haken) return; const p = pfeiler(k), q = schelle(e, k), dx = q[0] - p[0], dy = q[1] - p[1], d = wurzel(dx, dy); if (d <= k.L) return;
       const nx = dx / d, ny = dy / d, v = e.gvx * nx + e.gvy * ny; e.x -= nx * (d - k.L); e.y -= ny * (d - k.L); if (v > 0) { e.gvx -= nx * v; e.gvy -= ny * v; if (v > hart) hart = v; k.zug = v; }
     });
+    if (hart > 20) e.ruckT = G.S.t;   // hier hält ihn die Kette (js/tests/bossbahn.js)
     return hart;
   }
   const bug = function (e, w) { const d = (w || 46) * Z; return [e.x - Math.sin(e.dreh) * d, e.y + Math.cos(e.dreh) * d]; };
@@ -104,7 +109,7 @@
         fahr(e, W / 2 - Math.cos(q.a) * 20, H * F.ort - 42, 260, 1200, dt); if (q.haken) e.kh.k.forEach(function (k) { k.haken = Math.min(1, k.haken + dt * 4); k.L = toward(k.L, e.kh.fest, 500 * dt); });
         if (q.t >= q.sek) { q.st = 1; q.t = 0; laut('ketteSatz', 0.8); }
       } else if (q.st === 1) {
-        const v = Math.min(F.vor.tempo, wurzel(e.gvx, e.gvy) + 4200 * dt); e.gvx = Math.cos(q.a) * v; e.gvy = Math.sin(q.a) * v; e.x += e.gvx * dt; e.y += e.gvy * dt;
+        zieh(e, Math.cos(q.a) * F.vor.tempo, Math.sin(q.a) * F.vor.tempo, 4200, dt);
         if (halt(e) > 150 || q.t > 1.1) ruck(e, q);
       } else return offen(e, q, dt);
     },
@@ -117,7 +122,7 @@
         const z = wo(q.b); fahr(e, z[0], z[1], 420, 1800, dt); halt(e); e.dreh = toward(e.dreh, -k.s * 0.75, 3 * dt); q.da = q.da || wurzel(z[0] - e.x, z[1] - e.y) < 26 || q.t > 1.3; e.glut = cap(q.t / q.sek, 0, 1);
         if (q.da && q.t >= q.sek) { q.st = 1; q.t = 0; laut('ketteSatz', 0.8); }
       } else if (q.st === 1) {
-        q.w = Math.min(F.schwung.tempo / R, q.w + 5 * dt); q.b -= q.w * dt; const z = wo(q.b), x = e.x, y = e.y; e.x += (z[0] - e.x) * Math.min(1, 14 * dt); e.y += (z[1] - e.y) * Math.min(1, 14 * dt); e.gvx = (e.x - x) / dt; e.gvy = (e.y - y) / dt;
+        q.w = Math.min(F.schwung.tempo / R, q.w + 5 * dt); q.b -= q.w * dt; const z = wo(q.b); zieh(e, (z[0] - e.x) * 12, (z[1] - e.y) * 12, 4200, dt);
         e.dreh = toward(e.dreh, k.s * 0.35, 2 * dt); k.straff = Math.max(k.straff, 0.6);
         if (q.b <= F.schwung.bis) { k.zug = 400; ruck(e, q); }
       } else return offen(e, q, dt);
@@ -147,13 +152,13 @@
       if (!q.sek) {
         q.sek = an(e, F.jagd.warn, 'voll'); sys.ansageTon(q.sek, 0.5); const s = p.x < W / 2 ? -1 : 1, i = e.kh.runde % 2;   // s = Seite des Schiffs
         q.wp = i ? [[W / 2 - s * 120, H * 0.3], [W / 2 - s * 110, H * 0.58], [W / 2 + s * 120, H * 0.6], [W / 2 + s * 110, H * 0.2], [W / 2 - s * 60, H * 0.42], [W / 2, H * F.ort]]
-          : [[null, H * 0.72], [W / 2 - s * 130, H * 0.5], [W / 2 - s * 60, H * 0.16], [W / 2 + s * 130, H * 0.32], [null, H * 0.68], [W / 2, H * F.ort]];
+          : [[null, H * 0.69], [W / 2 - s * 130, H * 0.5], [W / 2 - s * 60, H * 0.16], [W / 2 + s * 130, H * 0.32], [null, H * 0.64], [W / 2, H * F.ort]];
         q.i = 0; q.h = e.dreh + DOWN; q.u = 0; q.v = 0;
       }
       if (q.st === 0) { fahr(e, e.x, H * F.ort - 40, 200, 900, dt); blick(e, dt, 4); q.h = e.dreh + DOWN; e.glut = cap(q.t / q.sek, 0, 1); if (q.t >= q.sek) { q.st = 1; q.t = 0; laut('ketteSatz'); } return; }
       const z = q.wp[q.i]; if (z[0] === null) z[0] = cap(p.x, 70, W - 70);
       const dx = z[0] - e.x, dy = z[1] - e.y; q.v = Math.min(F.jagd.tempo, q.v + 1500 * dt); q.h += cap(wrap(Math.atan2(dy, dx) - q.h), -F.jagd.dreh * dt, F.jagd.dreh * dt); q.u += dt;
-      e.gvx = Math.cos(q.h) * q.v; e.gvy = Math.sin(q.h) * q.v; e.x = cap(e.x + e.gvx * dt, 40, W - 40); e.y += e.gvy * dt; e.dreh = wrap(q.h - DOWN);
+      zieh(e, Math.cos(q.h) * q.v + Math.max(0, 60 - e.x) * 14 - Math.max(0, e.x - W + 60) * 14, Math.sin(q.h) * q.v, 4200, dt); e.dreh = wrap(q.h - DOWN);
       if (dx * dx + dy * dy < 62 * 62 || q.u > 1.5) { q.i++; q.u = 0; laut('kette', 0.5); if (q.i >= q.wp.length) { e.satz = null; e.t2 = 0.7; } }
     }
   };
@@ -231,7 +236,7 @@
   /* Pfeiler und Ketten bleiben nach seinem Ende im Feld: Die Ketten fallen, solange der Kampf noch zu sehen ist */
   G.TER.fenpfeiler = { step: function (b, dt) {
     if (!b.e.dead || !(dt > 0)) return; b.t += dt;
-    b.e.kh.k.forEach(function (k) { k.geist.length = 0; k.haken = 0; const x = k.X[0] + (k.X[0] - k.A[0]), y = k.Y[0] + 220 * dt * Math.min(1, b.t); seil(k, dt, x, y, 0.01, 260); });
+    b.e.kh.k.forEach(function (k) { k.geist.length = 0; k.haken = 0; seil(k, dt, k.X[0], Math.min(V.H + 200, k.Y[0] + 220 * dt * Math.min(1, b.t)), 0.01, 260); });
   } };
 
   /* Für die Ausweichprobe (js/tests/ansage.js): alles, woran das Schiff hängen bleibt, als Kreise; angesagt seit dem Beginn des laufenden Angriffs */
@@ -245,9 +250,20 @@
   const frei = AI.fenris;
   AI.fenris = function (e, dt) { if (G.S.L.kette) hund(e, dt); else frei(e, dt); };
 
-  /* Simulations-Pilot: aus dem Bogen des Schlags und weg von schleifenden Ketten */
+  /* Simulations-Pilot: aus dem Bogen des Schlags, weg von schleifenden Ketten und aus dem Weg, den der Bug zeigt (die nächsten 0,8 s) */
+  const weg = [];
+  function voraus(e, kh) {
+    const q = e.satz, p = G.S.p; if (kh.vt === G.S.t) return weg; kh.vt = G.S.t; weg.length = 0; if (!q || q.st > 1 || !q.sek) return weg;
+    if (q.art === 'vor') { if (q.st || q.t > q.sek * 0.4) for (let i = 1; i < 6; i++) { const y = Math.min(V.H * K.fest, e.y + i * 50); weg.push([e.x + (y - e.y) / Math.tan(q.a || DOWN), y]); } }
+    else if (q.art === 'schwung') { const k = kh.k.filter(function (k) { return k.fest; })[0], z = pfeiler(k); if (q.st) for (let i = 1; i < 6; i++) { const b = Math.max(F.schwung.bis, q.b - i * 0.2); weg.push([z[0] - k.s * Math.sin(b) * k.L, z[1] + Math.cos(b) * k.L + 20]); } }
+    else if (q.art === 'jagd' && q.wp) {
+      let x = e.x, y = e.y, h = q.h, i = q.i; for (let n = 1; n < 9 && i < q.wp.length; n++) { const z = q.wp[i], dx = (z[0] === null ? cap(p.x, 70, W - 70) : z[0]) - x, dy = z[1] - y; if (dx * dx + dy * dy < 62 * 62) { i++; continue; } h += cap(wrap(Math.atan2(dy, dx) - h), -F.jagd.dreh * 0.1, F.jagd.dreh * 0.1); x += Math.cos(h) * F.jagd.tempo * 0.1; y += Math.sin(h) * F.jagd.tempo * 0.1; weg.push([x, y]); }
+    }
+    return weg;
+  }
   const kosten = G.huelle('umfeldCost', function (x, y, wach) {
     let c = kosten(x, y, wach); const e = G.S.boss, kh = e && !e.dead && e.kh; if (!kh) return c;
+    for (const z of voraus(e, kh)) { const dx = x - z[0], dy = y - z[1], d = dx * dx + dy * dy; if (d < 78 * 78) { c += 170 - Math.sqrt(d) * 0.8; break; } }
     const q = e.satz && e.satz.art === 'schlag' && e.satz.st < 2 ? e.satz : null;
     kh.k.forEach(function (k) {
       if (k.fest || k.haken) return;
@@ -255,7 +271,7 @@
         if (q.st === 0 && q.t < (wach ? 0.3 : 0.55) * q.sek) return; const dx = x - k.X[0], dy = y - k.Y[0], a = Math.atan2(dy, dx), l = wurzel(dx, dy), o = q.s * wrap(q.a1 - a);   // o > 0: noch im Bogen
         if (o > -0.09 && l < q.L + 22) c += 90 + 40 * Math.min(1.5, o + 0.1) + Math.min(20, q.L + 22 - l) * 0.5; return;
       }
-      for (let i = 3; i < K.n; i++) for (let j = 0; j < 3; j++) { const n = j * 9, dx = x - k.X[i] - (k.X[i] - k.A[i]) * n, dy = y - k.Y[i] - (k.Y[i] - k.B[i]) * n; if (dx * dx + dy * dy < 676) { c += 60 - j * 12; i = K.n; break; } }
+      let am = 0; for (let i = 3; i < K.n; i++) for (let j = 0; j < 5; j++) { const n = j * 8, r = 26 + j * 5, dx = x - k.X[i] - (k.X[i] - k.A[i]) * n, dy = y - k.Y[i] - (k.Y[i] - k.B[i]) * n; if (dx * dx + dy * dy < r * r) { am = Math.max(am, 120 - j * 18); break; } } c += am;
     });
     return c;
   });

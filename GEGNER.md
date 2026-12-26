@@ -499,8 +499,8 @@ Signaturwaffen (`js/data/signatur.js`, Angriff `js/game/signatur.js`, Beute `js/
 
 | Phase | bis Leben | Bewegung | Angriffe | offen (Schaden × 1,5) |
 |---|---|---|---|---|
-| 1 angekettet | 68 % | fast auf der Stelle, zerrt | Dreiersalven; Satz in die Ketten, Splitter mit einer Lücke | nach dem Ruck |
-| 2 eine Kette | 32 % | pendelt, reicht tiefer | Kettenschlag von der Seite des Schiffs her (Ausweg: zur anderen Seite), Schwung am letzten Pfeiler, Fächer | nach dem Schwung |
+| 1 angekettet | 60 % | fast auf der Stelle, zerrt | Dreiersalven; Satz in die Ketten, Splitter mit einer Lücke | nach dem Ruck |
+| 2 eine Kette | 24 % | pendelt, reicht tiefer | Kettenschlag von der Seite des Schiffs her (Ausweg: zur anderen Seite), Schwung am letzten Pfeiler, Fächer | nach dem Schwung |
 | 3 frei | 0 % | jagt durchs Feld | Rumpf und zwei nachgezogene Ketten; Satz, bei dem sie an den Pfeilern einhaken | nach dem Einhaken |
 
 Gespannte Ketten sind Ziele: Ein Treffer dort zählt 1,35-fach für den Boss, zusammen mit dem Rumpf im selben Bild nicht doppelt. Welche reißt, entscheidet der

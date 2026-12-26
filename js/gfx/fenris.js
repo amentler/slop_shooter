@@ -84,7 +84,7 @@
     const D = 16, G = 1.25; let rest = 6, n = 0;
     for (let i = 1; i < X.length; i++) {
       const dx = X[i] - X[i - 1], dy = Y[i] - Y[i - 1], l = Math.sqrt(dx * dx + dy * dy); if (l < 0.01) continue; const a = Math.atan2(dy, dx) - Math.PI / 2;
-      for (; rest < l; rest += D) { const x = X[i - 1] + dx * rest / l, y = Y[i - 1] + dy * rest / l; art.put(c, n % 2 ? 'kh-glied-q' : 'kh-glied', x, y, a, G, G, blitz); if (hitze > 0.05 && !(n % 2)) { c.globalAlpha = hitze; art.put(c, 'kh-glut', x, y, a, G, G, 0); c.globalAlpha = 1; } n++; }
+      for (; rest < l && n < 60; rest += D) { const x = X[i - 1] + dx * rest / l, y = Y[i - 1] + dy * rest / l; art.put(c, n % 2 ? 'kh-glied-q' : 'kh-glied', x, y, a, G, G, blitz); if (hitze > 0.05 && !(n % 2)) { c.globalAlpha = hitze; art.put(c, 'kh-glut', x, y, a, G, G, 0); c.globalAlpha = 1; } n++; }
       rest -= l;
     }
   }
