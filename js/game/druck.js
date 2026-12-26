@@ -6,6 +6,7 @@
      zange    drei Randgeschütze mit waagerechten Bahnen abwechselnd von links und rechts, eine davon durch das Schiff
      peilung  drei senkrechte Strahlen nacheinander dort, wohin das Schiff gerade fliegt
      jagd     Kette mit Vorhalt vom Boss oder von einem Gegner im oberen Feld
+   Im Bosskampf kommen flanke und zange von festen Plätzen, deren Geschütze ihren Schaden behalten und zerstört fortbleiben: js/game/druck-boss.js.
    Randgeschütze sind Gegner (Typ randgeschuetz): Wer eins vor dem Feuern zerstört, dem bleibt der Angriff erspart; Eis, Elektro und
    Blendung halten seine Uhr an. peilung und jagd stehen als Körper in S.ter und haben kein Gerät, das wie ein Ziel aussieht.
    Alles ist vorher zu sehen: Grundzeit SP.DRUCK.warn (ab Mission 7 spaet.warn), gekürzt nach SP.ANSAGE; danach folgt die Linie dem Schiff nicht mehr. */
@@ -149,7 +150,7 @@
     /* Im Sonnensturm und bei vollem Feld wartet er: dort ist der Weg schon vorgegeben */
     if (S.eb.length > Q.voll || S.ter.some(function (b) { return b.kind === 'sturm' || b.kind === 'wand' || b.kind === 'biss' || b.kind === 'lauer' || b.kind === 'peilung' || (b.kind === 'spur' && b.o.ruhig); }) || S.enemies.some(function (o) { return o.def.rand && gerade(o); })) { S.druckT = 0.3; return; }
     const art = D.art[S.druckI++ % D.art.length];
-    S.druckT = START[art](S.p) === false ? 0.3 : (boss ? D.boss : D.every) * (0.85 + 0.3 * SP.rng());
+    S.druckT = START[art](S.p) === false ? 0.3 : (boss ? D.boss * sys.druckPause() : D.every) * (0.85 + 0.3 * SP.rng());
   };
-  sys.druckStart = START;   // für den Selbsttest
+  sys.druckStart = START; sys.randGeschuetz = geschuetz;   // für druck-boss.js und die Selbsttests
 })();

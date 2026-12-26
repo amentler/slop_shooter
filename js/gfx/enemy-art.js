@@ -332,6 +332,14 @@
       if (n > 1) { c.moveTo(-7, 10); c.lineTo(-2, 4); c.lineTo(4, 6); c.lineTo(11, 3); c.moveTo(8, -6); c.lineTo(12, -1); } c.stroke();
     });
   });
+  /* Zerstört im Bosskampf (js/game/druck-boss.js): ausgebrannte Luke mit verbogenen Klappen und glühendem Rest */
+  art.part('randwrack', 20, 25, function (c) {
+    body(c, [-7, -22, 1, -22, 6, -15, 3, -8, 7, 2, 4, 12, 6, 17, 1, 22, -7, 22], '#4a3f46', [[[-7, -22, 1, -22, 6, -15, 3, -8, -7, -8], 0.35]], null, { mirror: false, lw: 1.5, base: 0.2 });
+    c.fillStyle = '#05070d'; c.beginPath(); c.moveTo(-5, -14); c.lineTo(4, -11); c.lineTo(3, 0); c.lineTo(6, 6); c.lineTo(3, 14); c.lineTo(-5, 13); c.fill();
+    c.strokeStyle = '#ff7a2e'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(4, -11); c.lineTo(3, 0); c.lineTo(6, 6); c.lineTo(3, 14); c.stroke();
+    c.strokeStyle = '#6d5a62'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -3); c.lineTo(9, 1); c.lineTo(13, 7); c.stroke();
+  });
+  gfx.TER.randwrack = function (c, b, t) { const k = Math.min(1, b.t / 0.25); glow(c, b.x - b.s * 3, b.y, 13, '#ff7a2e', (0.28 + 0.12 * Math.sin(t * 3 + b.y)) * k); art.put(c, 'randwrack', b.x, b.y, 0, -b.s, 1, 0); };
   E.randgeschuetz = function (c, e, t, fl) {
     const k = e.q > e.ein && e.n > 0 ? Math.min(1, (e.q - e.ein) / e.warn) : 0, a = e.ang || 0, m = e.s > 0 ? -1 : 1, auf = e.auf === undefined ? 1 : e.auf, x = e.wand === undefined ? -22 * m : (e.wand - e.x) / (e.z || 1);
     const v = Math.min(1, auf / 0.2), f = Math.max(0, Math.min(1, (auf - 0.15) / 0.3)), u = e.aus === undefined ? 1 : e.aus, hp = e.hp / e.maxhp;
