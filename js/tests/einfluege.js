@@ -114,7 +114,7 @@
       SP.stagesOf(L).forEach(function (s) {
         s.waves.forEach(function (w, i) {
           dazu(w[1], w[2] * SP.ENEMY_MORE); if (i && w[0] < s.waves[i - 1][0]) falsch.push(s.name + ' Reihenfolge bei ' + w[0]);
-          if (w[1] === 'dangler' && s.terrain.some(function (d) { return ['mauer', 'plattform', 'gang'].indexOf(d.kind) >= 0 && d.t > w[0] - 4 && d.t < w[0] + 9; })) falsch.push(s.name + ' Dangler im Weg bei ' + w[0]);
+          if (w[1] === 'dangler' && s.terrain.some(function (d) { return ['mauer', 'plattform', 'gang'].indexOf(d.kind) >= 0 && d.t > w[0] - (d.kind === 'mauer' && d.stufe > 1 ? 11 : 4) && d.t < w[0] + 9; })) falsch.push(s.name + ' Dangler im Weg bei ' + w[0]);
         });
         s.einfluege.map(SP.einflugAus).forEach(function (d) { dazu(d.typ, d.n); gruppen++; if (!SP.EINFLUG.bahn[d.bahn].von) seite++; });
       });

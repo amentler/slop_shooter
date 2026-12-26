@@ -117,13 +117,13 @@
         { name: 'The Bulwark', dmg: 1.2, guard: { type: 'nyx', name: 'Nyx', stufe: 5, hp: 4600, zeit: 18, cr: 9000 },   // der Rivale zum ersten Mal: Er flieht und lässt eine Waffe fallen
           einfluege: [[8, 'schwenk', 'schuetze', 2, 'l'], [30, 'heck', 'drone', 3, 'treppe'], [41, 'keil', 'stachel', 4, 0.5]],
           terrain: [{ kind: 'mauer', t: 9, stufe: 1 }, { kind: 'mauer', t: 21, stufe: 2 }, { kind: 'mauer', t: 43, stufe: 2, tempo: 60 }],
-          waves: [[1, 'koppler', 2, 1.2, 'v'], [5, 'puffer', 4, 0.7, 's'], [13, 'schuetze', 3, 0.5, 's'], [17, 'minenleger', 1, 0, 0.5], [24.5, 'puffer', 3, 0.7, 's'], [25, 'mine', 3, 0.5, 's'], [28, 'dangler', 3, 0.8, 's'],
-            [33, 'stachel', 5, 0.35, 'z'], [36, 'schuetze', 3, 0.5, 'v'], [39, 'minenleger', 1, 0, 0.5], [41, 'elster', 1, 0, 0.8], [46, 'puffer', 4, 0.7, 'z'], [49, 'dangler', 3, 0.7, 's'], [52, 'schuetze', 3, 0.4, 's']] },
+          waves: [[1, 'koppler', 2, 1.2, 'v'], [5, 'puffer', 4, 0.7, 's'], [13, 'schuetze', 3, 0.5, 's'], [17, 'minenleger', 1, 0, 0.5], [24.5, 'puffer', 3, 0.7, 's'], [25, 'mine', 3, 0.5, 's'], [28, 'stachel', 5, 0.35, 'z'],
+            [33, 'dangler', 4, 0.6, 's'], [36, 'schuetze', 3, 0.5, 'v'], [39, 'minenleger', 1, 0, 0.5], [41, 'elster', 1, 0, 0.8], [46, 'puffer', 4, 0.7, 'z'], [49, 'koppler', 1, 0, 0.5], [52, 'schuetze', 3, 0.4, 's']] },
         { name: alt('guertel').stages[1].name, dmg: 1.1,
           einfluege: [[10, 'schwenk', 'schuetze', 3, 'r'], [25, 'heck', 'drone', 3, 'treppe'], [38, 'keil', 'stachel', 4, 0.4]],
           terrain: [{ kind: 'meteore', t: 5, dur: 12, every: 0.9, size: [16, 36], fest: 0.35, speed: [55, 90] }, { kind: 'mauer', t: 22, stufe: 1, tempo: 60 }, { kind: 'mauer', t: 36, stufe: 2 }],
           waves: [[1, 'koppler', 2, 1.2, 'v'], [5, 'mine', 4, 0.4, 's'], [6, 'puffer', 4, 0.7, 's'], [8, 'minenleger', 2, 1, 'v'], [11.5, 'dangler', 3, 0.7, 's'], [16, 'schuetze', 3, 0.5, 's'], [20, 'elster', 1, 0, 0.8], [23, 'puffer', 4, 0.6, 'z'],
-            [27, 'stachel', 6, 0.35, 'z'], [30, 'schuetze', 4, 0.5, 'v'], [34, 'koppler', 2, 1.6, 'v'], [39, 'minenleger', 2, 0.8, 'v'], [40, 'puffer', 5, 0.6, 's'], [43, 'dangler', 4, 0.6, 's'], [47, 'schuetze', 4, 0.4, 's']] }
+            [27, 'stachel', 6, 0.35, 'z'], [30, 'schuetze', 4, 0.5, 'v'], [34, 'koppler', 2, 1.6, 'v'], [39, 'minenleger', 2, 0.8, 'v'], [40, 'puffer', 5, 0.6, 's'], [44, 'schuetze', 4, 0.4, 's'], [48, 'dangler', 4, 0.6, 's']] }
       ]
     }),
     /* 8: Schilde. Stiller Anflug, dann einzelne Träger, dann Gruppen, dann ein Wächter mit Schild. Brocken stürzen auf gezeigter Bahn ins Loch und zerschlagen jeden Schild, durch den sie fliegen.
