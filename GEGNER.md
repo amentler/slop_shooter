@@ -504,7 +504,7 @@ Bossteile schleudern das Schiff (`bodyHit`): 43 bis 58 % der Feldbreite je nach 
 | Wirkung | Was sie tut | Zeichen am Angriff |
 |---|---|---|
 | Stunned | Steuerung und Waffen aus, so lange auch kein Schaden | violette Blitzzacken |
-| Slowed | Schiff fliegt 60 % seines Tempos, neue Ansagen dauern 1,5-mal so lang | hellblaue Eiskristalle |
+| Slowed | Schiff fliegt 60 % seines Tempos, neue Ansagen dauern 1,6-mal so lang | hellblaue Eiskristalle |
 | Weapons offline | alle Waffen schweigen, die Fähigkeit bleibt | grünes Kreuz im Ring |
 | Shield shorted | 30 % des vorhandenen Schilds verpuffen, er lädt so lange nicht nach | blauer zerbrochener Ring |
 | Hooked | reißt das Schiff bis zu 95 Einheiten zum Angreifer, nie näher als 150 an ihn heran | weißer Widerhaken |
