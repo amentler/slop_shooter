@@ -70,6 +70,7 @@
        Hier hält ein Boss zum ersten Mal den stärksten Stoff besser aus; dafür hat Leviathan etwas weniger Leben (1,52 statt 1,6, BALANCE.md 33). */
     zitadelle: bau('zitadelle', {
       desc: 'The enemy fortress shuts its gates in your face. See one closing? Go now or hit steel. The Leviathan waits inside.',
+      ohneLinie: true,   // Zielschüsse der Gegner ohne gezeichnete Linie: Das Rohr bleibt kurz stehen, dann schießt es
       stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.46, bossEndlos: 0.42, bossHp: 1.52, bossGeld: 12000, creditMul: 27, reward: 38000, first: 9000, druck: { every: 4.6, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: alt('zitadelle').stages[0].name, dmg: 1.3, guard: wache('zitadelle', 0, { arm: 'ion:3', hp: 1700, cr: 4500 }),

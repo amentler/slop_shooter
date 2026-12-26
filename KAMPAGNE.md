@@ -29,7 +29,7 @@ Zusammen 35,5 Minuten Flug ohne Niederlage. Mission 7, 9 und 10 folgen den Urtei
 
 **3 Schlafende Riesen.** Entwurf in `SONDEREINSAETZE.md` 1. Es ist finster: Licht zeigt nur einen Ausschnitt um das Schiff. Kolosse tun nichts, solange man nicht schießt, nicht rempelt und dicht neben ihnen langsam fliegt; Durchballern ist sehr schwer. Nach drei Niederlagen öffnet sich Mission 4 trotzdem, damit niemand am Rätsel hängen bleibt.
 
-**4 Zitadelle.** Erst ein Schließtor mit offener Seitengasse, dann der Gang mit Schotten im festen Wechsel (`MECHANIKEN.md` 3.2). *Boss:* Leviathans Rippen schließen und öffnen sich wie Tore; durch die Lücke trifft man sein Herz.
+**4 Zitadelle.** Erst Schließtore ohne zweiten Weg: Wer gleich losfliegt, kommt durch. Dann der Gang mit Schotten im festen Wechsel (`MECHANIKEN.md` 3.2). *Boss:* Leviathans Rippen schließen und öffnen sich wie Tore; durch die Lücke trifft man sein Herz.
 
 **5 Leihflug.** Das eigene Schiff liegt im Dock. Man fliegt die unverkäufliche Morgenstern mit fünf vorhandenen Aufladewaffen: Donnerkeil, Sprengkopf und Schockwelle verlangen Zielen oder den richtigen Augenblick, Geschosshagel und Blitzwespen sind gutmütig. Als Probe im Prüfstand spielbar, dort gegen Leviathan. *Boss* in der Kampagne ist Fenris, weil Leviathan unmittelbar davor kommt: Er stürzt durchs Feld und bleibt kurz stehen, der Moment für den großen Schuss. „Der Schwarm“ und „Auf Armlänge“ bleiben freiwillige Sondereinsätze.
 

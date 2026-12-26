@@ -64,7 +64,7 @@ Inhalt: 1 Kurzfassung · 2 Was es schon gibt · 3 Die vier gewünschten Mechanik
 | | nur Konzept | Köcher mit Ableger „Spürer": abschießbar, lenkt 1,6 rad/s, brennt nach 4 s aus | `GEGNER.md` 4.3 und G5 |
 | Raketen des Spielers | als Fusion | Brandrakete fliegt geradeaus; mit Suchdrohnen lenkt sie (4,2 rad/s). Die Grundwaffe wurde entfernt. | `weapons.js` 107; `combat.js` 256–287, 346 |
 | Übriges Gelände | ja | `gang` Engstelle · `plattform` mit Geschützen, mit `hub` springend · `meteore` · `spiegel` lenkt Schüsse einmal um · `sturm` Glutwand, Schutz nur hinter Schilden · `nacht` · `grenze` kühlt oder heizt · `takt` Taktgeber | `terrain.js`, `umfeld.js`, `umfeld-end.js` 63–75 |
-| Druck von der Seite | ja | Randgeschütze, Zange, Peilung, Jagd – angesagt, Geschütze vorher zerstörbar | `druck.js` |
+| Druck von der Seite | ja | Randgeschütze, Zange, Peilung, Jagd – angesagt, Geschütze vorher zerstörbar; im Bosskampf feste Plätze, die Schaden behalten und zerstört fortbleiben | `druck.js`, `druck-boss.js` |
 
 Folge: M4 ist eine **Erweiterung**, M2 greift einen vorhandenen Entwurf auf, M3 baut den Spürer aus `GEGNER.md` und macht ihn wendiger. Neu ist M1.
 
@@ -125,24 +125,25 @@ Rechnung für die schwächste Waffe bei G 3 (`hpMul` 1,7): Rissplatte 77 Leben, 
 ### 3.2 Schließtor (M2)
 
 **Ablauf.** Ein Tor mit weiter Öffnung kommt von oben, dahinter liegt eine Reihe Münzen. Gelbe Streifen blinken, dann schiebt sich vom Feldrand ein Flügel in die Öffnung. Wer nach vorn zieht,
-schlüpft hindurch und holt die Reihe. Wer zögert, nimmt die schmale Seitengasse am anderen Rand.
+schlüpft hindurch und holt die Reihe. Einen zweiten Weg gibt es nicht: Ist das Tor zu, ist es zu.
 
 | Punkt | Festlegung |
 |---|---|
-| Ansage | Banner „TOR SCHLIESST"; Streifen am Flügel und eine Linie dort, wo er anschlägt, 1,0 s vor der Bewegung |
-| Bestehen | Vorfliegen durch die Öffnung oder zur Seitengasse: 76 breit, immer offen, von Beginn an grün umrandet |
-| Ausweg bei Fehler | Wer eingeklemmt oder vom Tor nach unten geschoben wird, zahlt **einmal** 8 × `dmgMul` und rutscht hindurch; danach ist dieses Tor für ihn 1 s durchlässig. |
+| Ansage | Banner „GATE CLOSING“, darunter „Fly through before it shuts“; Streifen am Flügel und eine Linie dort, wo er anschlägt, 1,0 s vor der Bewegung |
+| Bestehen | Gleich zur Öffnung und nach vorn hindurch. Mit `gasse: 1` in der Zeile bleibt am anderen Rand eine grün umrandete Gasse (76 breit) offen; so stehen die beiden letzten Tore in Mission 4, Etappe 2. |
+| Zu spät | Das Tor ist immer zu, bevor es den Startplatz erreicht. Der Aufprall kostet wie ein Zusammenstoß mit einem mittleren Gegner (`SP.RAMM`: Schild und 15 % der Hülle, ohne Schild 25 %), das Schiff prallt ab, das Tor zerbricht und gibt den Weg frei. Tore mit Gasse und Takttore: **einmal** 8 × `dmgMul`, dann rutscht man hindurch. |
+| Gegner | Niemand fliegt gegen ein Tor: Wer auf eines zufliegt, dreht rechtzeitig zur Öffnung oder wartet davor, bis sie aufgeht oder das Tor fort ist (`js/game/mech-schott-gegner.js`). Einflüge warten vorher bis 2 s auf eine freie Bahn. |
 | Finger | Alles spielt sich über dem Schiff ab, nichts wird verdeckt. |
 
-Startwerte [V]: Tempo 60, Höhe 24; von links Gasse 76, feste Wand 124, Öffnung 200 (oder gespiegelt). Die Streifen beginnen bei 25 % der Feldhöhe, der Flügel braucht 4 s. Rechnung für das
-langsamste Schiff, das nach 0,4 s losfliegt: Am 700 hohen Feld ist die Öffnung beim Durchflug noch rund 110 breit, am 860 hohen rund 76. Kürzer als 4 s darf es deshalb nicht werden. Aus der
-Feldmitte sind es zur Gasse 1,3 s.
+Startwerte [V]: Tempo 60, Höhe 24; von links feste Wand 200 (mit Gasse: Gasse 76, Wand 124), Öffnung 200 (oder gespiegelt). Die Streifen beginnen bei 25 % der Feldhöhe, der Flügel braucht 4 s. Rechnung für das
+langsamste Schiff, das nach 0,4 s losfliegt: Am 700 hohen Feld ist die Öffnung beim Durchflug noch rund 110 breit, am 860 hohen rund 76. Kürzer als 4 s darf es deshalb nicht werden.
+Der Selbsttest fliegt es mit dem langsamsten Schiff aus allen Spalten und misst, wie lange man höchstens zögern darf.
 
 | Variante | Regel | Ab |
 |---|---|---|
 | **Einmaltor** (leicht) | wie oben | G 2,5 |
 | **Takttor** (mittel) | öffnet und schließt: 2,8 s offen, 0,6 s Fahrt, 1,2 s zu, 0,6 s Fahrt; zwei Flügel, Öffnung 120 in der Mitte, keine Gasse, dafür kommt immer eine offene Zeit vor der Schiffshöhe. Ein ruhendes Schiff braucht 0,9 s Durchlass. | G 4 |
-| **Doppeltor** (schwer) | zwei Einmaltore, Gassen auf verschiedenen Seiten, Abstand 320 | G 6 |
+| **Doppeltor** (schwer) | zwei Einmaltore, Öffnungen auf verschiedenen Seiten, Abstand 320 | G 6 |
 | **Schotts im Gang** (schwer) | wie in `MISSIONEN.md` 3.6; im geschlossenen Zustand hilft nur Warten oder die eine Berührung | G 8, nur wenn das Thema `gang` hat |
 
 - **Waffen.** Geschlossene Flügel halten Schüsse beider Seiten auf, die Öffnung lässt sie durch. Kein Schaden am Tor. Mit M9 hält ein angeschossener Schaltkasten das Tor 4 s offen. Schiffe mit
@@ -153,7 +154,7 @@ Feldmitte sind es zur Gasse 1,3 s.
 - **Umsetzung.** `G.TER.schott` neben `K.tor` (`umfeld-end.js` 76–92) mit `step`, `hit`, `push`. `hit` stoppt Schüsse über `pbTerrain`/`ebTerrain` ohne weiteren Eingriff. `push` wie beim Takttor,
   das am unteren Rand schon zur Lücke schiebt; neu ist nur die Durchlässigkeit nach der ersten Berührung. Für den Simulations-Piloten je eine Zeile in `umfeldCost` und `umfeldZiel` (96–105). Name
   `schott`, weil `tor` vergeben ist.
-- **Prüfen.** Selbsttest für alle Feldhöhen und Startspalten: langsamstes Schiff, 0,4 s Reaktion, kommt ohne Berührung durch Öffnung oder Gasse; ruhendes Schiff zahlt genau einmal.
+- **Prüfen.** Selbsttest für alle Feldhöhen und Startspalten: langsamstes Schiff, 0,4 s Reaktion, kommt ohne Berührung durch Öffnung oder Gasse; ruhendes Schiff prallt genau einmal auf und fliegt weiter. Mission 4 über mehrere Zufallsreihen: kein Gegner in einem Tor, gleich viele wie ohne Tore.
 
 ### 3.3 Spürer: wendige Raketen (M3)
 
@@ -373,7 +374,7 @@ Stand 24.12.2026: Mauer (3.1), Schließtor (3.2), Treibstofftanks und Geschosswa
 | Baustein | Stufen | Kurz | Dauer im Bild (Feld 700) |
 |---|---|---|---|
 | `mauer` | 1 leicht, 2 mittel | Fünf Platten; Rissplatte 45, dicke 130 Leben (mal `hpMul`). Die Rissplatte fällt von selbst, bevor die Mauer das Schiff erreicht. Rammen kostet je Mauer einmal 8 × `dmgMul`. | 16 s, 20 s |
-| `schott` | 1 Einmaltor, 2 Takttor, 3 Doppeltor | Gasse 76 bleibt offen (Takttor: Öffnung 120 im Takt). Berührung kostet je Tor einmal 8 × `dmgMul`, dann ist es durchlässig. | 13 s, 13 s, 19 s |
+| `schott` | 1 Einmaltor, 2 Takttor, 3 Doppeltor | Öffnung 200, die zufährt; kein zweiter Weg (mit `gasse: 1` bleibt eine Gasse von 76). Aufprall kostet wie ein Zusammenstoß, das Tor zerbricht. Takttor: Öffnung 120 im Takt, Berührung einmal 8 × `dmgMul`. | 13 s, 13 s, 19 s |
 | `tank` | 1 einzelne, 2 Kette | Treffer oder Berührung zündet, nach 0,6 s Explosion im gezeichneten Kreis (Radius 90): 42 × `hpMul` an Gegnern, Platten zerbrechen, höchstens 6 Tanks je Kette. Das Schiff zahlt je Aufstellung höchstens einmal 6 × `dmgMul`. | 19 s, 16 s |
 | `wand` | 1 Geschosse, 2 Fels | Lückenlose Wand, siehe unten. Ein Treffer von 40 % (Fels 36 %) der Gesundheit je Wand. Kommt nur, wenn eine Waffe an Bord ist, die sie öffnet. | 8 s, 14 s |
 

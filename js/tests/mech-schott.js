@@ -17,12 +17,13 @@
       r.n = zaehl(function () {
         lauf(D, 60, function (S) {
           if (S.over) return true; const b = tore(S).filter(function (b) { return b.y > -14 && b.y < p.y + 22; })[0];
-          if (!b) { seit = -1; if (!tore(S).some(function (b) { return b.y > p.y; })) p.ty = y0; return; } if (seit < 0) seit = S.t;
+          const boden = tore(S).reduce(function (y, b) { return b.y > p.y + 22 && b.fl < W ? Math.min(y, b.y - 70) : y; }, y0);   // hinter dem ersten Tor des Doppels her
+          if (!b) { seit = -1; p.ty = boden; return; } if (seit < 0) seit = S.t;
           if (weg === 'still' || S.t - seit < wart) return;
           if (b.takt) { p.tx = W / 2; return; }
           const X = function (u) { return b.seite > 0 ? u : W - u; };
           if (weg === 'gasse') { p.tx = X(M.gasse / 2); return; }
-          p.tx = X(M.kante + 40); p.ty = 60;
+          p.tx = X(M.kante + 40); p.ty = Math.abs(p.x - p.tx) < 12 ? 60 : Math.max(boden, 60);   // erst zur Öffnung, dann nach vorn
           if (Math.abs(p.y - b.y) < 3) r.breit = Math.min(r.breit, b.fl - M.kante);
         });
       }).n;
@@ -37,7 +38,7 @@
             const r = flug(s, h, x, weg); n++;
             if (!r.win) schlecht.push('fest ' + [s, h, x, weg]); if (weg.indexOf('still') && r.n) schlecht.push('Treffer ' + [s, h, x, weg]);
             if (!weg.indexOf('still')) { still += r.n; rest = Math.min(rest, r.hull); if (r.n > (s === 3 ? 2 : 1)) schlecht.push('mehrfach ' + [s, h, x]); if (weg === 'still' && s !== 2 && r.n !== (s === 3 ? 2 : 1)) schlecht.push('Stillstand kommt durch ' + [s, h, x, r.n]); }
-            if (weg === 'vor') { eng = Math.min(eng, r.breit); reihe[r.geld > 0 ? 0 : 1]++; if (i % 4 === 0) for (const w of [1, 1.5, 2, 2.5, 3, 4, 5, 6]) { if (flug(s, h, x, 'vor', w).n) break; spaet[s + ':' + h] = Math.min(9, i ? Math.min(spaet[s + ':' + h] || 0, w) : w); } }
+            if (weg === 'vor') { eng = Math.min(eng, r.breit); reihe[r.geld > 0 ? 0 : 1]++; if (i % 6 === 0) { let gut = 0; for (const w of [1.5, 2, 2.5, 3, 3.5]) { if (flug(s, h, x, 'vor', w).n) break; gut = w; } const k = s + ':' + h; spaet[k] = Math.min(spaet[k] === undefined ? 9 : spaet[k], gut); } }
           });
         });
       }

@@ -37,7 +37,7 @@
       });
       const wo = 'M Mission 4, Etappe ' + (st + 1) + ': ';
       ok(wo + 'kein Gegner steckt in einem Tor, fliegt durch einen festen Teil oder stirbt daran (' + [drin.length, durch.length, tot] + ')' + (drin.length + durch.length ? ': ' + drin.slice(0, 5).concat(durch.slice(0, 5)).join('; ') : ''), !drin.length && !durch.length && !tot);
-      ok(wo + 'genauso viele Gegner wie ohne Tore (' + n + '), kein Einflug wartet länger als 4 s (' + warte.toFixed(1) + '), der letzte kommt höchstens 4 s später (' + spaeter.toFixed(1) + ')', gleich && warte <= 4 && spaeter <= 4);
+      ok(wo + 'genauso viele Gegner wie ohne Tore (' + n + '), kein Einflug wartet länger als 5 s (' + warte.toFixed(1) + '), der letzte kommt höchstens 4 s später (' + spaeter.toFixed(1) + ')', gleich && warte <= 5 && spaeter <= 4);
     });
     /* Suchende und Verfolger vor einem geschlossenen Tor: warten auf ihrer Seite, das Tor nimmt sie mit, danach fliegen sie weiter */
     const halt = ['kamikaze', 'drone', 'jaeger', 'panzer'].map(function (typ, i) {

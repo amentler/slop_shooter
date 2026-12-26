@@ -20,7 +20,7 @@
      voll  – so viele Gegner bzw. Geschosse im Bild: dann wartet die Gruppe, höchstens warte Sekunden (auf freies Gelände immer)
      warteTor – länger wartet keine Gruppe auf ein Schließtor; dann kommt sie und hält davor (js/game/mech-schott-gegner.js) */
   SP.EINFLUG = {
-    v: 95, vor: 0.8, abstand: 40, breit: 24, leben: [0.8, 0.8, 0.9, 1], heck: { every: 0.7, halten: 2.6, zieht: 60 }, voll: 24, vollGeschosse: 70, warte: 6, warteTor: 2.5,
+    v: 95, vor: 0.8, abstand: 40, breit: 24, leben: [0.8, 0.8, 0.9, 1], heck: { every: 0.7, halten: 2.6, zieht: 60 }, voll: 24, vollGeschosse: 70, warte: 6, warteTor: 2,
     bahn: {
       keil: { von: 'oben' }, kette: { von: 'oben' }, quer: { hoch: 0.24 }, welle: { hoch: 0.27 }, schraeg: { hoch: 0.08 }, bogen: { hoch: 0.42 },
       schleife: { hoch: 0.36 }, sturz: { hoch: 0.11 }, zange: { hoch: 0.13 }, schwenk: { hoch: 0.12 }, aufstieg: { hoch: 0.56, stumm: true }, heck: { von: 'hinten' }
