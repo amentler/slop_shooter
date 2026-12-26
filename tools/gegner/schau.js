@@ -14,7 +14,8 @@
      wirkung  Angriff mit eigener Wirkung im echten Bosskampf (js/data/wirkung.js): &von=m3-passend (Mission und Ausrüstung) &wk=leviathanStrahl &hp=0.6; ohne &ab= der Augenblick der Ansage bzw. des Schusses, mit &ab=0.3 so lange nach dem Treffer
      folge  ein Gegner in Augenblicken nebeneinander (fertiges Bild samt Leuchtschicht): &was=puffer &ab=0.5 &alle=0.25 &n=16 &spalten=8 &feld=120 (Ausschnitt um ihn herum) &x=200 &y=150
             &schlag=1-2.5:0.5,… (in dieser Zeit so viel Anteil seines Lebens Schaden je Sekunde) &mis=0 &teil=faden:3 (trifft bei 3 s dieses Teil von ihm) &hol=1 (das Schiff fliegt von unten auf ihn zu) &fest=1 (Ausschnitt bleibt stehen) &dazu=mine:260:300,… (weitere Gegner) &sx=200 (Platz des Schiffs) &daten=1 (legt das Blatt als Daten-Adresse in die Seite: mit --dump-dom ohne Aufnahme zu lesen)
-     mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen); &was=parrot&n=8: nur so viele dieses Typs, ohne eigenes Feuer
+     tafel  Vergleich der Flotte: &was=schuetze@1.5,puffer@1.8!0.9-1.5:0.8,dangler@3.2,… (Typ@Sekunde@Beschriftung, !Schaden wie bei schlag, ~ Schiff fliegt darauf zu, ^ weiter Ausschnitt, / neue Zeile), je klein und dreifach; &rahmen=1170x2532 &daten=1
+    mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen); &was=parrot&n=8: nur so viele dieses Typs, ohne eigenes Feuer
    Überall: &rahmen=378x676 = andere Bildgröße als 390 × 844.
    Der Seitentitel nennt am Ende „SCHAU OK …“. */
 (function () {
@@ -148,6 +149,21 @@
     SP.game.stop(); fr.remove(); document.body.appendChild(cv); if (q.get('daten')) { const b = new Image(); b.id = 'daten'; b.src = cv.toDataURL('image/png'); document.body.appendChild(b); }
     return id + ' Geschosse ' + S.eb.length;
   }
+  /* Vergleichstafel: jeder Eintrag aus dem echten Spielbild geschnitten, dreifach und daneben in Spielgröße */
+  function tafel() {
+    const V = SP.gfx.view, L = SP.gfx.leucht, F = +q.get('feld') || 84, B = F * 3, zeilen = q.get('was').split('/').map(function (z) { return z.split(','); }), Z = Math.max.apply(null, zeilen.map(function (z) { return z.length; })), G = B + F + 6;
+    const cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = Z * G; cv.height = zeilen.length * (B + 22); c.fillStyle = '#05070f'; c.fillRect(0, 0, cv.width, cv.height); c.font = '14px system-ui'; if (L) { L.erzwingen = true; L.webgl(q.get('gl') !== '0'); }
+    zeilen.forEach(function (z, r) { z.forEach(function (ein, k) {
+      const hol = /~/.test(ein), weit = /\^/.test(ein) ? 2.6 : 1, p = ein.replace(/[~^]/g, '').split('!'), id = p[0].split('@')[0], bis = +p[0].split('@')[1] || 1.5, w = p[1] ? p[1].split(/[-:]/).map(Number) : null; seed(+q.get('seed') || 1); const D = empty(0), S = D.S; S.L = Object.assign({}, S.L, { boss: null, tint: '#223', druck: null });
+      const e = SP.game.sys.spawnEnemy(id, 200, id === 'dangler' || id === 'parrot' || id === 'cuckoo' ? -25 : 60);
+      for (let i = 0; i < bis * 60; i++) { const T = i / 60; S.p.inv = 1; S.p.x = S.p.tx = 200; S.p.y = S.p.ty = V.H - 60; if (hol && !e.dead) { S.p.x = S.p.tx = e.x; S.p.y = S.p.ty = Math.max(e.y + 44, 700 - T * 150); S.p.inv = 0; } if (w && T >= w[0] && T < w[1]) SP.game.sys.damage(e, e.maxhp * w[2] / 60, false); D.update(1 / 60); S.shake = 0; S.banner = null; }
+      e.flash = 0; if (S.floats) S.floats.length = 0; SP.gfx.render(); const x0 = k * G, y0 = r * (B + 22) + 20, dy = (+q.get('dy') || 0) + (weit > 1 ? 62 : 0), A = F * weit;
+      [win.document.getElementById('cv'), L && L.leinwand()].forEach(function (b) { if (b) { const s = b.width / V.W, h = b.height / V.H; c.drawImage(b, (e.x - A / 2) * s, (e.y - A / 2 + dy) * h, A * s, A * h, x0, y0, B, B); if (weit === 1) c.drawImage(b, (e.x - F / 2) * s, (e.y - F / 2 + dy) * h, F * s, F * h, x0 + B, y0 + B - F, F, F); } });
+      c.fillStyle = '#9fb4d8'; c.fillText(e.def.name + (p[0].split('@')[2] ? ' (' + p[0].split('@')[2] + ')' : ''), x0 + 6, y0 - 5); SP.game.stop();
+    }); });
+    fr.remove(); document.body.appendChild(cv); if (q.get('daten')) { const b = new Image(); b.id = 'daten'; b.src = cv.toDataURL('image/png'); document.body.appendChild(b); }
+    return zeilen.length + ' Zeilen, Leinwand ' + V.W;
+  }
   function measure() {
     seed(+q.get('seed') || 1); weapons();
     if (q.get('ship')) { if (!SP.save.ships[q.get('ship')]) SP.newShip(q.get('ship')); SP.save.ship = q.get('ship'); weapons(); }
@@ -222,7 +238,7 @@
   function run() {
     win = fr.contentWindow; SP = win.SP;
     let t;
-    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'folge' ? folge() : m === 'mess' ? measure() : m === 'wucht' ? wucht() : m === 'treffer' ? trefferBild() : m === 'spiegel' ? spiegelBild() : m === 'nyx' ? nyxBild() : m === 'wirkung' ? wirkungBild() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
+    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'folge' ? folge() : m === 'tafel' ? tafel() : m === 'mess' ? measure() : m === 'wucht' ? wucht() : m === 'treffer' ? trefferBild() : m === 'spiegel' ? spiegelBild() : m === 'nyx' ? nyxBild() : m === 'wirkung' ? wirkungBild() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
     document.title = 'SCHAU ' + t;
   }
   if (fr.contentWindow && fr.contentWindow.SP && fr.contentDocument.readyState === 'complete') run(); else fr.addEventListener('load', run);
