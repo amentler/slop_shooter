@@ -3,7 +3,8 @@
    Gegner im gezeichneten Kreis nehmen schaden × hpMul, Mauerplatten zerbrechen, andere Tanks zünden (Kettenreaktion, höchstens kette Tanks je Auslösung).
    Das Schiff zahlt eigen × dmgMul, wenn seine Mitte im Kreis steht, und das höchstens einmal je Aufstellung.
    Die Tanks sind Gegner (Typ tank), damit jede Waffenform sie trifft. Der Körper in S.ter stellt und bewegt sie, zählt die Lunten und merkt sich die Explosionen:
-   b = { liste: noch ausstehende [Zeit, x], l: Tanks, knall: [{ x, y, t, e }], traf: das Schiff hat bezahlt }; am Tank: lunte = Rest in s, kette = { n } */
+   b = { liste: noch ausstehende [Zeit, x], l: Tanks, knall: [{ x, y, t, e }], traf: das Schiff hat bezahlt }; am Tank: lunte = Rest in s, kette = { n }, wucht = { schaden, eigen } statt der
+   üblichen Werte, seitwaerts = seitliche Fahrt (nicht vx, das hat jeder Gegner), los = blinkt, weil er gleich fällt (alle drei nur Goliaths Fässer, js/game/boss-zugabe.js) */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, M = SP.MECH.tank;
@@ -20,7 +21,7 @@
       for (const q of b.knall) q.t += dt;
       if (b.knall.length && b.knall[0].t > M.nachbild) b.knall.shift();
       for (const e of b.l) {   // eigene Uhr: Kälte hält weder Fahrt noch Lunte auf
-        if (e.dead) continue; e.y += b.w.tempo * dt; e.mvy = b.w.tempo; if (e.zu && e.y >= V.H * M.scharf) { e.zu = false; e.r = e.R = e.def.r; }
+        if (e.dead) continue; if (e.seitwaerts) e.x = Math.max(26, Math.min(W - 26, e.x + e.seitwaerts * dt)); e.y += b.w.tempo * dt; e.mvy = b.w.tempo; if (e.zu && e.y >= V.H * M.scharf) { e.zu = false; e.r = e.R = e.def.r; }
         if (e.lunte > 0 && (e.lunte -= dt) <= 0) knallen(b, e); else if (e.y > V.H + 40) e.dead = e.gone = true;
       }
       if (!b.liste.length && !b.knall.length && b.l.every(function (e) { return e.dead; })) b.dead = true;
@@ -34,17 +35,17 @@
     kette.n++; e.kette = kette; e.lunte = M.lunte; SP.audio.play('ansage', { d: M.lunte, vol: 0.3 });
   }
   function knallen(b, e) {
-    const S = G.S, p = S.p, x = e.x, y = e.y, R = M.radius; sys.kill(e); b.knall.push({ x: x, y: y, t: 0, e: e });
+    const S = G.S, p = S.p, x = e.x, y = e.y, R = M.radius, wucht = e.wucht || M; sys.kill(e); b.knall.push({ x: x, y: y, t: 0, e: e });
     FX.boom(x, y, '#ff8a3d', 3, 18, { fire: true }); FX.ring(x, y, R, '#ffd08a', 0.4, { lw: 4 }); SP.audio.play('boomBig', { vol: 0.7 }); S.shake = Math.max(S.shake, 8);
     if (S.over) return;
     sys.woher = M.name;   // Urheber für Schild und Flugbericht
     for (const o of S.enemies.slice()) {
       if (o.dead || o.y < -o.r || !sys.near(o, x, y, R)) continue;
-      if (o.type === 'tank') zuenden(o, e.kette); else sys.damage(o, o.type === 'platte' ? o.maxhp * 10 : M.schaden * S.L.hpMul, false);
+      if (o.type === 'tank') zuenden(o, e.kette); else sys.damage(o, o.type === 'platte' ? o.maxhp * 10 : wucht.schaden * S.L.hpMul, false);
     }
     sys.woher = null;
     const dx = p.x - x, dy = p.y - y;
-    if (!b.traf && !p.dead && !S.over && p.inv <= 0 && p.skill !== 'phase' && p.skill !== 'schild' && dx * dx + dy * dy < R * R) { b.traf = true; sys.hurt(M.eigen * S.L.dmgMul, { wer: M.name, hit: { push: 0.5 } }, dx, dy); }
+    if (!b.traf && !p.dead && !S.over && p.inv <= 0 && p.skill !== 'phase' && p.skill !== 'schild' && dx * dx + dy * dy < R * R) { b.traf = true; sys.hurt(wucht.eigen * S.L.dmgMul, { wer: M.name, hit: { push: 0.5 } }, dx, dy); }
   }
   /* Ohne Körper (Prüfungen, die jeden Gegner einzeln stellen) ist ein Tank ein gewöhnlicher Gegner */
   SP.ENEMIES.tank.treffer = function (e, d) { if (!e.host) return d; if (d > 0 && e.y > -e.r) zuenden(e); return 0; };

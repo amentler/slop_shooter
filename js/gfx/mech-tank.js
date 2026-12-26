@@ -13,7 +13,7 @@
     });
   });
   art.enemy.tank = function (c, e, t, fl) {
-    const matt = e.zu && !(e.lunte > 0), an = e.lunte > 0 && Math.sin((M.lunte - e.lunte) * (22 + 40 * (M.lunte - e.lunte))) > -0.1;
+    const matt = e.zu && !(e.lunte > 0), an = e.lunte > 0 && Math.sin((M.lunte - e.lunte) * (22 + 40 * (M.lunte - e.lunte))) > -0.1 || !!e.los && Math.sin(t * 20) > 0;
     if (e.lunte > 0) art.glow(c, 0, 0, 34, '#ffb03d', an ? 0.8 : 0.35);
     if (matt) c.globalAlpha = 0.5; art.put(c, an ? 'tank-an' : 'tank', 0, 0, 0, 1, 1, fl); if (matt) c.globalAlpha = 1;
   };

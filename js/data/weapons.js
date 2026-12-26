@@ -23,6 +23,8 @@
               'form' Formgeber, allein sichtbar, aber schwach. Der Wert von Rohstoff und Formgeber steckt in der Fusion.
      kern   = Profil, das eine Basiswaffe in ihre erzeugten Fusionen einbringt (sonst m): ein Profil oder die Kennung einer
               anderen Waffe. So bleiben Fusionen stark, obwohl die Zutat allein schwach ist.
+     start  = so viel mal mehr Schaden macht die Waffe allein auf Stufe 1. Der Zuschlag läuft bis zur Höchststufe aus, die bleibt also gleich;
+              Fusionen kennen ihn nicht.
      grund  = Fusion, die in älteren Kennungen als Zutat steckt (laser in rail, breit, …) und dort wie eine Basiswaffe zählt.
      zutat  = Fusion, die der Händler wie eine Basiswaffe aus dem Lager verbaut (andere fertige Fusionen rührt er nicht an).
      unlock = Anzahl abgeschlossener Missionen, ab der die Basiswaffe kaufbar ist und droppt.
@@ -46,7 +48,7 @@
     /* Basis – Läufe */
     kanone: { name: 'Rapid Fire', art: 'traeger', price: 1200, unlock: 0, color: ['#4d8dff', '#dbe8ff'],
       desc: 'Starter weapon: nearly six shots per second, straight ahead. Weak single hits, but they never stop coming.',
-      m: { rate: 1.9, dmg: 0.62, jitter: 0.04 } },
+      m: { rate: 1.9, dmg: 0.62, jitter: 0.04 }, start: 1.62 },
     gewehr: { art: 'form', name: 'Sniper Rifle', /* \u00AD = weiches Trennzeichen: bricht nur in schmalen Kacheln um */ price: 1200, unlock: 0, color: ['#66ff5a', '#eaffd0'],
       desc: 'Shaper: a slow, thin shot that aims itself at the nearest enemy close by and pierces one target. Weak on its own; in a fusion the whole weapon aims itself.',
       m: { speed: 2.4, dmg: 2.2, rate: 0.2, pierce: 1, heat: 2 }, kern: { speed: 2.4, dmg: 4.5, rate: 0.2, pierce: 1, heat: 4 } },
@@ -188,7 +190,7 @@
        (Regeln in SP.TRAITS.base.lader, Programm in js/model/catalog.js). */
     lader: { name: 'Cannon', art: 'form', price: 2000, unlock: 0, color: ['#9fd0ff', '#ffffff', '#3d7dff'],
       desc: 'Starter weapon and shaper: charges on its own; tap its button to fire one heavy, piercing shot. In a fusion it turns almost any weapon into its super weapon.',
-      m: { charge: 1, dmg: 10, rate: 0.13, speed: 1.15, size: 2.6, pierce: 1, heat: 3 }, kern: { charge: 1, dmg: 3.6, rate: 0.13, speed: 0.9, size: 1.8, pierce: 1, heat: 4 } },
+      m: { charge: 1, dmg: 10, rate: 0.13, speed: 1.15, size: 2.6, pierce: 1, heat: 3 }, start: 1.45, kern: { charge: 1, dmg: 3.6, rate: 0.13, speed: 0.9, size: 1.8, pierce: 1, heat: 4 } },
 
     /* ---------- Energiestrahl, Rohstoffe und ihre Zweier ---------- */
     strahl: { name: 'Energy Beam', art: 'traeger', price: 1500, unlock: 1, color: ['#3de0ff', '#f0fdff'],

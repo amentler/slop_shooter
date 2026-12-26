@@ -2223,6 +2223,8 @@ für Mission 11.
 
 ### 35.1 Startwaffen Schnellfeuer und Kanone
 
+(Stand der Einführung. Seit 35.2 sind beide Waffen auf den unteren Stufen stärker und Goliath ist umgebaut; dort stehen die geltenden Werte.)
+
 Entscheidung des Auftraggebers: Man beginnt mit einem Dauerfeuer und einem Schuss zum Aufladen. Beide Waffen, ihre Knöpfe und ihre Bedienung gab es schon; geändert sind nur
 die Startausrüstung (`SP.START_GEAR`) und die Werte der Kanone, wenn sie allein schießt.
 
@@ -2254,6 +2256,89 @@ Gemessen in Mission 1 mit unveränderten Gegnern und unverändertem Goliath (470
 
 Rechnerisch: 4700 Leben bei 78 Schaden/s und 79 % Treffern sind 76 s, ohne Kanone 160 s. Der Messpilot löst die Kanone sofort aus, wenn sie voll ist. Pilot 4 verliert jeden ersten
 Versuch und ist im zweiten verstärkt, darum ist sein Bosskampf kürzer.
+
+### 35.2 Goliath mit fallenden Fässern, stärkere Startwaffen
+
+**Startwaffen.** Das Feld `start` in `js/data/weapons.js` hebt nur die einzelne Waffe an: auf Stufe 1 voll, bis Stufe 10 läuft es aus. Fusionen rechnen ohne den Zuschlag.
+
+| Waffe | `start` | Schaden je Schuss Stufe 1 (vorher) | Stufe 10 |
+|---|---|---|---|
+| Schnellfeuer | 1,62 | 10,0 (6,2) | 32,0, unverändert |
+| Kanone | 1,45 | 145 (100) | 671, unverändert |
+
+Folge: Drei Fusionen des Schnellfeuers richten auf Stufe 1 rechnerisch weniger aus als das Schnellfeuer allein (60 Schaden/s): Frosthagel 48, mit Stoßwelle 43, mit Gummigeschoss 40.
+Sie können dafür anderes (einfrieren, Welle, abprallen). Als erstes Teil geschenkt wird nur noch, was mit den eigenen Waffen mehr ausrichtet.
+
+**Goliath** (4700 Leben unverändert):
+
+| | vorher | jetzt |
+|---|---|---|
+| Pause Turmsalve, Phase 1 / später | 1,6 / 1,4 s | 1,35 / 1,18 s |
+| Pause Breitseite | 4,3 / 3,6 s | 3,6 / 3,0 s |
+| Pause Bugkanone | 6 / 4,6 s | 5 / 3,9 s |
+| Schmiedeschlag ab Phase 2 | drei Wellen, 0,84 / 0,79 s angesagt | neun Wellen im Abstand von 0,4 s, an den beiden Wendepunkten 0,8 s, 0,55 s angesagt |
+| Schaden je Welle (vor dem Missionsfaktor) | 17,7 | 8 |
+| `bossDmg` in Mission 1 | 0,95 | 0,42 |
+| Fässer | an jedem Turm eins; es bleibt hängen, bis es getroffen wird, das nächste kommt 9 s später | alle 7,5 s eins, abwechselnd links und rechts, 4 s am Turm, dann fällt es |
+| Fass am Turm abgeschossen | Schaden wie ein gewöhnlicher Tank (42) | 330 |
+| Kanone gegen Goliath | | +20 % |
+
+**An echten Flügen geeicht.** Der Auftraggeber flog Mission 1 mit beiden Startwaffen (Stand 35.1): 86 % Treffer mit dem Schnellfeuer, die Kanone löste er nur alle 5,8 s aus statt alle
+2,6 s, Goliath stand 88 s. `&kanone=0.45` bildet das nach, `&fass=0.5` lässt nur die Hälfte der Fässer am Turm zählen, `&waffen=` setzt außerhalb von Mission 1 eigene Waffen ein.
+
+Gemessen in Mission 1, Pilot 6, je vier Reihen, alle im ersten Versuch gewonnen (noch mit `bossDmg` 0,5; danach auf 0,42 gesenkt, was nur den Schaden am Spieler betrifft):
+
+| Treffer | Kanone | Fässer am Turm | Boss s |
+|---|---|---|---|
+| 79 % | sofort | alle | 40 |
+| 79 % | sofort | jedes zweite | 48 |
+| 79 % | nie | wie sie der Pilot zufällig trifft | 63 |
+| 95 % | 45 % der möglichen Schüsse | wie sie der Pilot zufällig trifft | 57 |
+| 95 % | 45 % der möglichen Schüsse | jedes zweite | 76 |
+| 79 % | nie | keines | 130 |
+
+Im letzten Fall sind die Fässer für den Schaden abgeschaltet. Die 95 % sind der Anteil am Schaden des Messpiloten, der selbst schon danebenschießt; dass das zusammen ungefähr den 86 %
+des Auftraggebers entspricht, ist geschätzt.
+
+**Der Abstand der Wellen** folgt aus der Ausweichprobe (`SP.ausweichProbe`, `js/tests/ansage.js`): Mit 0,35 s und 0,3 s Zusatzpause blieb dem langsamsten Schiff in 4 von 1305 Treffern kein
+Ausweg, mit 0,4 und 0,4 s in keinem von 1289.
+
+**Pilot 4 (Neuling)** gewinnt mit den endgültigen Werten in 15 von 16 Reihen im ersten Versuch, die letzte im zweiten; Goliath steht dabei 38–39 s. Vorher verlor er jeden ersten Versuch.
+
+### 35.3 Gegner feuern häufiger: Mission 1 und Mission 2, Etappe 1
+
+Wunsch des Auftraggebers: Die Gegner „fliegen nur und warten, gekillt zu werden“. Etappe 2 von Mission 2 war ihm recht; sie bleibt unverändert und ist der Maßstab. Leben und Zahl der
+Gegner bleiben, nur Etappe 1 von Mission 2 hat vier Schützen mehr. Das Feld `feuer` einer Mission oder Etappe (`js/data/umbau.js`) gibt einem Gegnertyp eigene Schussdaten; so schießen
+auch Drohnen. Kamikaze schießen nie. Zum Ausgleich ist der Schaden je Schuss klein.
+
+Geschosse und Gegner ohne Gegenwehr, Mittel aus drei Reihen (`SP.feuerProbe`, `js/tests/feuer.js`):
+
+| | Gegner je Minute | gleichzeitig im Bild | Geschosse je Minute | feuern nie (ohne Kamikaze) |
+|---|---|---|---|---|
+| Mission 1 vorher | 102 | 6,3 | 55 | 61 % |
+| Mission 1 jetzt | 103 | 6,2 | 155 | 13 % |
+| Mission 2, Etappe 1 vorher | 116 | 8,1 | 117 | 50 % |
+| Mission 2, Etappe 1 jetzt | 120 | 8,5 | 171 | 18 % |
+| Mission 2, Etappe 2 (Maßstab) | 156 | 13,3 | 203 | 40 % |
+
+Je Gegner sind das in Mission 1 im Mittel 1,4 (Drohne), 1,6 (Jäger) und 2,3 (Schütze) Salven. Mehr geht bei Drohnen kaum, sie sind nach gut drei Sekunden vorbei.
+
+Treffer am Spieler in den Wellen, je Flug:
+
+| | Pilot 6 vorher | Pilot 6 jetzt | Pilot 4 vorher | Pilot 4 jetzt |
+|---|---|---|---|---|
+| Mission 1, bis Goliath | 1,8 | 6,3 | 3,3–4,0 | 10,4–11,8 |
+| Mission 2, Etappe 1 bis zum Wächter | 0,3 | 1,1 | 2,6 | 0,9 |
+| Mission 2, Etappe 2 bis Hydra | 2,4 | 2,4 | 5,2 | 6,3 |
+
+Mission 1 schafft Pilot 4 weiter in 15 von 16 Reihen im ersten Versuch, Pilot 6 immer. Die Versuche in Mission 2 (`m2-knapp`, drei Reihen) ändern sich nicht nennenswert: Pilot 6 vorher
+und jetzt 2,3, Pilot 4 vorher 3,3, jetzt 3,0. Die Werte von Pilot 4 in Mission 2 streuen bei so wenigen Reihen stark.
+
+**Flugbahn:** Auch wenn kein einziger Gegner fällt, führt in allen 36 geprüften Durchflügen (Mission 1 und beide Etappen von Mission 2, Feldhöhe 600 und 780) eine Bahn ohne Treffer für die
+Vanguard durch Geschosse, Gegner und Tankexplosionen. Strahlen rechnet diese Probe nicht mit.
+
+**Funde:** Die erste gefundene Waffe in Mission 1 ist Energy Orb, Plasma Shot oder Fire Rocket, solange man außer den Startwaffen nichts hat, das allein schießt (Feld `funde`). Rohstoffe und
+Formgeber werden nicht mehr von selbst eingebaut (`SP.brauchbar`).
 
 ## 36. Energieausfall im Bosskampf: Ursache, Anzeige, Vorwarnung (26.12.2026)
 

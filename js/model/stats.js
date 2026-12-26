@@ -90,7 +90,7 @@
      on und – erst in loadout gesetzt – fireT sind Laufzeitzustand der Engine. */
   SP.buildWeapon = function (k, st) {
     const p = SP.parseKey(k) || { id: SP.START_WEAPON, lvl: 1, rate: 0, crit: 0, soll: 0, v: 0, stell: 1 }, lv = p.stell, d = SP.MODULES[p.id], m = d.m, H = SP.HEAT, B = SP.WEAPON_BASE;
-    const boost = Math.pow(SP.LVL_DMG, lv - 1), form = m.form || 'bullet';
+    const boost = Math.pow(SP.LVL_DMG, lv - 1) * Math.pow(d.start || 1, 1 - (lv - 1) / (SP.WEAPON_MAX_LVL - 1)), form = m.form || 'bullet';   // start: mehr Schaden auf Stufe 1, auslaufend bis zur Höchststufe
     const w = {
       key: SP.keyOf(p), id: p.id, lvl: lv, upRate: p.soll,   // gestellte, nicht eingebaute Stufe und Feuerrate
       name: d.name + SP.stufenName(p), form: form, color: d.color,

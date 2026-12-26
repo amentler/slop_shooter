@@ -290,10 +290,11 @@
   A.dropBrokenSave = function () { SP.dropBrokenSave(); SP.emit('save'); return { ok: true }; };
 
   /* ---------- Aus der Mission ---------- */
-  /* Gefundene Waffe: wandert ins Inventar und, wenn das aktuelle Schiff einen freien Platz hat, gleich dorthin. */
+  /* Gefundene Waffe: wandert ins Inventar und, wenn sie allein brauchbar ist (SP.brauchbar) und das aktuelle Schiff einen freien Platz hat, gleich dorthin.
+     Rohstoffe und Formgeber warten im Lager auf ihre Fusion; von Hand einbauen darf man sie weiter. */
   A.collectWeapon = function (id, lvl) {
     if (!SP.parseKey(SP.key(id, lvl))) return no('none');
-    const k = SP.invAdd(id, lvl, 1), on = SP.equip(k), sig = SP.signaturVon(id);
+    const k = SP.invAdd(id, lvl, 1), on = SP.brauchbar(id) && SP.equip(k), sig = SP.signaturVon(id);
     if (sig) SP.bossMerken(sig, 2);
     if (!on) SP.markNew(k);
     return done({ key: k, equipped: on });

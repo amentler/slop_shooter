@@ -38,6 +38,7 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | verlangsamt | Slowed |
 | Waffen ausgefallen | Weapons offline |
 | Schild kurzgeschlossen | Shield shorted |
+| Boss ist verwundbar gegen (Missionsvorschau) | BOSS WEAK TO |
 | am Haken | Hooked |
 
 ## Werkstatt und Handel
@@ -52,6 +53,7 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | Prüfstand | Test Bench |
 | Rezept | Recipe |
 | Fusion, kombinieren | Fusion, combine |
+| Rohstoff eingesammelt (Meldung im Flug) | Weapon: Light · combine it |
 | Stufe (Waffe, Gerät) | Level |
 | Veredeln, Veredelung | Refine, Refinement |
 | Drosseln | Throttle |
