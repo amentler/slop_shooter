@@ -30,7 +30,13 @@
     /* Kuckucksuhr. uhr: takt = Sekunden je Schlag (mit dem Takt der Etappe, wenn es einen gibt: vier Schläge je Takt), schritt = so weit rückt sie je Schlag vor · jeder vierte Schlag gehört dem Kuckuck
        feder: weit = so weit schnellt er nach unten, r = seine Größe, drin = Sekunden, die er draußen bleibt (nur dann ist die Uhr verwundbar), vor = so lange zittert vorher das Häuschen */
     cuckoo: { name: 'Cuckoo', hp: 52, r: 20, speed: 50, ai: 'cuckoo', credits: 34, color: '#d79a62',
-      uhr: { takt: 1, schritt: 30 }, feder: { weit: 165, r: 10, drin: 1.5, vor: 0.9, dmg: 18, hit: { push: 1.1 } } }
+      uhr: { takt: 1, schritt: 30 }, feder: { weit: 165, r: 10, drin: 1.5, vor: 0.9, dmg: 18, hit: { push: 1.1 } } },
+    /* Gliederschiff. Leben, Größe und Credits gelten je Glied. zug: glieder = Zahl der Glieder, abstand = von Mitte zu Mitte, kurve = größter Ausschlag aus der Senkrechten (Bogenmaß),
+         laenge = Weg je Schlinge, rand = ab diesem Abstand dreht es vom Rand weg, dreh = Bogenmaß je Sekunde
+       bug: das Geschütz im vordersten Glied · takt = Sekunden von Schuss zu Schuss, vor = so lange glüht vorher das Rohr, neu = Sekunden, bis ein frei geschossenes Glied feuert,
+         winkel = weiter als das neben der Senkrechten feuert es nicht */
+    switchback: { name: 'Switchback', hp: 13, r: 11, speed: 60, ai: 'switchback', credits: 7, color: '#4fd4f0',
+      zug: { glieder: 5, abstand: 25, kurve: 1.2, laenge: 400, rand: 70, dreh: 3 }, bug: { takt: 2.2, vor: 0.6, neu: 1.3, winkel: 0.8, speed: 135, dmg: 12, r: 5 } }
   });
   SP.WIRKUNG.angriffe.danglerNetz = { art: 'slow', sek: 1.4 };
   SP.WIRKUNG.angriffe.anglerBiss = { art: 'hook', sek: 0.5 };
@@ -43,6 +49,7 @@
       [22, 'dangler', 1, 0, 0.35], [27, 'dangler', 3, 0.8, 's'], [31, 'drone', 8, 0.3, 's'], [36, 'dangler', 4, 0.5, 'z'], [38, 'puffer', 3, 0.8, 's'],
       [46, 'angler', 1, 0, 0.5], [52, 'angler', 2, 1.5, 'v'], [54, 'dangler', 2, 0.6, 's'],
       [64, 'parrot', 1, 0, 0.5], [71, 'parrot', 2, 0.8, 'v'], [74, 'drone', 6, 0.3, 'r'],
-      [84, 'cuckoo', 1, 0, 0.5], [92, 'cuckoo', 3, 0.4, 's'], [98, 'parrot', 1, 0, 0.5], [99, 'puffer', 3, 0.8, 's'], [102, 'dangler', 2, 0.6, 'v']] };
+      [84, 'cuckoo', 1, 0, 0.5], [92, 'cuckoo', 3, 0.4, 's'], [98, 'parrot', 1, 0, 0.5], [99, 'puffer', 3, 0.8, 's'], [102, 'dangler', 2, 0.6, 'v'],
+      [112, 'switchback', 1, 0, 0.5], [121, 'switchback', 2, 1.4, 'v'], [124, 'glutling', 5, 0.4, 's']] };
   SP.PROBEN.push({ id: 'pr-typen', art: 'probe', name: 'New Foes', eigen: true, sonder: true, m: 3, karte: PROBE });
 })();

@@ -46,8 +46,24 @@
       for (let i = 0; i < 240 && !(e.dead && b2.dead); i++) { S.p.inv = S.p.touchT = 0; S.eb.length = 0; S.p.x = S.p.tx = e.x; D.update(1 / 60); if (S.p.hull + S.p.shield < voll - 0.01) heil = false; }
       ok('T Dangler: Der Faden ist ein eigenes Ziel, ohne ihn fällt sie harmlos durchs Bild, reißt Gegner und eine zweite Spinne mit und zählt als Abschuss ' + [trifft, los, heil, a.dead, !!b2.sturz, S.kills - k0], trifft && los && heil && a.dead && !!b2.sturz && S.kills - k0 === 3);
 
+      /* ---------- Switchback ---------- */
+      const zugAus = function (nr) {   // nr = Glied, das nach drei Sekunden fällt (0 = Bug), -1 = keines
+        const D = start(), S = D.S, e = stell(D, 'switchback', 200, 0), q = { von: 400, bis: 0, eng: 9, weit: 0, sprung: 0, weg: 0 }; lauf(D, 0.1); let l = []; for (let o = e; o; o = o.glied.nach) { l.push(o); o.hp = o.maxhp = 1000; } q.n = l.length;
+        lauf(D, 3); if (nr >= 0) { sys.kill(l[nr]); l.splice(nr, 1); } const alt = l.map(function (o) { return [o.x, o.y]; }), seen = []; q.schuss = 0; q.schief = 0;
+        lauf(D, 4, function (S) {
+          l.forEach(function (o, i) { q.sprung = Math.max(q.sprung, Math.hypot(o.x - alt[i][0], o.y - alt[i][1]) * 60); alt[i] = [o.x, o.y]; q.von = Math.min(q.von, o.x); q.bis = Math.max(q.bis, o.x); const v = o.glied.vor; if (v && !v.dead) { const d = Math.hypot(v.x - o.x, v.y - o.y) / o.z / o.def.zug.abstand; q.eng = Math.min(q.eng, d); q.weit = Math.max(q.weit, d); } });
+          S.eb.forEach(function (b) { if (seen.indexOf(b) < 0) { seen.push(b); q.schuss++; q.schief = Math.max(q.schief, Math.abs(Math.atan2(b.vy, b.vx) - Math.PI / 2)); } });
+        });
+        q.koepfe = l.filter(function (o) { return !o.dead && !o.glied.vor; }); q.weg = q.koepfe.length > 1 ? Math.hypot(q.koepfe[0].x - q.koepfe[1].x, q.koepfe[0].y - q.koepfe[1].y) : 0; q.l = l; q.D = D; return q;
+      };
+      const z0 = zugAus(-1), zm = zugAus(2), zh = zugAus(4), zb = zugAus(0), kz = function (q) { return q.koepfe.length + ' führen, ' + q.schuss + ' Schüsse'; };
+      ok('T Switchback: ' + z0.n + ' Glieder bleiben gekuppelt (' + z0.eng.toFixed(2) + ' bis ' + z0.weit.toFixed(2) + ' des Abstands) und schlängeln sich über ' + (z0.bis - z0.von).toFixed(0) + ' Breite, höchstens ' + z0.sprung.toFixed(0) + ' schnell', z0.n === 5 && z0.eng > 0.75 && z0.weit < 1.2 && z0.bis - z0.von > 90 && z0.von > 10 && z0.bis < 390 && z0.sprung < 240);
+      ok('T Switchback: Nur das vorderste Glied feuert, höchstens schräg nach unten; fehlt die Mitte, fahren und feuern zwei, fehlt Bug oder Heck, nur eines ' + [z0, zm, zb, zh].map(kz).join(' · ') + ', Abstand ' + zm.weg.toFixed(0), z0.koepfe.length === 1 && zm.koepfe.length === 2 && zb.koepfe.length === 1 && zh.koepfe.length === 1 && z0.schuss >= 1 && zm.schuss > z0.schuss && zm.schief < 0.85 && zm.weg > 60 && zm.sprung < 240);
+      const zs = z0.l[3], ort = z0.l.map(function (o) { return o.y; }); zs.haltT = 0.5; zs.haltBy = 'eis'; lauf(z0.D, 0.4); const steht = z0.l.reduce(function (m, o, i) { return Math.max(m, Math.abs(o.y - ort[i])); }, 0); lauf(z0.D, 1);
+      ok('T Switchback: Ein eingefrorenes Glied hält den ganzen Zug an, danach fährt er weiter ' + steht.toFixed(1), steht < 6 && Math.abs(z0.l[0].y - ort[0]) + Math.abs(z0.l[0].x - z0.l[4].x) > 10);
+
       /* ---------- Alle ---------- */
-      const tempo = ['puffer', 'dangler', 'angler', 'parrot', 'cuckoo'].filter(function (k) { return SP.has(SP.ENEMIES, k); }).map(function (k) { return [k, Math.max.apply(null, [1, 2, 3, 4].map(function (n) { return SP.gegnerBahn(k, n, 60)[0]; })), Math.max(160, SP.ENEMIES[k].speed * 4)]; });
+      const tempo = ['puffer', 'dangler', 'angler', 'parrot', 'cuckoo', 'switchback'].filter(function (k) { return SP.has(SP.ENEMIES, k); }).map(function (k) { return [k, Math.max.apply(null, [1, 2, 3, 4].map(function (n) { return SP.gegnerBahn(k, n, 60)[0]; })), Math.max(160, SP.ENEMIES[k].speed * 4)]; });
       ok('T keiner springt: ' + tempo.map(function (q) { return q[0] + ' ' + q[1].toFixed(0) + ' von ' + q[2]; }).join(', '), tempo.every(function (q) { return q[1] <= q[2]; }));
 
       /* ---------- Angler ---------- */
