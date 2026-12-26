@@ -77,12 +77,12 @@
 
     /* ---------- Die Angriffe tragen sie ---------- */
     const soll = { goliath: ['goliathKanone', 0.5], hydra: ['hydraAtem', 0.6], leviathan: ['leviathanStrahl', 0.5], arachne: ['arachneSchuss', 0.99], matriarchin: ['matriarchinSchwarm', 0.4], erebos: ['erebosLanze', 0.99], narziss: ['narzissStrahl', 0.2], janus: ['frost', 0.5], fenris: ['fenrisBiss', 0.99], kronos: ['kronosZeiger', 0.99] }, fehlt = [], kurz = [];
-    SP.LEVELS.forEach(function (l, i) {
-      const q = soll[l.boss]; if (!q) return; const id = q[0];
+    SP.LEVELS.map(function (l, i) { return [l, i]; }).concat([[{ boss: 'fenris' }, SP.missionIdx('treibjagd')]]).forEach(function (z) {
+      const l = z[0], i = z[1], q = l.kette ? ['fenrisKette', 0.5] : soll[l.boss]; if (!q) return; const id = q[0], koerper = id === 'fenrisBiss' || id === 'fenrisKette';   // trifft ohne Geschoss oder Strahl
       const da = feld(i, function (D, S, p, sys) {
-        sys.spawnBoss(); const e = S.boss; let vor = 0, seit = null; const alt = sys.hurt; let biss = false; if (id === 'fenrisBiss') sys.hurt = function (d, src) { if (src && src.hit && src.hit.wk === id) biss = true; };
+        sys.spawnBoss(); const e = S.boss; let vor = 0, seit = null; const alt = sys.hurt; let biss = false; if (koerper) sys.hurt = function (d, src) { if (src && src.hit && src.hit.wk === id) biss = true; };
         try { for (let k = 0; k < 45 * 60; k++) {
-          e.hp = Math.min(e.hp, e.maxhp * q[1]); if (e.hp < e.maxhp * (q[1] - 0.02)) e.hp = e.maxhp * q[1]; p.inv = 1; p.touchT = 0; if (id === 'fenrisBiss') p.y = p.ty = V.H - V.bot; D.update(1 / 60);
+          e.hp = Math.min(e.hp, e.maxhp * q[1]); if (e.hp < e.maxhp * (q[1] - 0.02)) e.hp = e.maxhp * q[1]; p.inv = id === 'fenrisKette' ? 0 : 1; p.touchT = 0; if (koerper) p.y = p.ty = V.H - V.bot; D.update(1 / 60);
           const b = S.ebeams.concat(S.efronts).filter(function (b) { return b.hit && b.hit.wk === id && b.fire !== 0; })[0]; if (b) return { an: b.warn };
           if (S.eb.some(function (b) { return b.hit && b.hit.wk === id; }) || biss) return { an: 9 };
         } } finally { sys.hurt = alt; } return null;

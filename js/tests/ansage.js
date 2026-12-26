@@ -48,6 +48,7 @@
         if (b.kind === 'biss') { if (!seen.has(b)) { seen.add(b); kurz('biss', b.warn); } if (b.t >= b.warn && b.t < b.warn + SP.TERRAIN.biss.dur) L.push({ k: 'z', q: b, y: b.y, a: t - b.t }); }
         if (b.kind === 'sturm') { if (!seen.has(b)) { seen.add(b); kurz('sturm', b.warn); } if (b.t >= b.warn && !b.dead) L.push({ k: 's', q: b, s: b.schild.map(function (s) { return [s.x, s.w / 2]; }), a: t - b.t }); }
         if (b.kind === 'tank') { b.l.forEach(function (g) { if (!g.dead && !g.zu) sieh(g); }); b.knall.forEach(function (q) { if (q.t < 1.5 / HZ) L.push({ k: 'g', q: q, x: q.x, y: q.y, r: SP.MECH.tank.radius, a: geb.get(q.e) }); }); }   // der Kreis ist zu sehen, seit der Tank im Bild ist
+        const K = G.TER[b.kind]; if (K && K.gefahr) K.gefahr(b, sieh, R).forEach(function (h) { L.push(h); });   // eigene Körper eines Bosses (Ketten des Fenris)
         if (b.kind === 'spur') sieh(b); if (b.kind === 'einflug' && b.liste) { sieh(b); if (b.warn && !seen.has(b)) { seen.add(b); kurz('einflug', b.warn); } }
         if (b.kind === 'spur' && !seen.has(b)) { seen.add(b); kurz('spur', b.warn); }
       });

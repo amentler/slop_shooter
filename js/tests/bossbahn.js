@@ -5,12 +5,13 @@
   'use strict';
   const SP = window.SP;
   /* Höchstwerte in Pixel je Sekunde: body = Rumpf, part = schnellstes Bauteil, kick = Tempoänderung des Rumpfs je 1/60 s.
-     Hydra: der Biss auf markierter Bahn; Arachne: das Huschen. Beide sind schnell, aber keine Sprünge. */
+     Hydra: der Biss auf markierter Bahn; Arachne: das Huschen. Beide sind schnell, aber keine Sprünge.
+     Fenris an der Kette: Der Ruck, mit dem sie ihn aufhält (e.ruckT), ist gewollt und zählt nicht als Tempoänderung. @ = in dieser Mission statt in der ersten des Bosses */
   const LIMIT = {
     goliath: { body: 75, part: 75, kick: 12 }, hydra: { body: 90, part: 1300, kick: 12 }, leviathan: { body: 130, part: 260, kick: 12 },
     arachne: { body: 430, part: 900, kick: 60 }, matriarchin: { body: 75, part: 190, kick: 12 }, erebos: { body: 70, part: 330, kick: 12 },
     narziss: { body: 280, part: 330, kick: 14 }, janus: { body: 120, part: 560, kick: 12 },
-    fenris: { body: 660, part: 700, kick: 60 }, kronos: { body: 75, part: 200, kick: 12 }
+    fenris: { body: 680, part: 700, kick: 80 }, 'fenris@treibjagd': { body: 660, part: 700, kick: 60 }, kronos: { body: 75, part: 200, kick: 12 }
   };
   /* Bauteile als Punkte [Name, x, y]; am Rumpf sitzende relativ zu ihm, Glieder und Füße im Raum. */
   function parts(e) {
@@ -35,7 +36,7 @@
   SP.bossBahn = function (id, seed, hz) {
     const G = SP.game, keep = SP.rng, dt = 1 / hz, r = { early: [0], body: [0], part: [0], kick: [0], phases: 0, stand: 0 };
     let n = seed >>> 0; SP.rng = function () { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; };
-    G.start(SP.missionen().findIndex(function (l) { return l.boss === id; }));
+    const wo = id.split('@'); id = wo[0]; G.start(wo[1] ? SP.missionIdx(wo[1]) : SP.missionen().findIndex(function (l) { return l.boss === id; }));
     const D = G.dev(), S = D.S; S.queue.length = 0; S.qi = 0; S.terQ = []; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true;
     G.sys.spawnBoss();
     const e = S.boss, at = [1, 0.62, 0.45, 0.2], long = 9 + seed * 0.37, max = function (q, v, name) { if (v > q[0]) { q[0] = v; q[1] = +e.t.toFixed(2); q[2] = name; } };
@@ -48,7 +49,7 @@
       if (k > 1) {
         const v = Math.hypot(mx, my); if (!arr && e.y > 105 && my < 50) arr = e.t; else if (!arr && Math.abs(mx) > 1) arr = e.t;
         max(r.body, v, 'Rumpf'); if (arr && e.t < arr + 3) max(r.early, v, 'Rumpf');
-        max(r.kick, Math.hypot(mx - vx, my - vy) * hz / 60, 'Rumpf');
+        if (!(S.t - e.ruckT < 2.5 * dt)) max(r.kick, Math.hypot(mx - vx, my - vy) * hz / 60, 'Rumpf');
       }
       parts(e).forEach(function (q) { const o = old && old[q[0]]; if (o && k > 1) max(r.part, Math.hypot(q[1] - o[1], q[2] - o[2]) * hz, q[0]); now[q[0]] = q; });
       old = now; x = e.x; y = e.y; vx = mx; vy = my; if (e.phase !== ph) { ph = e.phase; r.phases++; }

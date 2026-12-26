@@ -1947,7 +1947,7 @@ an ihre Regeln: Er schweigt bei den Riesen, macht Feuerpausen, wenn der Reaktor 
 | 2 Ionennebel | Hydra | 1,0 | 37 | 144 | 1,2 | 1,2 |
 | 3 Schlafende Riesen | – | 1,0 | – | 66 | – | – |
 | 4 Zitadelle | Leviathan | 1,5 | 38 | 198 | 1,5 | 1,0 |
-| 5 Leihflug | Fenris | 1,0 | 61 | 156 | – | – |
+| 5 Leihflug | Fenris (Kettenhund: `bossHp` 0,54, `bossDmg` 0,8; tiefster Stand 67 statt 41 %) | 1,0 | 54 | 149 | – | – |
 | 6 Minengürtel | Arachne (Nyx als Zwischengegner) | 2,5 | 60 | 264 | 3,5 | 1,5 |
 | 7 Kernschmelze | Janus | 1,7 | 69 | 183 | 1,8 | 2,2 |
 | 8 Schlund | Erebos | 1,3 | 55 | 244 | 4,2 | 1,8 |

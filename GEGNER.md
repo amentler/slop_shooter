@@ -495,6 +495,17 @@ Signaturwaffen (`js/data/signatur.js`, Angriff `js/game/signatur.js`, Beute `js/
 - **Ausweichbar**: Selbsttest Z (`js/tests/ansage.js`) schreibt alle Bosse in fünf Lebensständen mit, auch mit den Geschosswerten der höchsten Stufe des Endlosmodus, und rechnet für jeden Treffer auf ein stehendes Schiff nach, ob das langsamste Schiff nach 0,25 s Reaktion noch entkommen wäre. Dasselbe rechnet er für jeden Waffenträger jeder Mission, Stachel, Mine, Koppler, Hetzer, Zahnling, Welpe, die vier Druckarten, Verfolger, Biss und jeden Sonnensturm, jeweils auch mit 15 % schnelleren Geschossen. Beides läuft über fünf Feldhöhen (600, 622, 711, 780, 860 bei Breite 400: quer, 360 × 560 bis 412 × 915), unabhängig vom Fenster. Die Schwarze Sonne zündet deshalb auf niedrigen Feldern höher, mindestens 175 über dem untersten Platz des Schiffs.
 - Strahlen: je Bossangriff ein Strahl aus dem Boss, an der angekündigten Stelle; mehrere nur als Fächer aus einer Mündung (Leviathan, Phase 3). Solange ein Strahl brennt, der nicht schwenkt, springt der Boss nicht. Selbsttest S (`js/tests/strahlen.js`), Mitschrift: Gegnerschau `m=strahl`.
 
+**Fenris in Mission 5, der Kettenhund** (`js/game/fenris.js`, Werte `SP.FENRIS`, nur mit `kette: true` in der Mission; in „The Hunt“ und im Endlosmodus fliegt der freie Fenris):
+
+| Phase | bis Leben | Bewegung | Angriffe | offen (Schaden × 1,5) |
+|---|---|---|---|---|
+| 1 angekettet | 60 % | fast auf der Stelle, zerrt | Dreiersalven; Satz in die Ketten, Splitter mit einer Lücke | nach dem Ruck |
+| 2 eine Kette | 24 % | pendelt, reicht tiefer | Kettenschlag von der Seite des Schiffs her (Ausweg: zur anderen Seite), Schwung am letzten Pfeiler, Fächer | nach dem Schwung |
+| 3 frei | 0 % | jagt durchs Feld | Rumpf und zwei nachgezogene Ketten; Satz, bei dem sie an den Pfeilern einhaken | nach dem Einhaken |
+
+Gespannte Ketten sind Ziele: Ein Treffer dort zählt 1,35-fach für den Boss, zusammen mit dem Rumpf im selben Bild nicht doppelt. Welche reißt, entscheidet der
+Schaden an ihr; wann, das Leben des Bosses. Lose Ketten lassen Schüsse durch und treffen das Schiff.
+
 ### 8.3 Normale Gegner
 
 - Alle Typen sind neu gezeichnet: Drohne (Greifklauen), Jäger (Sichel), Schütze (Auge in drei Klingen), Kamikaze (Torpedo), Panzer (Rammbock mit Seitenplatten), Querläufer (Schwinge), Minenleger (Käfer), Bollwerk (Muschel), Spalter (zwei Hälften mit Plasmanaht), Brutschiff (Qualle), Stachel (Nadel), Geschütz.
@@ -542,7 +553,8 @@ Bossteile schleudern das Schiff (`bodyHit`): 43 bis 58 % der Feldbreite je nach 
 | Erebos | Sonnenlanze; Nova | Stunned; Shield shorted | 0,5 s; 4 s |
 | Narziss | Strahl | Weapons offline | 1,8 s |
 | Janus | Waffen mit Kälte | Slowed | 1,4 s |
-| Fenris, Kronos Phase 3 | Biss von unten | Stunned | 0,6 s |
+| Fenris (Mission 5) | Schlag mit der losen Kette | Stunned | 0,5 s |
+| Fenris (The Hunt), Kronos Phase 3 | Biss von unten | Stunned | 0,6 s |
 | Kronos | Zeiger | Slowed | 2 s |
 | Nyx | Precision Shot; Plasma Cannon | Weapons offline; Slowed | 1,6 s; 1,8 s |
 | Mine | Druckwelle | Stunned | 0,4 s |
