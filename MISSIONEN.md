@@ -346,8 +346,12 @@ Daten: `js/data/levels-more.js`; Regeln: `js/game/umfeld.js`, `bosses-more.js`; 
 
 - **Druck** (`js/game/druck.js`, Werte `SP.DRUCK`, je Mission das Feld `druck`): Neben den Wellen zielt alle 9 bis 16 s ein Gegner im oberen Feld oder der
   Boss mit Vorhalt auf das Schiff und feuert eine angekündigte Kette (`jagd`), auch im Bosskampf. Ansage 0,95 s (Grundzeit), die letzten 0,35 s steht die Linie still.
-  Bis zum 26.12.2026 kamen alle 3 bis 7 s auch Geschütze vom Seitenrand (`flanke`, `zange`) und Strahlen von oben (`peilung`). Sie sind überall gestrichen, auch in
-  den Zusatzeinsätzen und im Endlosmodus: Der Auftraggeber fand sie langweilig, zu häufig und störend.
+  Bis zum 26.12.2026 kamen alle 3 bis 7 s auch Geschütze vom Seitenrand (`flanke`, `zange`) und Strahlen von oben (`peilung`). Die Strahlen sind überall gestrichen.
+  Seitengeschütze gibt es nur noch in den Missionen 2, 4 und 5, höchstens halb so oft wie früher; ab Mission 6 nirgends, auch nicht in den Zusatzeinsätzen und Etappen des
+  Endlosmodus, die von dort stammen (Selbsttest). `flanke` = eins am näheren Rand mit Vorhalt, `zange` = drei Bahnen von links und rechts.
+- **Seitengeschütze sind Ziele** (Gegnertyp `randgeschuetz`, 30 Leben mal `hpMul`): Eine Luke schiebt sich vor, der Arm fährt aus (erst dann angreifbar), danach Linie und
+  Kette, dann fährt es ein. Zerstört vor dem Feuern fällt der Angriff aus. Im Bosskampf (Leviathan; vor der Hydra ruht der Druck) gibt es zwei feste Plätze: Das Geschütz behält seinen Schaden, fällt
+  frühestens beim zweiten Auftauchen und bleibt dann fort (`js/data/druck-boss.js`).
 - **Randgeschütze in Engen** gibt es nur noch in Mission 4 (`rand.enge.missionen` in `js/data/world.js`; Gegnertyp `randgeschuetz`): Zwei Geschütze sitzen von
   Anfang an an der Wand, kommen mit ihr von oben ins Bild, bleiben auf 34 und 46 % der Bildhöhe und fahren an der Wand entlang. Sie schießen abwechselnd
   alle 2,8 s eine angekündigte Dreierkette, nie zugleich. Je 78 Leben mal `hpMul` (Elite-Schütze: 86), zwei Schadensstufen, volle Beute. Sie rammen nicht, zählen

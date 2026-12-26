@@ -27,7 +27,7 @@
       }),
       waffen: ['gewehr_laser_lader:4:1:1', 'blase_flamme_lader:4:1:1', 'lader_stoss:4:1:1', 'kanone_lader:4:1:1', 'drohne_lader_blitz:4:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:2', 'kapgen:2'], attr: 4, m: 2,
       karte: {
-        name: 'Five Shots', boss: 'leviathan', bossHp: 1.45, hpMul: 3.4, dmgMul: 4.2, bossDmg: 0.6, druck: { every: 12, art: ['jagd'] }, terrain: [],
+        name: 'Five Shots', boss: 'leviathan', bossHp: 1.45, hpMul: 3.4, dmgMul: 4.2, bossDmg: 0.6, druck: { every: 12, art: ['flanke', 'jagd'] }, terrain: [],
         waves: [
           /* Linien für den Donnerkeil: Jäger hintereinander, dann Panzer mit Schützen dahinter */
           [1, 'jaeger', 6, 0.35, 0.3], [5, 'jaeger', 6, 0.35, 0.7], [10, 'panzer', 2, 0.9, 0.5], [11.5, 'schuetze', 3, 0.5, 0.5],

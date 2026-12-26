@@ -2383,3 +2383,19 @@ Schiff eine hat.
 1. Schild lädt schon unter 35 % Speicher nur mit dem Rest des Generators (heute 12 %). Von 35 % an fehlen dann 5 bis 6 statt 15/s: rund 9 s statt 5 bis 6 s bis zum Ausfall.
 2. Hochfahren mit 45 statt 30 % (`SP.AUSFALL.start`): bei 5,5/s Minus und ohne Laden 12 statt 8 s bis zum nächsten Ausfall.
 3. Notschub: In den 2 s bleibt ein Viertel des Tempos. Das nimmt dem Ausfall am meisten Schrecken und widerspricht der Vorgabe „ganz aus“, darum nur auf Wunsch.
+
+## 37. Mission 4: Tore ohne zweiten Weg, Geschütze vom Bildrand halb so oft (26.12.2026)
+
+`?m=k2`, Pilot 6, sechs Reihen, höchstens sieben Niederlagen, `SP.ZIEHEN` 1,4. `eile` = `SP.ZUGABE.leviathan.eile`, um so viel schneller laufen die Pausen zwischen Leviathans
+Sonarring und Maulstrahl ab; die Ansagen bleiben gleich lang. Vorher = Geschütze alle 4,6 s, Tore mit Gasse.
+
+| Ausrüstung | Versuche vorher | eile 0 | **0,1 (jetzt)** | 0,15 | 0,35 | Boss s vorher / jetzt | Treffer/min im ganzen Flug vorher / jetzt |
+|---|---|---|---|---|---|---|---|
+| `m4-knapp` | 1,8 | 1,8 | **1,8** | 1,7 | 2,5 | 35 / 34 | 6,1 / 5,4 |
+| `m4-passend` | 2,7 | 1,8 | **1,8** | 2,8 | 3,0 | 44 / 40 | 7,3 / 6,4 |
+| `m4-stark` | 1,0 | 1,0 | **1,2** | 1,0 | 1,3 | 27 / 28 | 5,5 / 4,4 |
+
+- `flanke`, `jagd` und `zange` wechseln sich alle 9,2 s ab (vorher 4,6 s), in den Etappen und bei Leviathan. Dort gibt es zwei feste Plätze statt vier: Bei halb so vielen Auftritten
+  käme sonst kein Geschütz ein zweites Mal, und keines fiele.
+- Sechs Reihen streuen um etwa einen halben Versuch; 0,1 und 0,15 sind damit kaum zu trennen, 0,35 ist schwerer als vorher.
+- Grenze: Der Pilot fliegt sofort los und trifft in Etappe 1 kein Tor. Wie oft ein Mensch zu spät ist, sagt die Messung nicht.

@@ -186,7 +186,7 @@ anderem und wandert mit der Etappe oder einzeln in jede andere: `[Zeit ab Etappe
 | `heck` | hinten | markierte Bahn, hält nach dem Wenden 2,6 s vor dem Schiff, dann wie sein Typ |
 
 - Eine Gruppe wartet, solange mehr als 24 Gegner oder 70 Geschosse im Bild sind, höchstens 6 s, und so lange, bis ihre Bahn frei von Gelände ist (vorausgerechnet; notfalls etwas höher oder tiefer).
-- Verfolger warten, solange ein Sturm, ein Biss oder ein Tor läuft. Der Druck (die Jagd) wartet umgekehrt, solange eine Bahn von hinten markiert ist.
+- Verfolger warten, solange ein Sturm, ein Biss oder ein Tor läuft. Der Druck (Jagd, Seitengeschütze) wartet umgekehrt, solange eine Bahn von hinten markiert ist.
 - Die Gruppen halten in Mission 1 und 2 80 %, in Mission 3 90 % des üblichen Lebens (`SP.EINFLUG.leben`), weil sie zu den Wellen dazukommen.
 - Im Endlosmodus gibt es sie noch nicht. Ein fertiger Plan kann das Feld `einfluege` tragen, die Engine liest es wie bei einer Mission.
 - Prüfung: `js/tests/einfluege.js` (Plan, Bahnen, Gelände, Verfolger), `js/tests/ansage.js` (Ausweichen).

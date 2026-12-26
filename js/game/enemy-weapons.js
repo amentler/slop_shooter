@@ -115,6 +115,7 @@
   function updateArm(e, dt) {
     const S = G.S, m = e.arm, p = S.p, T = sys.ansageArm(e, m);   // js/game/ansage.js
     m.x = e.x + m.mx; m.y = e.y + m.my;
+    const steht = m.kind === 'aim' && S.L.ohneLinie;   // Zielschuss ohne Linie: Träger und Rohr bleiben ab dem Laden stehen, das ist die ganze Ansage
     const aim = e.type === 'geschuetz' ? e.ang : m.kind === 'beam' ? sys.aimFrom(m.x, m.y) : sys.leadFrom(m.x, m.y, A.speed[m.kind], 0.8);
     if (m.n > 0) {   // laufende Salve
       m.nt -= dt;
@@ -124,14 +125,15 @@
     if (m.k === 0) {
       m.t -= dt; if (!p.dead) m.a = turn(m.a, aim, 3 * dt);
       if (m.t > 0 || e.block || S.test || p.dead || e.y < 14 || e.y > V.H * 0.62 || S.over || (S.endlos && sys.endlosDicht())) return;
-      m.k = 0.001; sys.wirkArm(e, m);   // Zeichen der Wirkung an Mündung und Geschoss (wirkung.js)
+      m.k = 0.001; if (steht) e.hold = S.t + 0.05; sys.wirkArm(e, m);   // Zeichen der Wirkung an Mündung und Geschoss (wirkung.js)
       const q = (e.def.solid ? 26 : 14) * e.z;   // Geschütz: Strahl beginnt außerhalb des Sockels
       if (m.kind === 'beam') beams(e, m.w, function () { return [m.x + Math.cos(m.a) * q, m.y + Math.sin(m.a) * q, m.a]; }, { beam: { warn: T, hit: m.hit || null } });
       if (m.kind === 'front') eFront({ w: m.w, src: e, x: m.x, y: m.y, a: m.a, warn: T, hit: m.hit || null, at: function (f) { f.x = m.x; f.y = m.y; if (f.t < f.warn * A.lock) f.a = m.a; } });
       return;
     }
     m.k = Math.min(1, m.k + dt / T);   // Ankündigung läuft: m.k = 0..1
-    if (m.k < A.lock && !p.dead) m.a = turn(m.a, aim, 2.4 * dt);
+    if (steht) e.hold = S.t + 0.05;
+    if (m.k < A.lock && !p.dead && !steht) m.a = turn(m.a, aim, 2.4 * dt);
     if (m.k < 1) return;
     m.k = 0; m.t = A.every[m.kind] * SP.foe('takt', S.stufe) * rand(0.85, 1.15) * (e.elite ? A.elite.every : 1);
     if (m.kind === 'beam' || m.kind === 'front') return;   // der Strahl selbst läuft in S.ebeams
