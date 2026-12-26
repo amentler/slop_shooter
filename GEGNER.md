@@ -203,12 +203,14 @@ Vorgabe des Auftraggebers (26.12.2026): Es ist langweilig, wenn immer die gleich
 | Mission | trägt die Mission | Begleiter | Platz für neue Typen |
 |---|---|---|---|
 | 6 Mine Belt | Puffer, Gunner, Stinger, Dangler | Mine, Minelayer, Coupler, Magpie, wenige Drones von hinten | besetzt |
-| 8 The Maw | Emberling, Kamikaze, Tank, Bulwark | Guardian, Brood Ship, wenige Drones von hinten | `WYRMLING`, `ANGLER` |
-| 11 Heartworks | Toothling, Stinger, Splitter | Coupler, Bulwark | `CUCKOO`, `WINDUP` |
+| 8 The Maw | Emberling, Kamikaze, Tank, Bulwark, Angler | Guardian, Brood Ship, wenige Drones von hinten | `WYRMLING` |
+| 11 Heartworks | Toothling, Stinger, Cuckoo | Coupler, Bulwark | `WINDUP` |
 
 Die freien Plätze sind Konstanten über `SP.UMBAU` in `js/data/umbau.js`; bis der neue Typ da ist, steht dort ein vorhandener.
 
 Ein Dangler hängt rund zehn Sekunden an seinem Faden und kennt kein Gelände: Er kommt nur, wenn in dieser Zeit keine Mauer und keine Plattform durch die obere Bildhälfte fährt. Puffer stehen gern neben Minen, denn ihre Stacheln zünden sie.
+
+**Keine gezeichneten Linien** (`ohneLinie: true` an der Mission: 4, ab 6 alle, Zusatzeinsätze, Endlosmodus): Man sieht den Schuss am Gegner. Bei Zielschuss, Strahl und aufgeladenem Schuss bleiben Träger und Rohr ab dem Laden stehen, und die Mündung glüht auf (`sys.ohneLinie`, `js/game/enemy-weapons.js`). Der Stinger glüht an der Spitze, steht zuletzt weiß glühend still und stürzt. Die Ansage ist so lang wie zuvor. Bosse, Nyx und das Ebenbild behalten ihre Linien vorerst; Prüfung: `js/tests/zielschuss.js`.
 
 ---
 

@@ -330,7 +330,7 @@
     const summe = waves.reduce(function (a, w) { return a + w[2] * SP.ENEMY_MORE * SP.ENEMIES[w[1]].credits; }, 0);
     const letzte = waves.reduce(function (a, w) { return Math.max(a, w[0]); }, 0);
     return {
-      id: L.id, name: L.name, desc: L.desc, tint: L.tint, muenzrand: L.muenzrand, druck: L.druck, stageName: L.name, welt: plan.welt,
+      id: L.id, name: L.name, desc: L.desc, tint: L.tint, ohneLinie: true, muenzrand: L.muenzrand, druck: L.druck, stageName: L.name, welt: plan.welt,
       hpMul: r3(wert(S.leben, g, true, S.lebenMehr) * ref.waffen.f), dmgMul: r3(wert(S.schaden, g, false, S.schadenMehr) * ref.geraete.f), bossDmg: boss ? L.bossEndlos || L.bossDmg : undefined,
       creditMul: r3(gesamt * teil[0] * (1 - lohn) / (summe * N.quote)), reward: rund(gesamt * teil[2]), first: 0,
       boss: bossId, guard: null, waves: waves, terrain: plan.gel.terrain,

@@ -59,9 +59,10 @@
     if (e.elite) elite(c, e, t);
     if (e.type === 'stachel' && !e.mode && e.aimT) {   // Ziellinie: erst gestrichelt, eingerastet weiß
       const lock = e.aimT >= e.aimV * 2 / 3;
+      if (SP.game.S.L.ohneLinie) { const k = Math.min(1, e.aimT / e.aimV); art.glow(c, e.x, e.y + 14 * e.z, (6 + 14 * k) * e.z, lock ? '#ffffff' : e.def.color, 0.4 + 0.6 * k); if (lock) art.glow(c, e.x, e.y, 22 * e.z, e.def.color, 0.9); } else {   // ohne Linie: Die Spitze glüht auf, eingerastet weiß; dann steht er kurz still und stürzt
       c.strokeStyle = lock ? '#ffffff' : e.def.color; c.lineWidth = lock ? 2 : 1; c.globalAlpha = lock ? 0.9 : 0.25 + 0.4 * e.aimT;
       if (!lock) c.setLineDash([5, 8]);
-      c.beginPath(); c.moveTo(e.x, e.y + 20 * e.z); c.lineTo(e.x, V.H); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+      c.beginPath(); c.moveTo(e.x, e.y + 20 * e.z); c.lineTo(e.x, V.H); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
     }
     const rk = e.ruck ? SP.game.S.t - e.ruck.t : 1, zu = rk < 0.3 ? 5 * Math.exp(-12 * rk) * Math.cos(30 * rk) : 0;   // Stoßwelle am Boss: kurzes Zucken
     c.save(); c.translate(e.x + (zu && e.ruck.x * zu), e.y - 2.5 * fl + (zu && e.ruck.y * zu)); if (e.z) c.scale(e.z, e.z);   // Größenfaktor (SP.SIZE) samt Elitezuschlag
