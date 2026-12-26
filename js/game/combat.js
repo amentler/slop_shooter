@@ -667,7 +667,7 @@
       if (held) { wx = 0; wy = 0; tau = tot ? 0.2 : 0.05; p.tx = p.x; p.ty = p.y; }
       else if (kx || ky) {
         const l = Math.sqrt(kx * kx + ky * ky);
-        wx = kx / l * vmax * 1.4; wy = ky / l * vmax * 1.4; tau = 0.10 / agil;
+        wx = kx / l * vmax * SP.ZIEHEN; wy = ky / l * vmax * SP.ZIEHEN; tau = 0.10 / agil;
         p.keyMode = true;
       } else if (p.keyMode) {
         wx = 0; wy = 0; tau = 0.13 / agil;
