@@ -1,4 +1,4 @@
-/* Dazu: In Mission 4 kommen Randgeschütze nur an den Wänden des Gangs, nie vom Bildrand, auch nicht bei Leviathan.
+/* Dazu: In Mission 4 kommen Geschütze vom Bildrand selten, auch bei Leviathan; an den Wänden des Gangs sitzen zwei.
    Selbsttest „Zielschuss ohne Linie“ (Mission mit ohneLinie: true, heute Mission 4): Der Wächter der ersten Etappe und Schützen mit Gewehr zeichnen keine Ziellinie. Rohr und Träger
    bleiben vom Beginn des Ladens bis zum Schuss stehen, die Ansage ist so lang wie zuvor; in anderen Missionen bleibt die Linie (js/game/enemy-weapons.js, js/gfx/enemy-shots.js). */
 (function () {
@@ -29,10 +29,10 @@
       return SP.withRng(6, function () {
         G.start(idx, st); const D = G.dev(), S = D.S, p = S.p, seite = new Set(), wand = new Set(); let jagd = 0, boss = 0; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9;
         for (let i = 0; i < 170 * 60 && boss < 45 && !S.guard && !S.over; i++) { p.inv = 1; p.touchT = 0; p.hull = S.st.hull; D.update(1 / 60); if (S.boss) { boss += 1 / 60; S.boss.hp = S.boss.maxhp; } S.enemies.forEach(function (e) { if (e.def.rand) (e.enge ? wand : seite).add(e); }); if (S.ter.some(function (b) { return b.kind === 'lauer'; })) jagd++; }
-        const r = { seite: seite.size, wand: wand.size, jagd: jagd > 0, boss: Math.round(boss) }; G.stop(); return r;
+        const r = { seite: seite.size, wand: wand.size, jagd: jagd > 0, zeit: Math.round(S.t), boss: Math.round(boss) }; G.stop(); return r;
       });
     });
-    ok('X Mission 4: keine Geschütze vom Bildrand, auch nicht im Bosskampf; die beiden an den Gangwänden bleiben ' + JSON.stringify(rand), rand.every(function (r) { return !r.seite && r.jagd; }) && rand[1].wand === 2 && rand[1].boss >= 44);
+    ok('X Mission 4: Geschütze vom Bildrand in jeder Etappe, aber selten; die beiden an den Gangwänden bleiben ' + JSON.stringify(rand), rand.every(function (r) { return r.seite >= 2 && r.seite <= r.zeit / 5 && r.jagd; }) && rand[1].wand === 2 && rand[1].boss >= 44);
     SP.importSave(keep); SP.saveReadonly = ro;
   });
 })();
