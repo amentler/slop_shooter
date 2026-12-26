@@ -13,23 +13,24 @@
     const typ = function (d) { return SP.ENEMIES[d.typ]; }, einfl = function (s) { return s.einfluege.map(SP.einflugAus); };
 
     /* ---------- Plan ---------- */
-    const falsch = [];
+    const falsch = [], OBEN = ['guertel', 'schlund', 'herzwerk'];   // eigene Gegner je Mission (GEGNER.md 3.5): Dort kommen sie überwiegend von oben, höchstens ein Drittel der Gruppen von der Seite
     LV.forEach(function (L, m) { if (!SP.stagesOf(L).some(function (s) { return s.einfluege.length; })) return;   // Mission 7 bis 10 bekommen sie mit dem Umbau der Kampagne
-      let n = 0, x = 0, seite = 0, hinten = 0, hintenVor = false;
+      const oben = OBEN.indexOf(L.id) >= 0; let n = 0, x = 0, seite = 0, hinten = 0, hintenVor = false, gruppen = 0;
       SP.stagesOf(L).forEach(function (s, i) {
         const l = einfl(s), wo = s.name, richtung = {}; let vor = '', a0 = 0, x0 = 0;
         s.waves.forEach(function (w) { a0 += w[2] * SP.ENEMY_MORE; if (w[1] === 'querlaeufer') richtung.links = richtung.rechts = 1; else richtung.oben = 1; });
         s.terrain.forEach(function (d) { if (d.kind === 'renner') { a0 += d.n; richtung.hinten = 1; hintenVor = true; } });
         l.forEach(function (d) {
           const B = E.bahn[d.bahn], k = d.bahn + d.ort; if (!B || !typ(d) || d.n < 1) { falsch.push(wo + ' unbekannt ' + k); return; }
-          if (k === vor) falsch.push(wo + ' zweimal ' + k); vor = k; x0 += d.n;
+          gruppen++; if (k === vor) falsch.push(wo + ' zweimal ' + k); vor = k; x0 += d.n;
           if (B.von === 'hinten') { richtung.hinten = 1; hinten++; } else if (B.von === 'oben') richtung.oben = 1; else { seite++; if (d.ort !== 'r') richtung.links = 1; if (d.ort !== 'l') richtung.rechts = 1; }
           if (d.hoch === undefined && !B.von && !(B.hoch > 0.06 && B.hoch < 0.6)) falsch.push(wo + ' Höhe ' + k);
         });
-        if (m >= 2 && Object.keys(richtung).length < 3) falsch.push(wo + ' nur ' + Object.keys(richtung).join('+'));
+        if (m >= 2 && !oben && Object.keys(richtung).length < 3) falsch.push(wo + ' nur ' + Object.keys(richtung).join('+'));
         if (!l.length) falsch.push(wo + ' ohne Einflug'); n += a0; x += x0;
       });
-      const mehr = x / n, soll = m < 8 ? [0.15, 0.25] : [0.07, 0.13]; if (mehr < soll[0] || mehr > soll[1]) falsch.push(L.name + ' ' + Math.round(100 * mehr) + ' % mehr');
+      const mehr = x / n, soll = oben ? [0.08, 0.27] : m < 8 ? [0.15, 0.25] : [0.07, 0.13]; if (mehr < soll[0] || mehr > soll[1]) falsch.push(L.name + ' ' + Math.round(100 * mehr) + ' % mehr');
+      if (oben) { if (seite > gruppen / 3) falsch.push(L.name + ' ' + seite + ' von ' + gruppen + ' Gruppen von der Seite'); return; }
       if (seite < 2 || (m ? !hinten && !hintenVor : hinten)) falsch.push(L.name + ' Seite ' + seite + ', hinten ' + hinten);
     });
     ok('Y Einflüge: jede Mission mit mehr Gegnern (15 bis 25 %, Mission 9 und 10 rund 10 %), mehrmals von der Seite, ab Mission 2 von hinten, ab Mission 3 drei Richtungen je Etappe, nie zweimal derselbe hintereinander' + (falsch.length ? ': ' + falsch.join(', ') : ''), !falsch.length);
