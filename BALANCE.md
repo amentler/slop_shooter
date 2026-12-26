@@ -2383,3 +2383,17 @@ Schiff eine hat.
 1. Schild lädt schon unter 35 % Speicher nur mit dem Rest des Generators (heute 12 %). Von 35 % an fehlen dann 5 bis 6 statt 15/s: rund 9 s statt 5 bis 6 s bis zum Ausfall.
 2. Hochfahren mit 45 statt 30 % (`SP.AUSFALL.start`): bei 5,5/s Minus und ohne Laden 12 statt 8 s bis zum nächsten Ausfall.
 3. Notschub: In den 2 s bleibt ein Viertel des Tempos. Das nimmt dem Ausfall am meisten Schrecken und widerspricht der Vorgabe „ganz aus“, darum nur auf Wunsch.
+
+## 37. Mission 4: Tore ohne zweiten Weg, keine Geschütze vom Bildrand (26.12.2026)
+
+`?m=k2`, Pilot 6, sechs Reihen, höchstens sieben Niederlagen, `SP.ZIEHEN` 1,4. „ohne Ausgleich“ = `&set=ZUGABE.leviathan.eile:0`:
+
+| Ausrüstung | Versuche vorher / ohne Ausgleich / jetzt | Boss s | Treffer/min im ganzen Flug |
+|---|---|---|---|
+| `m4-knapp` | 1,8 / 1,3 / 1,8 | 35 / 35 / 32 | 6,1 / 4,4 / 5,3 |
+| `m4-passend` | 2,7 / 2,3 / 2,7 | 44 / 41 / 40 | 7,3 / 6,4 / 7,0 |
+| `m4-stark` | 1,0 / 1,0 / 1,0 | 27 / 27 / 28 | 5,5 / 3,7 / 4,1 |
+
+- `flanke` und `zange` entfallen in den Etappen und bei Leviathan, die Jagd kommt alle 9 s (vorher war sie jeder dritte Angriff im Abstand von 4,6 s). Zum Ausgleich laufen die Pausen zwischen
+  Leviathans Sonarring und Maulstrahl um ein Drittel schneller ab (`SP.ZUGABE.leviathan.eile` 0,35); die Ansagen bleiben gleich lang.
+- Grenze: Der Pilot fliegt sofort los und trifft in Etappe 1 kein Tor. Wie oft ein Mensch zu spät ist, sagt die Messung nicht.
