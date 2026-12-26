@@ -37,7 +37,7 @@
 
   /* Jede Mission hat ihre eigenen Gegner (GEGNER.md 3.5): vier bis sechs Typen, davon ein bis zwei als Masse, dazu einzelne Begleiter. Zwei Plätze warten auf neue Typen; bis sie da sind,
      steht hier ein vorhandener. Zum Einsetzen genügt die Kennung in dieser Zeile, danach Zahl und Lohn der Wellen nachrechnen (die Neuen haben mehr Leben). */
-  const WYRMLING = 'bollwerk', WINDUP = 'bollwerk';
+  const WYRMLING = 'switchback', WINDUP = 'bollwerk';
 
   SP.UMBAU = {
     /* 1: Treibstofftanks. Erst einzeln neben Drohnen, dann eine Kette mitten in Schützen; Goliath trägt sie neben seinen Türmen und lässt sie fallen. */
@@ -81,7 +81,7 @@
     zitadelle: bau('zitadelle', {
       desc: 'The enemy fortress shuts its gates in your face. See one closing? Go now or hit steel. The Leviathan waits inside.',
       ohneLinie: true,   // Zielschüsse der Gegner ohne gezeichnete Linie: Das Rohr bleibt kurz stehen, dann schießt es; ebenso ab Mission 6 und im Endlosmodus
-      stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.46, bossEndlos: 0.42, bossHp: 1.52, bossGeld: 12000, creditMul: 30, reward: 38000, first: 9000, druck: { every: 9.2, boss: 9.2, art: ['flanke', 'jagd', 'zange'] },
+      stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.46, bossEndlos: 0.42, bossHp: 1.52, bossGeld: 12000, creditMul: 28, reward: 38000, first: 9000, druck: { every: 9.2, boss: 9.2, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: alt('zitadelle').stages[0].name, dmg: 1.3, guard: wache('zitadelle', 0, { arm: 'blase_gewehr:3', hp: 1700, cr: 4500 }),
           einfluege: [[7, 'keil', 'glutling', 5, 0.5], [18, 'heck', 'drone', 3, 'treppe'], [27, 'kette', 'stachel', 4, 0.3], [40, 'heck', 'drone', 2, 'rand'], [45, 'quer', 'drone', 5, 'l']],
@@ -130,29 +130,30 @@
        Erebos trägt die Korona. */
     schlund: bau('schlund', {
       desc: 'Everything falls into the hole. The guards wear shields: lasers break them, falling rocks smash them.',
-      ohneLinie: true, stufe: 8, hpMul: 7.5, dmgMul: 12.5, bossDmg: 0.5, bossEndlos: 0.37, bossHp: 2, bossGeld: 99000, creditMul: 61, reward: 360000, first: 58000, druck: { every: 10, boss: 12, art: ['jagd'] },
+      ohneLinie: true, stufe: 8, hpMul: 7.5, dmgMul: 12.5, bossDmg: 0.5, bossEndlos: 0.37, bossHp: 2, bossGeld: 99000, creditMul: 70, reward: 360000, first: 58000, druck: { every: 10, boss: 12, art: ['jagd'] },
       schilde: [{ panzer: 1 }, { panzer: 1, brutschiff: 2, guard: 1 }, { panzer: 1, brutschiff: 1, glutling: 4 }],
       stages: [
         { name: alt('schlund').stages[0].name, dmg: 1.1, druck: { every: 14, boss: 12, art: ['jagd'] }, guard: wache('schlund', 0, { arm: 'blase_kanone_gewehr:7', hp: 6500, zeit: 17, cr: 15000 }),
-          einfluege: [[25, 'keil', 'glutling', 5, 0.5], [36, 'heck', 'drone', 2, 'rand'], [45, 'kette', 'glutling', 4, 0.3]],
+          einfluege: [[27, 'keil', 'glutling', 3, 0.5], [36, 'heck', 'drone', 2, 'rand'], [45, 'kette', 'glutling', 4, 0.3]],
+          /* Switchbacks kennen kein Gelände und sind rund zwölf Sekunden im Bild: in Etappe 2 nur vor und nach dem Gang */
           /* die ersten zwanzig Sekunden: nur Geröll, das vorbeizieht, und ein einzelner Schildträger am Ende */
           terrain: [{ kind: 'meteore', t: 3, dur: 15, every: 1.7, size: [14, 32], fest: 0.3, speed: [45, 65] }, { kind: 'brocken', t: 25, n: 1, every: 3 }, { kind: 'brocken', t: 37, n: 2, every: 2.6 }, { kind: 'brocken', t: 49, n: 2, every: 2.2 }],
-          waves: [[13, 'glutling', 5, 0.6, 's'], [21, 'panzer', 1, 0, 0.5], [23, WYRMLING, 1, 0, 0.5], [28, 'kamikaze', 6, 0.5, 'r'], [32, 'panzer', 2, 1.2, 'v'], [33.5, 'angler', 2, 1.4, 'v'], [38, 'glutling', 6, 0.35, 's'], [40, WYRMLING, 2, 0.8, 'v'], [42, 'brutschiff', 1, 0, 0.5],
-            [46, 'panzer', 2, 0.8, 'v'], [48, 'angler', 1, 0, 0.5], [50, 'glutling', 5, 0.3, 'z']] },
+          waves: [[13, 'glutling', 5, 0.6, 's'], [21, 'panzer', 1, 0, 0.5], [23, WYRMLING, 1, 0, 0.5], [28, 'kamikaze', 6, 0.5, 'r'], [32, 'panzer', 2, 1.2, 'v'], [33.5, 'angler', 2, 1.4, 'v'], [40, WYRMLING, 2, 1.4, 'v'], [42, 'brutschiff', 1, 0, 0.5],
+            [46, 'panzer', 2, 0.8, 'v'], [48, 'angler', 1, 0, 0.5], [50, 'glutling', 4, 0.3, 'z']] },
         { name: alt('schlund').stages[1].name, dmg: 0.72, guard: wache('schlund', 1, { arm: 'strahl_licht_streu:5', hp: 5000, zeit: 14, cr: 15000, every: 8.5 }),
-          einfluege: [[8, 'keil', 'glutling', 5, 0.5], [38, 'kette', 'glutling', 4, 0.7], [46, 'heck', 'drone', 2, 'schiff']],
+          einfluege: [[8, 'keil', 'glutling', 4, 0.5], [38, 'kette', 'glutling', 4, 0.7], [46, 'heck', 'drone', 2, 'schiff']],
           terrain: [
             { kind: 'brocken', t: 8, n: 3, every: 2 },
             { kind: 'gang', t: 17, speed: 80, step: 110, color: '#ff7a5a', walls: [[0.1, 0.1], [0.26, 0.12], [0.3, 0.26], [0.14, 0.32], [0.28, 0.3], [0.32, 0.14], [0.14, 0.14]], guns: [[1, 'l'], [2, 'r'], [3, 'r'], [4, 'l']] },
             { kind: 'brocken', t: 40, n: 4, every: 1.8 }
           ],
-          waves: [[1, 'glutling', 6, 0.35, 's'], [1.5, 'angler', 1, 0, 0.5], [5, 'panzer', 2, 0.8, 'v'], [11, 'brutschiff', 1, 0, 0.5], [14, WYRMLING, 1, 0, 0.3], [20, 'glutling', 7, 0.35, 0.5], [26, WYRMLING, 1, 0, 0.5], [30, 'glutling', 5, 0.35, 0.5],
-            [35, 'panzer', 2, 0.6, 'v'], [37, 'hueter', 2, 1, 'v'], [39, 'angler', 2, 1.4, 'v'], [40, 'kamikaze', 6, 0.4, 'r'], [42, WYRMLING, 2, 0.8, 'v'], [45, 'brutschiff', 1, 0, 0.5], [49, 'panzer', 2, 0.6, 'v']] },
+          waves: [[1, 'glutling', 4, 0.35, 's'], [1.5, 'angler', 1, 0, 0.5], [3.5, WYRMLING, 1, 0, 0.35], [6, 'panzer', 2, 0.8, 'v'], [11, 'brutschiff', 1, 0, 0.5], [20, 'glutling', 5, 0.35, 0.5], [30, 'glutling', 4, 0.35, 0.5],
+            [35, 'panzer', 2, 0.6, 'v'], [37, 'hueter', 2, 1, 'v'], [39, 'angler', 2, 1.4, 'v'], [40, 'kamikaze', 6, 0.4, 'r'], [42, WYRMLING, 2, 1.4, 'v'], [45, 'brutschiff', 1, 0, 0.5]] },
         { name: alt('schlund').stages[2].name, dmg: 0.95,
-          einfluege: [[6, 'kette', 'glutling', 5, 0.6], [17, 'heck', 'drone', 3, 'treppe'], [34, 'keil', 'glutling', 5, 0.4]],
+          einfluege: [[6, 'kette', 'glutling', 4, 0.6], [17, 'heck', 'drone', 3, 'treppe'], [34, 'keil', 'glutling', 4, 0.4]],
           terrain: [{ kind: 'brocken', t: 6, n: 3, every: 1.8 }, { kind: 'brocken', t: 20, n: 4, every: 1.5 }, { kind: 'brocken', t: 35, n: 5, every: 1.3 }, { kind: 'brocken', boss: 12, wieder: 21, n: 2, every: 2.2 }],
-          waves: [[1, 'glutling', 7, 0.35, 's'], [5, 'panzer', 3, 0.6, 's'], [8, 'hueter', 2, 0.6, 'v'], [10, 'kamikaze', 6, 0.4, 'r'], [12, WYRMLING, 3, 0.6, 's'], [14, 'brutschiff', 1, 0, 0.5], [16.5, 'angler', 2, 1.4, 'v'], [19, 'glutling', 5, 0.3, 'z'], [23, WYRMLING, 3, 0.7, 's'], [25, 'angler', 2, 1.4, 'v'],
-            [28, 'kamikaze', 7, 0.3, 's'], [32, 'panzer', 3, 0.5, 's'], [36, 'brutschiff', 2, 0.8, 'v'], [39, 'glutling', 6, 0.35, 'r'], [41, WYRMLING, 2, 0.8, 'v'], [44, 'panzer', 2, 0.8, 'v'], [45, 'glutling', 5, 0.25, 'z']] }
+          waves: [[1, 'glutling', 5, 0.35, 's'], [5, 'panzer', 3, 0.6, 's'], [8, 'hueter', 2, 0.6, 'v'], [10, 'kamikaze', 6, 0.4, 'r'], [12, WYRMLING, 1, 0, 0.5], [14, 'brutschiff', 1, 0, 0.5], [16.5, 'angler', 2, 1.4, 'v'], [23, WYRMLING, 2, 1.4, 'v'], [25, 'angler', 2, 1.4, 'v'],
+            [28, 'kamikaze', 7, 0.3, 's'], [32, 'panzer', 3, 0.5, 's'], [36, 'brutschiff', 2, 0.8, 'v'], [39, 'glutling', 4, 0.35, 'r'], [41, WYRMLING, 2, 1.4, 'v'], [45, 'glutling', 3, 0.3, 'z']] }
       ]
     }),
     /* 11: das Finale der alten Kampagne mit dem Lohn dieses Platzes (GELDKURVE.md), etwas weniger Schaden seit die Aegis schwächer ist (BALANCE.md 30).

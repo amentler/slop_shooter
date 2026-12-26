@@ -206,7 +206,7 @@ Vorgabe des Auftraggebers (26.12.2026): Es ist langweilig, wenn immer die gleich
 | 4 Citadel | Emberling, Drone, Stinger, Toothling | Tank, Bulwark, Guardian; alle fliegen durch das offene Tor | – |
 | 5 (Fenris) | Fighter, Gunner, Splitter, Kamikaze | Brood Ship | – |
 | 6 Mine Belt | Puffer, Gunner, Stinger, Dangler | Mine, Minelayer, Coupler, Magpie, wenige Drones von hinten | besetzt |
-| 8 The Maw | Emberling, Kamikaze, Tank, Bulwark, Angler | Guardian, Brood Ship, wenige Drones von hinten | `WYRMLING` |
+| 8 The Maw | Emberling, Switchback, Kamikaze, Tank, Angler | Guardian, Brood Ship, wenige Drones von hinten | besetzt |
 | 9 Mirror Image | Likeness, Drone, Stinger | Kamikaze, Gunner, Coupler, Guardian | *Parasol* |
 | 10 Echo | Splitter, Fighter, Parrot | Brood Ship | – |
 | 11 Heartworks | Toothling, Stinger, Cuckoo | Coupler, Bulwark | `WINDUP` |

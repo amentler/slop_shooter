@@ -2451,15 +2451,16 @@ Bei Pilot 4 ist das eine Niederlage in neun Flügen; das liegt in der Streuung.
 
 ## 39. Eigene Gegner je Mission (26.12.2026)
 
-Vorgabe und Verteilung stehen in GEGNER.md 3.5. Gemessen mit `?m=k2&pilot=6`, passende Ausrüstung, Versuche und Treffer/min vorher → nachher; Missionen 2, 4, 9 und 10 mit sechs Reihen, 6, 8 und 11 mit drei.
+Vorgabe und Verteilung stehen in GEGNER.md 3.5. Gemessen mit `?m=k2&pilot=6`, passende Ausrüstung, Versuche und Treffer/min vorher → nachher; Missionen 2, 4, 8, 9 und 10 mit sechs Reihen, 6 und 11 mit drei. Mission 4 und 8 sind nach dem Waffenumbau (Abschnitt 38) gemessen, beide Seiten mit den neuen Waffen; bei Mission 8 ist vorher der Stand ohne Switchback.
 Geschosse je Minute und Anteile je Typ misst `?m=gegner&flug=<Kennung,…>` (`tools/balance/gegner.js`).
 
 | Mission | Versuche | Treffer/min |
 |---|---|---|
 | 2 | 1,0 → 1,0 | 3,7 → 3,2 |
-| 4 | 1,7 → 1,8 | 5,9 → 6,2 |
+| 4 (neue Waffen) | 3,0 → 2,5 | 7,3 → 6,7 |
 | 6 | 1,0 → 1,0 | 3,0 → 2,3 |
-| 8 | 1,0 → 1,3 | 2,0 → 1,8 |
+| 8 (neue Waffen) | 1,2 → 1,7 | 1,6 → 2,1 |
+| 8 knapp (neue Waffen) | 2,5 → 1,5 | 4,9 → 4,2 |
 | 9 | 1,3 → 1,7 | 8,9 → 9,4 |
 | 10 | 1,8 → 1,2 | 4,7 → 4,0 |
 | 11 | 1,3 → 1,0 | 3,9 → 4,1 |

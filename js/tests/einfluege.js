@@ -105,12 +105,13 @@
 
   /* Eigene Gegner je Mission (GEGNER.md 3.5), geprüft an der gültigen Kampagne: Ab Mission 6 tragen Drone, Fighter und Kamikaze die Mission nicht mehr, der Strafer fehlt, kein Typ stellt
      mehr als soviel, und höchstens ein Drittel der Gruppen kommt von der Seite. Ein Dangler hängt nie im Weg einer Mauer, Plattform oder eines Gangs. */
-  const EIGEN = { nebel: 0.45, zitadelle: 0.35, guertel: 0.3, schlund: 0.55, spiegelbild: 0.35, echo: 0.42, herzwerk: 0.4 }, ALT = { nebel: 0.8, zitadelle: 0.35, spiegelbild: 0.4, echo: 0.42 };   // höchster Anteil eines Typs; ALT: Drone, Fighter und Kamikaze zusammen, sonst 0,3
+  const EIGEN = { nebel: 0.45, zitadelle: 0.35, guertel: 0.3, schlund: 0.35, spiegelbild: 0.35, echo: 0.42, herzwerk: 0.4 }, ALT = { nebel: 0.8, zitadelle: 0.35, spiegelbild: 0.4, echo: 0.42 };   // höchster Anteil eines Typs; ALT: Drone, Fighter und Kamikaze zusammen, sonst 0,3
   SP.selftests.push(function (t) {
     const falsch = [], alt = ['drone', 'jaeger', 'kamikaze'];
     Object.keys(EIGEN).forEach(function (id) {
       const L = SP.missionVon(SP.missionIdx(id)), n = {}; let g = 0, gruppen = 0, seite = 0; if (!L || L.id !== id) { falsch.push(id + ' fehlt'); return; }
-      const dazu = function (typ, k) { if (!SP.ENEMIES[typ]) falsch.push(id + ' unbekannt ' + typ); n[typ] = (n[typ] || 0) + k; g += k; };
+      const dazu = function (typ, k) { if (!SP.ENEMIES[typ]) falsch.push(id + ' unbekannt ' + typ); if (typ === 'switchback') k *= 5; n[typ] = (n[typ] || 0) + k; g += k;   // ein Switchback sind fünf Glieder
+        };
       if (L.echo) L.echo.forEach(function (s) { [s.basis].concat(s.neu.reduce(function (a, d) { return a.concat(d); }, [])).forEach(function (l) { l.forEach(function (w) { dazu(w[1], w[2] * SP.ENEMY_MORE); }); }); });
       else SP.stagesOf(L).forEach(function (s) {
         s.waves.forEach(function (w, i) {
