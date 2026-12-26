@@ -4,7 +4,7 @@
      (in Engen ruhen sie: dort sitzt je Seite ein Randgeschütz an der Wand, sys.engeStart)
      flanke   Randgeschütz am näheren Seitenrand, zielt mit Vorhalt, rastet ein und feuert eine Kette
      zange    drei Randgeschütze mit waagerechten Bahnen abwechselnd von links und rechts, eine davon durch das Schiff
-     jagd     Kette mit Vorhalt vom Boss oder von einem Gegner im oberen Feld
+     jagd     Kette mit Vorhalt vom Boss oder von einem Gegner im oberen Feld, ohne gezeichnete Linie: Seine Mündung glüht auf, eingerastet weiß, und der Gegner steht dann bis zum letzten Schuss still
    flanke und zange gibt es nur in den Missionen 2, 4 und 5 und dort selten (Auftraggeber, 26.12.2026), ab Mission 6 nirgends mehr; Strahlen von oben (peilung) sind gestrichen.
    Im Bosskampf kommen beide von festen Plätzen, deren Geschütze ihren Schaden behalten und zerstört fortbleiben: js/game/druck-boss.js.
    Randgeschütze sind Gegner (Typ randgeschuetz): Wer eins vor dem Feuern zerstört, dem bleibt der Angriff erspart; Eis, Elektro und
@@ -27,7 +27,7 @@
   }
   const zeit = function (art) { const z = G.S.stufe > Q.spaet.ab ? Q.spaet : Q; return { warn: sys.ansage(null, z.warn, art), fest: z.fest }; };   // Ansage und Stillstand der Linie je Mission
   const put = function (o) { G.S.ter.push(Object.assign({ t: 0, k: 0, frei: true, warn: zeit().warn, fest: zeit().fest }, o)); };
-  const linie = function (b) { sys.eBeam({ style: 'mark', color: '#ff9ab0', half: 1.4, warn: b.warn, fire: 0, x: b.x, y: b.y, a: b.a, at: function (m) { m.x = b.x; m.y = b.y; m.a = b.a; return !b.dead; } }); };
+  const ansage = function (b) { sys.eBeam({ style: 'mark', stumm: true, color: '#ff9ab0', half: 1.4, warn: b.warn, fire: 0, x: b.x, y: b.y, a: b.a, at: function (m) { m.x = b.x; m.y = b.y; m.a = b.a; return !b.dead; } }); };
 
   const gerade = function (e) { return !e.dead && !e.enge && e.q < e.ein + e.warn + e.kette * Q.takt + 0.3; };   // greift noch an
   function geschuetz(s, y, o) {
@@ -122,7 +122,8 @@
       if (b.von.dead) { b.dead = true; return; }
       b.x = b.von.x; b.y = b.von.y + b.von.r * 0.6;
       if (b.folgt && b.t < b.warn - b.fest) b.a = sys.vorhalt(b.x, b.y, tempo() * SP.ENEMY_SHOT_SPEED);
-      if (b.zeigen) { b.zeigen = false; linie(b); SP.audio.play('vorwarnung', { vol: 0.12 }); }
+      if (b.zeigen) { b.zeigen = false; ansage(b); SP.audio.play('vorwarnung', { vol: 0.12 }); }
+      if (b.t >= b.warn - b.fest && !b.von.boss) b.von.hold = S.t + 0.05;   // eingerastet: der Gegner steht, bis die Kette heraus ist
       if (b.t < b.warn) return;
       if (b.n > 0 && !p.dead && !S.over) {
         b.nt = (b.nt || 0) - dt;

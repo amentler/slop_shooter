@@ -64,6 +64,16 @@
       });
     }); });
     ok('X ab Mission 6 kommt im Flug nur noch die Jagd, kein Geschütz vom Bildrand und kein Strahl von oben' + (stoer.length ? ': ' + stoer.slice(0, 5).join(', ') : ''), !stoer.length && gejagt > 0 && Object.keys(sys.druckStart).sort().join() === 'flanke,jagd,zange');
+    /* Jagd ohne gezeichnete Linie: Der Gegner steht spätestens ab dem Einrasten still, dann kommt die ganze Kette; ein Boss bleibt nicht stehen */
+    const kette = function (idx, boss) { return flug(idx, function (D, S, p) {
+      const e = D.spawnEnemy('drone', 200, 90), r = { linie: 0, weg: 0, steht: 0, n: 0, erst: 0 }; setz(S, 90, 560); D.update(1 / 60); if (boss) e.boss = true; sys.druckStart.jagd(p); const b = S.ter[S.ter.length - 1]; let x = e.x, y = e.y; if (boss) return { b: b, halt: (b.t = b.warn, SP.game.TER.lauer.step(b, 0), e.boss = false, e.hold > S.t) };
+      lauf(D, b.warn + 1.2, function (s) {
+        p.inv = 1; e.hp = e.maxhp; if (s.ebeams.some(function (q) { return !q.stumm; })) r.linie++;
+        if (!b.dead && b.t > b.warn - b.fest + 0.05) { r.steht++; r.weg += Math.abs(e.x - x) + Math.abs(e.y - y); } x = e.x; y = e.y;
+        const n = s.eb.filter(function (q) { return q.look === 'schwer'; }).length; if (n && !r.erst) r.erst = b.t; r.n = Math.max(r.n, n);
+      }); r.gut = !r.linie && r.steht > 15 && r.weg < 0.01 && r.n === SP.DRUCK.kette && r.erst >= b.warn; return r;
+    }); }, jg = [1, 5, 10].map(function (i) { return kette(i); });
+    ok('X Jagd zeichnet keine Linie: Der Gegner steht vor dem Schuss still und feuert dann die ganze Kette, ein Boss bleibt in Bewegung' + (jg.every(function (r) { return r.gut; }) ? '' : ': ' + JSON.stringify(jg)), jg.every(function (r) { return r.gut; }) && !kette(5, true).halt);
     ok('X Zielsuche nimmt nahe Gegner und Bosse vor dem Randgeschütz', flug(5, function (D, S) {
       const e = D.spawnEnemy('randgeschuetz', 0, 400), d = D.spawnEnemy('drone', 200, 300), r = sys.zielRang; const ohne = r(e, 100) === 400 && r(d, 100) === 100; S.boss = d; const mit = r(e, 100) === 1600; S.boss = null; return ohne && mit;
     }));
