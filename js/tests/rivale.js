@@ -66,7 +66,8 @@
     /* Zwischengegner: Rückzug statt Tod */
     e = kampf(p1, 6); S = G.S; S.pickups.length = 0; ok('N als Zwischengegner ist er der Wächter der Etappe', S.guard === e && !S.boss && e.mehr.length === B.wache.waffen);
     e.tarnRuhe = 9; sys.wo = { x: e.x, y: e.y, homing: 0 }; sys.damage(e, e.maxhp * 0.01); const gz = e.tarnRuhe; sys.wo.homing = 4; sys.damage(e, e.maxhp * 0.01); sys.wo = null; ok('N Treffer suchender Geschosse treiben ihn früher in die Tarnung, gezielte nicht', gz === 9 && e.tarnRuhe < 8.9);
-    sys.damage(e, 1e9); ok('N auch ein riesiger Treffer tötet ihn nicht', !e.dead && e.hp > 0); e.hp = e.maxhp * 0.1; laufe(0.1); const flucht = e.modus === 'flucht', q1 = waffen().length, h = e.hp; sys.damage(e, 1e9); const y0 = e.y;
+    sys.damage(e, 1e9); ok('N auch ein riesiger Treffer tötet ihn nicht', !e.dead && e.hp > 0); e.hp = e.maxhp * 0.1; laufe(0.1); const flucht = e.modus === 'flucht', q1 = waffen().length, h = e.hp; sys.damage(e, 1e9); const y0 = e.y; e.x = SP.gfx.view.W - 30; e.vx = 2000;   // mitten im Ausweichen am Rand: Er darf nicht seitlich hinausrutschen
+   
     ok('N er flieht unverwundbar und lässt genau eine seiner Waffen fallen', flucht && q1 === 1 && darf(4) && e.hp === h); laufe(3, function () { return !e.gone; }); ok('N er zieht nach oben ab, die Etappe ist geschafft', e.gone && e.y < y0 && S.over === 'win' && /RETREATS/.test(S.banner.txt));
 
     /* In der Kampagne: Mission 6 am Ende der zweiten Etappe; der Schalter für Mission 8 */

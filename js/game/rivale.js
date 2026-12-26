@@ -187,7 +187,7 @@
   G.AI.nyx = function (e, dt) {
     if (einflug(e, dt)) return;
     if (e.modus === 'flucht') {   // erst ein Taumeln, dann mit vollem Schub nach oben
-      e.mt += dt; orte(e); e.vy = e.mt < 0.55 ? 26 : e.vy - 1500 * dt; e.vx *= Math.exp(-4 * dt); e.x += e.vx * dt; e.y += e.vy * dt; FX.burn(e, dt);
+      e.mt += dt; orte(e); e.vy = e.mt < 0.55 ? 26 : e.vy - 1500 * dt; e.vx *= Math.exp(-4 * dt); e.x = cap(e.x + e.vx * dt, 24, W - 24); e.y += e.vy * dt; FX.burn(e, dt);   // im Bild halten: Seitlich hinaus räumte ihn enemies.js ab, und die Etappe endete nie
       if (e.y < -60) { e.dead = e.gone = true; sys.guardKill(); G.S.banner = { txt: 'NYX RETREATS', life: 2.4 }; }
       return;
     }
