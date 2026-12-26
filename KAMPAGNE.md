@@ -23,7 +23,7 @@ Zusammen 35,5 Minuten Flug ohne Niederlage. Mission 7, 9 und 10 folgen den Urtei
 
 ## 2. Die Missionen
 
-**1 Trümmerfeld.** Angeschossene Tanks blinken 0,6 s und reißen dann Gegner im Umkreis mit. *Boss:* Goliath schleppt Tanks neben seinen Türmen; ein Treffer legt den Turm einige Sekunden lahm.
+**1 Trümmerfeld.** Angeschossene Tanks blinken 0,6 s und reißen dann Gegner im Umkreis mit. *Boss:* Goliath hängt sich Tanks an die Türme. Vier Sekunden lang kann man sie dort abschießen, das schadet ihm deutlich und legt den Turm lahm; sonst lässt er sie auf den Spieler fallen.
 
 **2 Ionen-Nebel.** Gegner überholen auf vorher markierten Bahnen, erst einzeln, dann als Staffel. *Boss:* Ein Kopf der Hydra beißt auf einer solchen Bahn von unten zu und ist danach ungeschützt.
 

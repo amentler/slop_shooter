@@ -166,6 +166,7 @@ Eine Datei darf **beim Laden** nur benutzen, was in der Skriptliste von `index.h
 | `js/game/boss-zugabe.js`, `js/gfx/boss-zugabe.js` | Beigaben von Goliath, Hydra, Leviathan und Arachne, nur mit `L.zugabe` (Werte `SP.ZUGABE`). Kopf und Herz sind Gegner mit `e.von` = Boss. | Gegner |
 | `js/game/mech-brocken.js`, `js/gfx/mech-brocken.js` | Schlund: Schildträger (`L.schilde`) und Brocken, die ins Loch stürzen (`SP.BROCKEN`). | Level |
 | `js/model/gaben.js`, `js/game/begleiter.js`, `js/gfx/begleiter.js` | Besondere Belohnungen der Konzeptmissionen (`SP.GABEN`, Feld `gabe` der Mission), Begleiter Glimmer. | Level |
+| `js/tests/goliath.js` | Selbsttest zu Goliath: Fässer, Schwäche gegen die Kanone, Schmiedeschlag und eine Flugbahn ohne Treffer durch alles zugleich (`SP.flugbahn`). | Gegner |
 | `js/tests/startwaffen.js` | Selbsttest zur Startausrüstung `SP.START_GEAR`: neuer Stand, alte Stände, Prüfausrüstung von Mission 1. | Waffen |
 | `tools/balance/kampagne2.js` | Messmodus `?m=k2&flug=Mission:Szenario`: Versuche, Dauer, Schadensquellen, leere Energie und Münzen je Mission der Kampagne; `?m=geld` rechnet die Einnahmen. | Balancing |
 | `js/data/spiegelbild.js`, `js/game/spiegelbild.js`, `js/gfx/spiegelbild.js`, `js/ui/spiegelbild.js`, `js/tests/spiegelbild.js` | Einsatz „Spiegelbild“ (`SP.PROBEN`, Werte `SP.SPIEGEL`): Duell gegen das eigene Schiff mit den eigenen Waffen, geflogen mit einer Kopie des Spielstands (`SP.pruefstand.mitnehmen`). Gegner, Boss und Welt sind nicht aufzählbar. Messen: `tools\balance\szenarien.ps1 -query "?m=spiegel"` |

@@ -1,6 +1,6 @@
 /* Beigaben der Bosse in den umgebauten Missionen (Werte: SP.ZUGABE in js/data/umbau.js, Bild: js/gfx/boss-zugabe.js). Der Boss selbst bleibt, wie er ist
    (js/game/bosses.js, bosses-more.js); nach seinem Zug kommt hier dazu, was die Mission lehrt. Nur mit L.zugabe, also nie im Endlosmodus.
-     Goliath    schleppt Treibstofftanks neben den Türmen; explodiert einer, steht sein Turm still
+     Goliath    trägt Treibstofftanks neben den Türmen; explodiert einer dort, schadet das ihm deutlich und der Turm steht still. Sonst lässt er ihn fallen
      Hydra      der mittlere Kopf taucht ab und beißt auf markierter Bahn von unten zu; danach steht er offen da und nimmt mehr Schaden
      Leviathan  die Rippen öffnen und schließen im Takt; durch die Lücke trifft man sein Herz
      Arachne    spinnt Mauern zwischen sich und das Schiff
@@ -28,24 +28,31 @@
 
   const ZU = {
     goliath: function (e, dt, S, q) {
-      e.last2 = e.last2 || [{ t: q.ab }, { t: q.ab + 1.5 }];
+      if (!e.last2) { e.last2 = [{}, {}]; e.fassT = q.ab; e.fassI = 0; }
+      const ort = function (i) { return [e.x + (i ? 80 : -80) * Z, e.y + 44 * Z]; };
       e.last2.forEach(function (k, i) {
-        const T = e.tur[i], x = e.x + (i ? 80 : -80) * Z, y = e.y + 44 * Z;
+        const T = e.tur[i];
         if (k.lahm > 0) {   // Turm steht still, bis die Mannschaft ihn wieder flott hat
           k.lahm -= dt; T.on = false; T.chg = 0; T.n = 0; k.funk = (k.funk || 0) - dt;
           if (k.funk <= 0) { k.funk = 0.3; FX.part(FX.SPARK === undefined ? FX.SHARD : FX.SPARK, e.x + (i ? 58 : -58) * Z, e.y, (SP.util.rand(-60, 60)), -40, 0.5, { drag: 2, r0: 4, r1: 1, c: '#ffb03d', sh: 3 }); }
         }
         T.lahm = k.lahm > 0;
-        if (k.e && k.e.dead) {   // auch wenn ein anderer Tank ihn mitgerissen hat
-          k.e = null; k.t = q.neu; if (T.dead) return;
-          k.lahm = q.lahm; T.a = Math.PI / 2; FX.text(e.x + (i ? 58 : -58) * Z, e.y - 34, 'TURRET DOWN', '#ffe9a8', 2);
+        const o = k.e; if (!o) return;
+        if (o.dead) {   // am Turm explodiert, auch wenn ein anderes Fass es mitgerissen hat
+          k.e = null; if (T.dead) return;
+          k.lahm = q.lahm; T.a = Math.PI / 2; FX.text(e.x + (i ? 58 : -58) * Z, e.y - 34, 'TURRET DOWN', '#ffe9a8', 2); return;
         }
-        if (!k.e && !T.dead && (k.t -= dt) <= 0) {
-          const o = sys.spawnEnemy('tank', x, y); o.z = 1; o.r = o.R = o.def.r; o.lunte = 0; o.brood = true; o.host = { kind: 'tank' }; k.e = o; k.da = 0;
-          S.ter.push({ kind: 'tank', w: { tempo: 0 }, t: 0, liste: [], l: [o], knall: [], traf: false, frei: true }); FX.ring(x, y, 34, '#ffb08a', 0.4);
+        const p = ort(i); o.x = p[0]; o.y = p[1]; if (o.lunte > 0) return;
+        k.t -= dt; o.los = k.t < q.warn;
+        if (k.t <= 0 || T.dead) {   // niemand hat es abgeschossen: Es fällt dorthin, wo das Schiff gerade ist
+          const zeit = Math.max(1, (S.p.y - o.y) / q.tempo); o.los = false; o.vx = cap((S.p.x - o.x) / zeit, -q.quer, q.quer); k.b.w.tempo = q.tempo; o.wucht = { schaden: SP.MECH.tank.schaden, eigen: q.eigen }; o.faellt = true; k.e = null;   // im Fall schadet es Goliath nur noch wie ein gewöhnlicher Tank
         }
-        if (k.e) { k.e.x = x; k.e.y = y; if (T.dead && !(k.e.lunte > 0)) { k.e.dead = k.e.gone = true; k.e = null; k.t = Infinity; } }
       });
+      if ((e.fassT -= dt) > 0) return;
+      const i = [e.fassI, 1 - e.fassI].filter(function (i) { return !e.tur[i].dead && !e.last2[i].e; })[0]; if (i === undefined) return;
+      e.fassT = q.alle; e.fassI = 1 - i;
+      const p = ort(i), o = sys.spawnEnemy('tank', p[0], p[1]), k = e.last2[i]; o.z = 1; o.r = o.R = o.def.r; o.lunte = 0; o.brood = true; o.host = { kind: 'tank' }; o.wucht = q; k.e = o; k.t = q.halt;
+      k.b = { kind: 'tank', w: { tempo: 0 }, t: 0, liste: [], l: [o], knall: [], traf: false, frei: true }; S.ter.push(k.b); FX.ring(p[0], p[1], 34, '#ffb08a', 0.4);
     },
 
     hydra: function (e, dt, S, q) {

@@ -14,12 +14,14 @@
   const wache = function (id, st, neu) { return Object.assign({}, alt(id).stages[st].guard, neu); };
 
   /* Beigaben der Bosse (js/game/boss-zugabe.js)
-       goliath   tank = ein Tank hängt an jedem Turm; explodiert er, steht der Turm lahm Sekunden still; nach neu Sekunden hängt der nächste. ab = Sekunden nach dem Auftritt
+       goliath   alle = Sekunden zwischen zwei Fässern, abwechselnd am linken und rechten Turm, ab = bis zum ersten. halt = so lange hängt es dort und lässt sich
+                 abschießen: schaden an Goliath (mal hpMul, nur solange es hängt), sein Turm steht lahm Sekunden still. Danach fällt es mit tempo auf die Stelle zu, an der das Schiff gerade ist,
+                 seitlich höchstens mit quer; am Schiff kostet es eigen (mal dmgMul). warn = so lange blinkt es vor dem Fall
        hydra     alle = Sekunden zwischen zwei Bissen von unten, vor = Ansage der Bahn, hoch = so weit kommt der Kopf (Anteil der Feldhöhe), halt = so lange bleibt er offen, mal = Schaden darin
        leviathan offen, zu = Sekunden der Rippen, mal = Schaden durch die Lücke ins Herz
        arachne   ab, alle = Sekunden bis zur ersten und zwischen zwei gesponnenen Mauern */
   SP.ZUGABE = {
-    goliath: { ab: 2.5, lahm: 6, neu: 9 },
+    goliath: { ab: 2.5, alle: 7.5, halt: 4, warn: 1, lahm: 6, schaden: 330, eigen: 10, tempo: 115, quer: 60 },
     hydra: { ab: 6, alle: 10, vor: 1.2, hoch: 0.52, halt: 2.2, mal: 2, dmg: 12 },
     leviathan: { offen: 4.2, zu: 3.2, fahrt: 0.5, mal: 2.2 },
     arachne: { ab: 9, alle: 24 }
@@ -32,9 +34,9 @@
   SP.TERRAIN.warn.brocken = 'ROCKFALL';
 
   SP.UMBAU = {
-    /* 1: Treibstofftanks. Erst einzeln neben Drohnen, dann eine Kette mitten in Schützen; Goliath schleppt sie neben seinen Türmen. */
+    /* 1: Treibstofftanks. Erst einzeln neben Drohnen, dann eine Kette mitten in Schützen; Goliath trägt sie neben seinen Türmen und lässt sie fallen. */
     truemmer: bau('truemmer', {
-      bossDmg: 0.95,
+      bossDmg: 0.5,
       desc: 'Wreckage of an old fleet, and its fuel still drifts between the hulls. Shoot a tank and it takes everyone nearby with it.',
       terrain: [{ kind: 'tank', t: 7, stufe: 1, liste: [[0, 0.3], [2.6, 0.68]] }, { kind: 'tank', t: 21, stufe: 1 }, { kind: 'tank', t: 34, stufe: 2 }, { kind: 'tank', t: 47, stufe: 1, tempo: 60 }, { kind: 'tank', t: 56, stufe: 2 }],
       waves: [

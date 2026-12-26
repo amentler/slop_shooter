@@ -38,6 +38,7 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | verlangsamt | Slowed |
 | Waffen ausgefallen | Weapons offline |
 | Schild kurzgeschlossen | Shield shorted |
+| Boss ist verwundbar gegen (Missionsvorschau) | BOSS WEAK TO |
 | am Haken | Hooked |
 
 ## Werkstatt und Handel

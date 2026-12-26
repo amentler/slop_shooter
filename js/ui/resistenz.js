@@ -14,10 +14,11 @@
   const nach = UI.views.kampagne.after;
   UI.views.kampagne.after = function (root) {
     if (nach) nach(root);
-    const t = root.querySelector('.ka-t.sel'), p = root.querySelector('.ka-daten'), l = t && p ? X.vorschau(+t.dataset.arg) : null;
+    const t = root.querySelector('.ka-t.sel'), p = root.querySelector('.ka-daten'), l = t && p ? X.vorschau(+t.dataset.arg) : null, w = t && p ? X.schwach(+t.dataset.arg) : '';
+    const zeile = function () { const s = document.createElement('p'); s.className = 'ka-res'; p.insertAdjacentElement('afterend', s); return s; };
+    if (w) zeile().innerHTML = w;
     if (!l) return;
-    const s = document.createElement('p'); s.className = 'ka-res';
+    const s = zeile();
     if (l.stoff) { s.style.setProperty('--f', X.von[l.stoff].farbe); s.innerHTML = '<i>BOSS RESISTS </i>' + X.zeichen(l.stoff) + '<i class="rat"> · MIX WEAPONS</i>'; } else s.innerHTML = '<i>MIXED WEAPONS: </i>NO <i>BOSS </i>RESISTANCE';
-    p.insertAdjacentElement('afterend', s);
   };
 })();

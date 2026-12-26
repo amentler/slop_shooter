@@ -141,7 +141,7 @@
           e.ports = 0; e.gap = undefined; e.t2 = ph === 1 ? B.takt : B.wut; G.S.shake = Math.max(G.S.shake, 5);
         }
       }
-      if (ph > 1 && e.t3 <= 0) { e.t3 = ab(e, ph === 3 ? 4.6 : 6, 0.8); e.mainOn = true; }
+      if (ph > 1 && e.t3 <= 0) { e.t3 = ab(e, ph === 3 ? e.def.bug.wut : e.def.bug.takt, 0.8); e.mainOn = true; }
       if (e.mainOn) { e.main += dt / an(e, 0.8); if (e.main >= 1) { e.main = 0; e.mainOn = false; sys.salvo(e.arms[1].w, e.x, e.y + 38 * Z, toP(e.x, e.y + 38 * Z), { n: 1, r: 13, sp: 200, hit: { wk: 'goliathKanone', push: 1 } }); } }
     },
 
