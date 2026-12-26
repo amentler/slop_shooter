@@ -4,14 +4,29 @@
   'use strict';
   const SP = window.SP;
 
-  /* Alle Knöpfe im Flug sind ein Block in einer unteren Ecke (#hud-block, Seite: SP.save.hand). Bis vier Knöpfe stehen in einer
-     Reihe, mehr in zwei: oben die ersten Waffen, unten die übrigen; die Fähigkeit sitzt immer in der Ecke. Die Zahlen laufen
-     von links nach rechts, auch gespiegelt. --cl/--cr = Spalte im Block links bzw. rechts. */
-  function block(n, skill) {
-    const alle = n + (skill ? 1 : 0), zwei = alle > 4, oben = zwei ? Math.ceil(alle / 2) : 0, unten = n - oben, breit = Math.max(oben, unten + (skill ? 1 : 0)), out = [];
-    for (let i = 0; i < n; i++) { const o = i < oben, j = o ? i : i - oben; out.push('--r:' + (o ? 1 : 2) + ';--cl:' + (j + 1 + (skill && !o ? 1 : 0)) + ';--cr:' + (breit - (o ? oben : unten + (skill ? 1 : 0)) + j + 1)); }
-    document.getElementById('hud-skill').style.cssText = '--r:2;--cl:1;--cr:' + breit + (skill ? '' : ';display:none');
-    return out;
+  /* Alle Knöpfe im Flug sind ein Block in einer unteren Ecke (#hud-block, Seite: SP.save.hand), nie breiter als die halbe Bühne.
+     Raster aus Zellen, die lückenlos aneinanderstoßen: Die ganze Zelle ist Trefferfläche (css: .wb::before), der nächste Knopf gewinnt.
+     Drei Spalten, auf schmalen Geräten zwei, damit keine Zelle unter 56 px gerät. Unten am Daumen liegen die Fähigkeit (in der Ecke) und
+     die Waffen, die man von Hand auslöst, darüber die übrigen; sind es mehr als zwei Reihen, werden Reihen aus lauter Schaltern niedriger.
+     In jeder Reihe laufen die Zahlen von links nach rechts, auch gespiegelt. --cl/--cr = Spalte im Block links bzw. rechts. */
+  const ZELLE = [56, 72], SCHALTER = [56, 48], RAND = 6;   // Zelle mindestens, höchstens · Höhe einer Reihe aus Schaltern bei drei Reihen, bei mehr · Abstand zum Bildrand (css: #hud-block)
+  let gebaut = 0;   // Bühnenbreite, für die der Block steht
+  function block(hand, skill) {
+    const platz = SP.gfx.view.knopf / 2 - RAND, n = hand.length, alle = n + (skill ? 1 : 0), sp0 = Math.max(2, Math.min(3, Math.floor(platz / ZELLE[0]))), sp = Math.min(alle, alle === 4 ? 2 : sp0), reihen = Math.ceil(alle / sp);
+    const z = Math.max(ZELLE[0], Math.min(ZELLE[1], Math.floor(platz / sp0), sp0 < 3 ? 62 : 99)), out = [], zelle = [];
+    for (let i = skill ? 1 : 0; i < alle; i++) zelle.push({ r: reihen - Math.floor(i / sp), c: i % sp + 1 });   // vom Daumen aus: unten zuerst, aus der Ecke heraus
+    const m = hand.filter(Boolean).length, gross = {}; gross[reihen] = true;
+    zelle.slice(0, m).forEach(function (q) { gross[q.r] = true; });
+    const hoch = function (r) { return reihen > 2 && !gross[r] ? SCHALTER[reihen > 3 ? 1 : 0] : z; }, stil = function (r, cl, cr) { return '--r:' + r + ';--cl:' + cl + ';--cr:' + cr + ';--zh:' + hoch(r) + 'px;--d:' + (hoch(r) - 2) + 'px'; };
+    /* Erst die Reihe: jede Gruppe füllt ihre Plätze von oben nach unten. Dann in jeder Reihe die Zahlen von links nach rechts */
+    [true, false].forEach(function (h) { const l = (h ? zelle.slice(0, m) : zelle.slice(m)).sort(function (a, b) { return a.r - b.r; }); hand.forEach(function (x, i) { if (x === h) out[i] = { r: l.shift().r }; }); });
+    for (let r = 1; r <= reihen; r++) {
+      const c = zelle.filter(function (q) { return q.r === r; }).map(function (q) { return q.c; }), l = out.filter(function (q) { return q.r === r; });
+      l.forEach(function (q, i) { q.cl = c[i]; q.cr = sp + 1 - c[c.length - 1 - i]; });
+    }
+    const B = document.getElementById('hud-block').style; B.setProperty('--wb', z - 2 + 'px'); B.setProperty('--z', z + 'px'); B.setProperty('--sp', sp); B.gridTemplateRows = Array.from({ length: reihen }, function (x, i) { return hoch(i + 1) + 'px'; }).join(' ');
+    document.getElementById('hud-skill').style.cssText = stil(reihen, 1, sp) + (skill ? '' : ';display:none'); gebaut = SP.gfx.view.knopf;
+    return out.map(function (q) { return stil(q.r, q.cl, q.cr); });
   }
   /* Runde Waffenknöpfe in Platzreihenfolge wie am Schiff (SP.loadout), die Waffe des Co-Piloten zuletzt: Icon, Ziffer und am Rand eine kleine Richtungsmarke – wohin der Platz feuert (Pfeil
      nach unten beim Heckstand, Kreispfeil für die rundum zielende Kanzel). Aufladende Waffen zeigen ihren Ladestand als
@@ -22,13 +37,13 @@
     const el = document.getElementById('hud-weapons');
     document.getElementById('stage').classList.toggle('hand-links', SP.save.hand === 'links');
     /* Dieselben Waffen: nur an/aus nachführen. Der Knopf unter dem Finger bleibt so bestehen (Rückmeldung, Berührung). */
-    const sig = S.weapons.map(function (w) { return [w.key, w.name, w.color, w.dir, !!w.co, !!w.charge].join(); }).join('|') + (S.ship.skill ? '|F' : '');
+    const sig = S.weapons.map(function (w) { return [w.key, w.name, w.color, w.dir, !!w.co, !!w.charge].join(); }).join('|') + (S.ship.skill ? '|F' : '') + SP.gfx.view.knopf;
     if (el.children.length === S.weapons.length && el.dataset.sig === sig) {
       S.weapons.forEach(function (w, i) { el.children[i].classList.toggle('on', !!w.on); });
       if (SP.ui.onWeapons) SP.ui.onWeapons();
       return;
     }
-    el.dataset.sig = sig; const platz = block(S.weapons.length, !!S.ship.skill);
+    el.dataset.sig = sig; const platz = block(S.weapons.map(function (w) { return !!w.charge && !w.co; }), !!S.ship.skill);
     el.innerHTML = S.weapons.map(function (w, i) {
       return '<button class="wb' + (w.on ? ' on' : '') + (w.charge ? ' charge' : '') + (w.co ? ' co' : '') + '" style="--tint:' + w.color + ';' + platz[i] + '" data-act="toggleWeapon" data-arg="' + i + '" title="' + w.name + ' – ' + dirSay(w) + '">' +
         '<canvas width="96" height="96"></canvas><b>' + (i + 1) + '</b><i class="dir' + (w.co ? ' turm' : '') + '" style="--a:' + (w.co ? 0 : w.dir || 0) + 'deg"></i></button>';
@@ -96,6 +111,7 @@
     klasse('lahm', H_.waffen, 'lahm', lahm);
     if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); const kraft = SP.game.sys.stromReicht(SP.ENERGY.skill); klasse('bereit', H_.skill, 'ready', p.cd <= 0 && !(p.ramT > 0) && kraft); klasse('kraftlos', H_.skill, 'kraftlos', p.cd <= 0 && !kraft); }
     const bl = SP.gfx.view.block; klasse('drunter', H_.block, 'drunter', p.y > bl[2] - 14 && p.x > bl[0] - 14 && p.x < bl[1] + 14);   // Schiff unter den Knöpfen: sie werden durchsichtig
+    if (gebaut !== SP.gfx.view.knopf) weaponButtons();   // Fenster gedreht oder verändert
     const wbs = document.getElementById('hud-weapons').children;
     setz('ausfall', alle ? 'alle' : p.ausT > 0 ? p.ausW : -1, function (v) { for (let i = 0; i < wbs.length; i++) wbs[i].classList.toggle('aus', v === 'alle' || i === v); });   // eine durch einen Treffer lahmgelegt (js/game/impact.js)
     if (alle) setz('ausrest', Math.max(p.ramT / SP.RAMM.schutz.mittel, lahm ? p.wkT / p.wkMax : 0).toFixed(2), function (v) { for (let i = 0; i < wbs.length; i++) wbs[i].style.setProperty('--aus', v); });
