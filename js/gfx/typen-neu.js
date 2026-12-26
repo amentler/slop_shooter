@@ -217,4 +217,36 @@
     if (e.block && e.blockT > S.t) { c.strokeStyle = '#ffffff'; c.lineWidth = 2.4; c.globalAlpha = 0.9; art.path(c, RUMPF); c.stroke(); c.globalAlpha = 1; }   // prallt ab
     c.restore();
   };
+
+  /* ---------- Switchback: Gliederschiff aus gleichen Rumpfgliedern an Kugelkupplungen. Das vorderste hat den Bug offen: zwei Panzerbacken, dazwischen das Rohr; am letzten brennt das Haupttriebwerk ---------- */
+  const SB = SP.ENEMIES.switchback.color, SR = '#ff7a3c';
+  gfx.SHAPES.switchback = art.mir([0, 9, 4, 9, 5.6, 3, 16.4, -6, 16.4, -12.6, 8.6, -7.4, 5, -7, 4, -11, 0, -11]); MAP.switchback = 'zersplittern';
+  art.part('switchback-k', 5, 11, function (c) {   // Kupplung: Deichsel mit Gelenkkugel vorn
+    art.body(c, [-2, -8, 2, -8, 2.4, 3, -2.4, 3], '#9fb4c8', [[[-2, -8, 0, -8, 0, 3, -2.4, 3], 0.6], [[0, -8, 2, -8, 2.4, 3, 0, 3], 0.35]], [[-2.2, -3, 2.2, -3]], { mirror: false, lw: 1.1 });
+    c.fillStyle = DUNKEL; c.strokeStyle = '#dfeaf5'; c.lineWidth = 1.3; c.beginPath(); c.arc(0, 5, 3.2, 0, TAU); c.fill(); c.stroke();
+  });
+  art.part('switchback', 19, 15, function (c) {   // Rumpfglied: Mittelkiel, zwei Flankenpanzer mit Finnen
+    art.body(c, gfx.SHAPES.switchback, SB, [[[0, 9, 4, 9, 5.6, 3, 4, -2, 0, -2], 0.66], [[5.6, 3, 16.4, -6, 8.6, -7.4, 4, -2], 0.5], [[16.4, -6, 16.4, -12.6, 8.6, -7.4], 0.85], [[0, -2, 4, -2, 8.6, -7.4, 5, -7, 4, -11, 0, -11], 0.18]], [[4, -2, 5.6, 3], [4, -2, 8.6, -7.4], [8.6, -7.4, 16.4, -6]], { lw: 1.6 });
+    licht(c, [[14.8, -7]]);
+  });
+  art.part('switchback-b', 9, 15, function (c) {   // rechte Panzerbacke, Gelenk im Ursprung
+    art.body(c, [-3, -4, 3, -4, 5.4, 2, 3.6, 8, -2.6, 14, -4.4, 12, -1.6, 5, -3.4, 1], SB, [[[-3, -4, 3, -4, 5.4, 2, -1.6, 5, -3.4, 1], 0.6], [[5.4, 2, 3.6, 8, -2.6, 14, -4.4, 12, -1.6, 5], 0.86]], [[-1.6, 5, 5.4, 2]], { mirror: false, lw: 1.5 });
+  });
+  E.switchback = function (c, e, t, fl) {
+    const g = e.glied || { nr: 0, auf: 1, glut: 0, ruck: 0, nach: null, vor: null }, a = g.auf, z = e.z || 1, lauf = (t * 1.6 - g.nr * 0.2) % 1, hell = lauf < 0 ? lauf + 1 : lauf;
+    if (!g.nach) { art.flame(c, 'switchback', 0, -5, 1.5, 1.15, t); }
+    if (g.vor) {   // Deichsel zum Glied davor, so lang wie der Abstand
+      const l = Math.sqrt((g.vor.x - e.x) * (g.vor.x - e.x) + (g.vor.y - e.y) * (g.vor.y - e.y)) / z; art.put(c, 'switchback-k', 0, l - 14, 0, 1, 1, fl);
+    } else {
+      c.save(); c.translate(0, -2.5 * g.ruck);
+      const y = 3 + 8 * a; c.fillStyle = '#26323f'; c.fillRect(-2.2, y - 4, 4.4, 13); c.strokeStyle = '#cfe0ee'; c.lineWidth = 1.1; c.strokeRect(-2.2, y - 4, 4.4, 13); c.fillStyle = g.glut > 0.1 ? SR : '#cfe0ee'; c.fillRect(-2.8, y + 6.6, 5.6, 2.6);   // Rohr
+      if (g.glut > 0.02) art.glow(c, 0, y + 10, 3 + 6 * g.glut, SR, g.glut); if (g.ruck > 0.02) art.glow(c, 0, y + 11, 9 * g.ruck, '#ffffff', g.ruck);
+      c.restore();
+      for (let s = -1; s <= 1; s += 2) { c.save(); c.translate(s * 7.4, 5); c.rotate(s * (-2.5 * (1 - a) - 0.16 * g.glut)); art.put(c, 'switchback-b', 0, 0, 0, s, 1, fl); c.restore(); }
+    }
+    art.put(c, 'switchback', 0, 0, 0, 1, 1, fl);
+    /* Mittelkiel: ein Licht läuft vom Bug zum Heck und zeigt, was zusammenhängt; vorn der Cockpitschlitz */
+    c.fillStyle = DUNKEL; c.fillRect(-1.8, -8, 3.6, 7.4); c.fillStyle = g.vor ? mix(SB, '#ffffff', 0.4) : SR; c.globalAlpha = 0.35 + 0.65 * Math.max(0, 1 - hell * 2.5); c.fillRect(-1, -7.2, 2, 5.8); c.globalAlpha = 1;
+    if (!g.vor && a > 0.3) spalt(c, 0, 3.4, 4, 1.1, 0, SR, cap(0.6 + 0.4 * g.glut, 0, 1) * a);
+  };
 })();

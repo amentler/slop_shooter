@@ -138,6 +138,7 @@ Eigennamen: Rapid Orb, Orb Cannon, Pulse Laser, Railgun, Thermal Lance, Tank Bus
 | Anglerfisch | Angler | That coin is not a coin. |
 | Papagei | Parrot | Swallows your shots. Spits back every single one. |
 | Kuckucksuhr | Cuckoo | Always on time. Every fourth tick, duck. |
+| Gliederschiff | Switchback | Five hulls, one gun. Cut it in the middle and you get two. |
 
 **Missionen:** Debris Field (Trümmerfeld), Ion Nebula (Ionennebel), Citadel (Zitadelle), Mine Belt (Minengürtel), Swarm Carrier (Schwarmträger), The Maw (Der Schlund), Mirror Sea (Spiegelmeer), Twilight (Zwielicht), The Hunt (Treibjagd), Heartworks (Herzwerk).
 
