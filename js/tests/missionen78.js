@@ -87,8 +87,8 @@
 
     /* Druck: nirgends lässt es sich stillstehen, ausweichen geht immer */
     const steh = [[14, 0.98], [W - 14, 0.98], [W / 2, 0.98], [14, 0.6], [W - 14, 0.6], [W / 2, 0.75]].map(function (q) {
-      const D = leer(M7), S = D.S; let alt = S.p.hull + S.p.shield, n = 0; S.st.regen = 0; S.queue.push({ t: 1e9, type: 'drone', x: 0 }); D.spawnEnemy('bollwerk', 200, 60).t = -1e6;
-      lauf(D, 34, function (s) { s.p.keyMode = false; s.p.x = s.p.tx = q[0]; s.p.y = s.p.ty = Math.min(V.H - V.bot, V.H * q[1]); const h = s.p.hull + s.p.shield; if (h < alt - 1) n++; if (h < 60) s.p.hull = s.st.hull; alt = s.p.hull + s.p.shield; });
+      const D = leer(M7), S = D.S; let alt = S.p.hull + S.p.shield, n = 0; S.st.regen = 0; S.queue.push({ t: 1e9, type: 'drone', x: 0 }); const wer = D.spawnEnemy('bollwerk', 200, 60); wer.t = -1e6;   // bleibt im oberen Feld: Auf der Höhe seines tiefsten Platzes fände die Jagd keinen Schützen
+      lauf(D, 34, function (s) { wer.y = Math.min(wer.y, 150); s.p.keyMode = false; s.p.x = s.p.tx = q[0]; s.p.y = s.p.ty = Math.min(V.H - V.bot, V.H * q[1]); const h = s.p.hull + s.p.shield; if (h < alt - 1) n++; if (h < 60) s.p.hull = s.st.hull; alt = s.p.hull + s.p.shield; });
       return n;
     });
     ok('U Druck: wer an einer Stelle stehen bleibt, wird überall getroffen – auch in den Ecken (' + steh.join() + ')', steh.every(function (n) { return n >= 3; }));
