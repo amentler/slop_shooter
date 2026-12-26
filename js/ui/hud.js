@@ -61,14 +61,24 @@
     if (tot) { setz('strom-t', 'POWER FAILURE ' + p.aus.toFixed(1) + ' s', function (v) { el.firstElementChild.textContent = v; }); breite('ausfallbar', 100 * (1 - p.aus / SP.AUSFALL.dauer)); }
     else if (tipp) setz('strom-t', 'Low energy: switch a weapon off', function (v) { el.firstElementChild.textContent = v; });
   }
+  /* Halbdurchsichtige Zeichen im Blickfeld, bevor etwas ausgeht: OVERHEATING (p.hWarn) und LOW ENERGY (p.warn), nebeneinander mit festem Platz; im Ausfall steht dort NO ENERGY. Ein Zeichen
+     blinkt BLINK Sekunden lang, dann steht es ruhig und blasser; dieselbe Stufe blinkt frühestens nach WIEDER Sekunden erneut, nach einem Ausfall sofort. Mit reduzierten Blitzen
+     (Einstellung) oder reduzierter Bewegung steht es von Anfang an (css). */
+  const BLINK = 4, WIEDER = 15, zeig = {};
+  function zeichen(id, stufe, t) {
+    const z = zeig[id] || (zeig[id] = { st: 0, bis: -1, frei: [0, 0] });
+    if (stufe > z.st && t >= z.frei[stufe - 1]) { z.bis = t + BLINK; z.frei[stufe - 1] = t + WIEDER; }
+    z.st = stufe; klasse('hw-' + id, H_['z' + id], 'an', stufe > 0); klasse('hb-' + id, H_['z' + id], 'blinkt', stufe > 0 && t < z.bis); klasse('hd-' + id, H_['z' + id], 'dringend', stufe > 1);
+  }
   function hud(reset) {
     const S = SP.game.S;
     if (reset || !H_.hull) {
-      H_.shown = null; for (const k in alt) delete alt[k]; for (const k in an) delete an[k];
+      H_.shown = null; for (const k in zeig) delete zeig[k]; for (const k in alt) delete alt[k]; for (const k in an) delete an[k];
       SP.ui.zeichen.liste.forEach(function (z) {
         const b = document.querySelector('#hud .hb.' + z.id); H_['b' + z.id] = b; H_['w' + z.id] = b.querySelector('.hb-w');
         if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', SP.ui.zeichen.svg(z.id));
       });
+      ['heat', 'energy'].forEach(function (id) { const el = H_['z' + id] = document.querySelector('#hud-warn .' + id); if (!el.querySelector('svg')) el.insertAdjacentHTML('afterbegin', SP.ui.zeichen.svg(id)); });
       H_.block = document.getElementById('hud-block'); H_.waffen = document.getElementById('hud-weapons'); H_.hud = document.getElementById('hud');
       lernt = !S.test && !SP.save.balken;
       ['hull', 'shield', 'heat', 'energy', 'credits', 'boss', 'bossbar', 'bosssch', 'bossname', 'skill', 'ausfall', 'ausfallbar'].forEach(function (k) { H_[k] = document.getElementById('hud-' + k); });
@@ -91,6 +101,8 @@
     setz('l-ton', wenig, function (v) { if (v && !SP.game.sys.auto()) SP.audio.play('hullLow'); });
     wort('hull', wenig ? 'Low hull' : '', 'Hull'); const kurz = SP.game.sys.wirkt('short'); klasse('kurz', H_.bshield, 'kurz', kurz); wort('shield', kurz ? 'Shorted' : '', 'Shield');
     wort('heat', p.overheat ? 'Overheated' : heiss ? 'Hot' : '', 'Heat'); wort('energy', leer ? 'No energy' : p.warn > 1 ? 'Energy critical' : knapp ? 'Low energy' : '', 'Energy');
+    const stumm = S.over || p.dead; zeichen('heat', p.hWarn && !p.overheat && !leer && !stumm ? 1 : 0, S.t); zeichen('energy', stumm ? 0 : leer ? 2 : p.warn, S.t);
+    setz('zw', leer, function (v) { H_.zenergy.lastElementChild.textContent = v ? 'NO ENERGY' : 'LOW ENERGY'; H_.zenergy.classList.toggle('leer', v); if (!v && zeig.energy) zeig.energy.frei = [0, 0]; });   // im Ausfall steht an derselben Stelle die Ursache
     if (H_.shown !== S.credits) { H_.shown = S.credits; H_.credits.textContent = SP.util.fmt(S.credits); }
     const lahm = SP.game.sys.wirkt('jam'), alle = p.ramT > 0 || lahm;   // nach einem Zusammenstoß (js/game/rammen.js) oder durch einen Angriff (js/game/wirkung.js) schweigen alle
     klasse('lahm', H_.waffen, 'lahm', lahm);

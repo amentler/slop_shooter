@@ -29,7 +29,7 @@
   const FX_VOL = [0, 0.3, 0.6, 1], MU_VOL = [0, 0.17, 0.35, 0.62];
   const MAX_VOICES = 18, LOW_VOICES = 11, BUDGET = 26;
   /* Absenkung der Musik: Klang -> [Pegel, Haltezeit in s] */
-  const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.4, 0.18], overheat: [0.45, 0.35], energyEmpty: [0.55, 0.25], powerDown: [0.25, 1.4], bossWarn: [0.4, 1.2], shieldHit: [0.45, 0.15], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
+  const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.4, 0.18], overheat: [0.45, 0.35], energyEmpty: [0.55, 0.25], powerLow: [0.6, 0.3], powerDown: [0.25, 1.4], bossWarn: [0.4, 1.2], shieldHit: [0.45, 0.15], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
   const EIGEN = { shieldHit: 1, hullHit: 1, waffeAus: 1, bumm: 1, wkStun: 1, wkSlow: 1, wkJam: 1, wkShort: 1, wkHook: 1 };
   /* Nach einem harten Treffer (js/game/moment.js), Zeiten in s: hz = Tiefpass, rest = Pegel der Umgebung, halt = so lange, auf = danach weich zurück.
      kurz: dumpfer Augenblick, höchstens etwa 1 s. voll: Schlag, fast Stille, dann leises Pfeifen im Ohr, das ausklingt, während die Umgebung zurückkommt; zusammen unter 2 s.
@@ -184,7 +184,7 @@
     overheat:   [2, 600, function (t) { for (let i = 0; i < 3; i++) tone(t + i * 0.13, 'square', 640, 430, 0.1, 0.17); noise(t, 'highpass', 3500, 0, 0.5, 0.08, 0.05); }],
     cooled:     [2, 600, function (t) { tone(t, 'sine', 440, 880, 0.16, 0.14, 0.02); noise(t, 'bandpass', 5000, 1500, 0.3, 0.06, 0.02, 0.8); }],
     /* Energie: leise Warnung (Doppelton), dringende Warnung, Ausfall (alles läuft herunter), Hochfahren */
-    powerLow:   [2, 2500, function (t) { tone(t, 'triangle', 392, 370, 0.12, 0.16, 0.01); tone(t + 0.17, 'triangle', 294, 277, 0.16, 0.16, 0.01); }],
+    powerLow:   [2, 2500, function (t) { tone(t, 'triangle', 392, 370, 0.12, 0.26, 0.01); tone(t + 0.17, 'triangle', 294, 277, 0.16, 0.26, 0.01); }],
     powerDown:  [2, 600, function (t) { tone(t, 'sawtooth', 420, 28, 1.15, 0.2, 0.005); tone(t, 'sine', 210, 30, 1.3, 0.34, 0.005); noise(t, 'lowpass', 2400, 90, 0.7, 0.18, 0.005); tone(t + 0.02, 'square', 70, 40, 0.1, 0.2); }],
     powerUp:    [2, 600, function (t) { tone(t, 'sine', 90, 520, 0.55, 0.24, 0.04); tone(t, 'sawtooth', 60, 340, 0.55, 0.07, 0.05); notes(t + 0.5, 'triangle', [72, 79], 0.08, 0.2, 0.16); }],
     energyEmpty:[2, 600, function (t) { tone(t, 'triangle', 340, 80, 0.42, 0.2, 0.01); tone(t + 0.05, 'square', 170, 40, 0.38, 0.05, 0.01); }],

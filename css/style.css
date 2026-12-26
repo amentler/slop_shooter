@@ -593,6 +593,13 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 #hud-ausfall[hidden] { display: none; } #hud-ausfall span { white-space: nowrap; padding: 2px 10px; border-radius: 9px; background: rgba(8,12,22,.72); }
 #hud-ausfall .bar { display: none; } #hud-ausfall.tot { font-size: 17px; letter-spacing: .08em; color: #ff8a9c; }
 #hud-ausfall.tot .bar { display: block; height: 6px; margin: 5px 10px 0; } #hud-ausfall .bar i { width: 0; background: var(--c-energy); }
+/* Vorwarnung im Blickfeld (js/ui/hud.js): Zeichen und Wort ohne Fläche dahinter, damit Geschosse sichtbar bleiben; oberhalb der Mitte, weit weg vom Daumen */
+#hud-warn { position: absolute; left: 0; right: 0; top: 33%; display: flex; justify-content: center; gap: 12px; }
+.hw { width: 104px; display: grid; justify-items: center; gap: 2px; opacity: 0; transition: opacity .25s; color: #ffd9a0; }
+.hw .zei { width: 34px; height: 34px; filter: drop-shadow(0 0 2px #000); } .hw b { font-size: 12px; line-height: 1; letter-spacing: .04em; white-space: nowrap; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000; }
+.hw.an { opacity: .38; } .hw.an.blinkt { opacity: .7; animation: hwblink .5s ease-in-out infinite alternate; } .hw.dringend, .hw.dringend .zei { color: #ff8a9c; } .hw.an.leer { opacity: .9; animation: none; }
+@keyframes hwblink { from { opacity: .75; } to { opacity: .2; } }
+body.blitze-aus .hw.an.blinkt { animation: none; } @media (prefers-reduced-motion: reduce) { .hw.an.blinkt { animation: none; } }
 #hud-block.aus { opacity: .35; filter: grayscale(1); } #hud-skill.kraftlos { border: 2px dashed var(--c-energy); opacity: .55; }
 @keyframes hbwarn { to { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .hb.warn { height: 12px; animation: none; } }

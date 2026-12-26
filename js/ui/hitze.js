@@ -7,7 +7,8 @@
   let ort = '';   // Ansicht, in der der Hinweis gerade steht; '' = keiner
 
   function sekunden() { const st = SP.shipStats(SP.save.ship); return SP.heatInfo(SP.shipLoadout(st), st).secs; }
-  function stromLeer() { const st = SP.shipStats(SP.save.ship); return SP.dauerStrom(st, SP.shipLoadout(st)).leerNach; }   // Sekunden, bis der Speicher bei Dauerfeuer leer ist
+  function stromLeer() { const st = SP.shipStats(SP.save.ship); return SP.kampfStrom(st, SP.shipLoadout(st)).leerNach; }   // Sekunden, bis der Speicher im Bosskampf leer ist
+  function vorschlag() { return SP.drosselVorschlag(null, SP.ENERGY.kampf); }
   function sek(s) { return Math.max(1, Math.round(s)) + ' s'; }
   /* Knopf samt Satz; leer, wenn nichts zu tun ist */
   X.knopf = function () {
@@ -17,8 +18,8 @@
       return zeile(jetzt === Infinity ? 'ok' : 'warn', jetzt === Infinity ? '✓ Throttled, sustained fire holds.' : 'Throttled, hot after ' + sek(jetzt) + '.', H.btn('drosselUndo', '', 'Undo'), jetzt === Infinity ? '' : 'Only coolers can do more.');
     }
     if (jetzt === Infinity && stromLeer() === Infinity) return '';
-    const v = SP.drosselVorschlag();
-    if (jetzt === Infinity) return v.grund === 'strom' && v.aendert && v.strom ? zeile('warn', 'Not enough power for sustained fire.', H.btn('drosselAlle', '', 'Throttle to fit', 'pri'), 'Cooling needs more than the generator supplies. Firing slower saves power.') : zeile('warn', 'Not enough power for sustained fire.', '', 'Throttling is not enough here. Fit an energy generator, use smaller weapon coolers or switch a weapon off in flight.');
+    const v = vorschlag();
+    if (jetzt === Infinity) return v.grund === 'strom' && v.aendert && v.strom ? zeile('warn', 'Not enough power for a boss fight.', H.btn('drosselAlle', '', 'Throttle to fit', 'pri'), 'Cooling needs more than the generator supplies. Firing slower saves power.') : zeile('warn', 'Not enough power for a boss fight.', '', 'Throttling is not enough here. Fit an energy generator, use smaller weapon coolers or switch a weapon off in flight.');
     return zeile('warn', v.haelt || !v.aendert ? 'Too hot for sustained fire.' : 'Too hot.', v.aendert ? H.btn('drosselAlle', '', v.haelt ? 'Throttle to fit' : 'Throttle as far as possible', 'pri') : '', v.haelt ? (v.grund === 'strom' ? 'Power is short too: firing slower spares cooling and generator.' : '') : v.aendert ? 'Not quite enough: hot after ' + sek(v.secs) + '. Coolers help.' : 'Already fully throttled. Coolers help.');
   };
   /* Einmal nach der Umstellung: warnt das Schiff beim ersten Öffnen rot, erscheint der Hinweis. Er geht mit ✕ oder beim Verlassen der Ansicht. */
@@ -27,7 +28,7 @@
     if (ort && ort !== hier) ort = '';
     if (!s.heiz) {
       s.heiz = 1; SP.persist();
-      if (SP.heatStufe(sekunden()) > 1 && SP.drosselVorschlag().aendert) ort = hier;
+      if (SP.heatStufe(sekunden()) > 1 && vorschlag().aendert) ort = hier;
     }
     return ort ? '<h3>High fire rate now builds more heat</h3>' + X.knopf() : '';
   };
@@ -35,7 +36,7 @@
   X.blatt = function () { const h = X.hinweis(); return h && '<div class="card detail werte heiz" id="ws-detail" style="--tint:var(--c-heat)">' + ZU + h + '</div>'; };   // Werkstatt: an der Stelle des Detailblatts
   X.karte = function () { const h = X.hinweis(); return h && '<div class="card st-heiz">' + ZU + h + '</div>'; };                                                              // Zwischenstation
   Object.assign(A, {
-    drosselAlle: function () { if (SP.act.drosseln(SP.drosselVorschlag().raten).ok) SP.audio.play('remove'); },
+    drosselAlle: function () { if (SP.act.drosseln(vorschlag().raten).ok) SP.audio.play('remove'); },
     drosselUndo: function () { if (SP.act.undo().ok) SP.audio.play('install'); },
     heizZu: function () { ort = ''; UI.render(); }
   });
