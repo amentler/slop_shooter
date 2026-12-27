@@ -1,5 +1,7 @@
 # Missionen – Etappen und Missionen 7 bis 10
 
+> Die Nummern hier sind die der alten Reihenfolge. Gültig ist `KAMPAGNE.md` 1: Herzwerk ist Mission 10, Echo Mission 11 und das Finale (seit 27.12.2026).
+
 Stand: 24.12.2026, Leveldesign. Gebaut: Etappen der Missionen 1 bis 6 (Aufgaben E1–E4, siehe 2.1) und die Missionen 7 bis 10 (siehe 3.8 und 3.9). Grundlage: `SPIELDEFINITION.md`, `ARCHITEKTUR.md`, `GEGNER.md`,
 `WIRTSCHAFT.md`, `BALANCE.md`, `CRAFTING.md`, `VFX.md`, `js/data/levels.js`, `js/data/world.js`, `js/game/*`.
 

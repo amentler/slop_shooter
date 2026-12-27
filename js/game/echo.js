@@ -1,9 +1,10 @@
 /* Echo: derselbe Abschnitt mehrmals, frühere Durchgänge fliegen mit (terrain: [{ kind: 'brut' }], Daten SP.ECHO und SP.ECHO_LEVEL in js/data/echo.js).
    S.echo = { et: Etappe ab 0, E: ihre Daten, lauf: Durchgang ab 0, t: Zeit im Durchgang, z: gezeigte Zeit (läuft beim Spulen rückwärts), wdh: Wiederholungen dieses Durchgangs,
-     modus: 'ein' | 'flug' | 'spul' | 'zeigen' | 'offen' | 'schluss', m: Zeit im Modus, echos: Aufzeichnungen, rec: laufende Aufzeichnung, haelt: [Sekunden je Knoten], voll: [Echo je Knoten oder −1] }
+     modus: 'ein' | 'flug' | 'spul' | 'zeigen' | 'offen' | 'schluss', m: Zeit im Modus, echos: Aufzeichnungen, rec: laufende Aufzeichnung, haelt: [Sekunden je Knoten, über alle Durchgänge der Etappe], dazu: [davon in diesem Durchgang], voll: [Echo je Knoten oder −1] }
    Aufzeichnung: 20-mal je Sekunde der Ort (Höhe als Anteil der Bildhöhe), dazu wann welche Waffe feuert. Daraus entsteht beim Abschluss ein fester Plan aller
    Schüsse mit eigenem Startwert je Schuss. Beim Abspielen zählt nur die Zeit im Durchgang: gleich bei jeder Bildrate, jedem Zufall und jeder Bildschirmgröße.
-   Ob ein Echo seinen Knoten hält, steht in der Aufzeichnung; niemand scheitert daran, dass sein Echo danebenfliegt. */
+   Zeit im Knoten zählt über Durchgänge und Wiederholungen zusammen; je Durchgang wird höchstens ein Knoten vergeben. Was vergeben ist, gilt als besetzt, auch wenn sein Echo
+   nur den Rest der Zeit dort stand: Niemand scheitert daran, dass sein Echo danebenfliegt. */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, Q = SP.ECHO, B = G.bossKit, Z = SP.SIZE.boss, TAU = Math.PI * 2, DOWN = Math.PI / 2, cap = B.cap;
@@ -25,10 +26,9 @@
       const an = frei && w.on && !sys.ausgefallen(w); if (an !== r.an[i]) { r.an[i] = an; r.ev.push([a, i, an ? 1 : 0]); }
     });
   }
-  /* Fester Plan: schuss = [[Zeit, Waffe, Startwert], …], strahl = [[von, bis, Waffe], …], drin = Knoten je Rasterpunkt */
+  /* Fester Plan: schuss = [[Zeit, Waffe, Startwert], …], strahl = [[von, bis, Waffe], …] */
   function abschluss(b, knoten) {
-    const S = G.S, r = b.rec, D = b.E.dauer, nr = b.echos.length, q = { nr: nr, knoten: knoten, x: r.x, y: r.y, n: r.n, schuss: [], strahl: [], drin: [], w: [], P: Object.assign({}, S.p, { skill: null, dead: false }), i: 0, bank: 0 };
-    for (let k = 0; k < r.n; k++) q.drin.push(ort(b, r.x[k], r.y[k] * V.H));
+    const S = G.S, r = b.rec, D = b.E.dauer, nr = b.echos.length, q = { nr: nr, knoten: knoten, x: r.x, y: r.y, n: r.n, schuss: [], strahl: [], w: [], P: Object.assign({}, S.p, { skill: null, dead: false }), i: 0, bank: 0 };
     let last = 0; const plan = r.w.map(function (w) {   // halb so viele Geschosse mit doppeltem Schaden, darüber hinaus gedeckelt
       const strahl = w.form === 'beam' && !w.rail, shown = Math.max(1, Math.ceil(w.shown / 2)), m = !strahl && !w.charge && shown === w.shown ? 2 : 1;
       const leben = w.form === 'flame' ? 0.55 * w.range : w.form === 'front' || w.rail ? 0.1 : w.homing ? 1.6 : Math.min(4, 700 / Math.max(60, w.speed)), viele = strahl ? 0 : w.rate / m * shown * leben;
@@ -83,17 +83,16 @@
   function halter(b, i) { for (const q of b.echos) if (q.knoten === i) return q.nr; return -1; }
   function auf(b) { return b.E.auf[0] - (b.E.boss ? 0 : Math.min(Q.mehrMax, Q.mehr * b.wdh)); }   // wer wiederholt, bekommt den Knoten etwas früher
   sys.echoAuf = auf;
-  /* Welche Knoten sind jetzt besetzt? (Boss: der Kelch bleibt nur dann offen) */
+  /* Welche Knoten sind jetzt besetzt? (Boss: der Kelch bleibt nur dann offen) Vergebene immer, im letzten muss das Schiff selbst stehen. */
   function besetzt(b) {
-    const p = G.S.p, l = b.E.knoten.map(function () { return false; }), k = p.dead ? -1 : ort(b, p.x, p.y); if (k >= 0) l[k] = true;
-    for (const q of b.echos) { const d = q.drin[Math.min(q.n - 1, Math.round(b.t * Q.takt))]; if (d >= 0) l[d] = true; }
+    const p = G.S.p, l = b.voll.map(function (v) { return v >= 0; }), k = p.dead ? -1 : ort(b, p.x, p.y); if (k >= 0) l[k] = true;
     return l;
   }
   const letzter = function (b) { return b.lauf === b.E.knoten.length - 1; };
 
   /* ---------- Ablauf ---------- */
   function etappe(b, nr) {
-    const S = G.S, p = S.p; b.et = nr; b.E = b.L[nr]; b.lauf = 0; b.wdh = 0; b.echos = []; b.wahl = [0, 0, 0]; b.gezeigt = false; merk.et = nr; b.stufe = 0;
+    const S = G.S, p = S.p; b.et = nr; b.E = b.L[nr]; b.lauf = 0; b.wdh = 0; b.echos = []; b.wahl = [0, 0, 0]; b.gezeigt = false; merk.et = nr; b.stufe = 0; b.haelt = b.E.knoten.map(function () { return 0; });
     p.hull = S.st.hull; S.banner = { txt: 'STAGE ' + (nr + 1) + ' · ' + b.E.name.toUpperCase(), life: 2.2, px: 22 };
     beginn(b); modus(b, 'ein');
     if (b.E.boss) { sys.spawnBoss(); const e = S.boss; e.imEcho = true; e.def = Object.assign({}, e.def, { zeit: Q.boss.zeit, treffer: treffer }); e.hp = e.maxhp = Q.boss.hp; e.x = W / 2; }
@@ -102,7 +101,7 @@
   function erholen() { const S = G.S, p = S.p; p.shield = S.maxShield; p.energy = S.st.energyCap; p.aus = p.warn = 0; p.heat = 0; p.overheat = false; p.sDelay = 0; S.weapons.forEach(function (w) { w.salvoN = 0; w.burstT = 0; w.sogT = 0; }); }
   /* Alles auf Anfang des Durchgangs: gleiche Gegner an gleichen Stellen, dazu die neuen Gruppen aller bisherigen Durchgänge */
   function beginn(b) {
-    const S = G.S, E = b.E; b.t = b.z = 0; b.haelt = E.knoten.map(function () { return 0; }); b.voll = E.knoten.map(function (k, i) { return halter(b, i); }); b.film = []; b.kelch = false; b.klang = -1; b.kelchT = 0;
+    const S = G.S, E = b.E; b.t = b.z = 0; b.dazu = E.knoten.map(function () { return 0; }); b.voll = E.knoten.map(function (k, i) { return halter(b, i); }); b.film = []; b.kelch = false; b.klang = -1; b.kelchT = 0;
     let l = E.basis.slice(); for (let i = 0; i <= b.lauf; i++) l = l.concat(E.neu[i][b.wahl[i] % E.neu[i].length]);
     b.plan = SP.withRng(1000 + 100 * b.et + b.lauf, function () { return sys.buildQueue({ waves: l }); }); b.pi = 0; b.druesen = [];
     b.samen = []; for (let i = 0; i <= b.lauf; i++) for (const q of E.samen[i]) { const um = b.wahl[i] % 2; b.samen.push([q[0], um && q[1] === 'l' ? 'r' : um && q[1] === 'r' ? 'l' : q[1], um && q[1] === 'vorhang' ? 1 - q[2] : q[2]]); } b.samen.sort(function (u, v) { return u[0] - v[0]; }); b.si = 0; S.weapons.forEach(function (w) { if (!w.charge) w.fireT = 0; });
@@ -115,7 +114,7 @@
     S.enemies = S.enemies.filter(function (e) { return !e.dead; }); S.eb.length = S.ebeams.length = S.efronts.length = S.pb.length = S.fronts.length = S.blasts.length = S.beams.length = 0; S.rails = [];
   }
   function ende(b) {   // ein Durchgang ist um
-    const S = G.S; let k = -1; for (let i = 0; i < b.haelt.length; i++) if (b.voll[i] < 0 && b.haelt[i] >= b.E.halt && (k < 0 || b.haelt[i] > b.haelt[k])) k = i;
+    const S = G.S; let k = -1; for (let i = 0; i < b.haelt.length; i++) if (b.voll[i] < 0 && b.haelt[i] >= b.E.halt && (k < 0 || b.dazu[i] > b.dazu[k])) k = i;   // sind mehrere bezahlt: der, in dem das Schiff gerade am längsten stand; die anderen bleiben bezahlt
     b.reihe = b.rec; b.war = b.lauf;
     if (k >= 0 && letzter(b) && !b.E.boss) { b.voll[k] = b.echos.length; leeren(b, true); modus(b, 'offen'); SP.audio.play('win'); FX.ring(W / 2, V.H * 0.4, 330, '#ffe9d6', 1); return; }
     if (k >= 0 && !letzter(b)) { b.echos.push(abschluss(b, k)); b.neuK = k; b.lauf++; leeren(b); b.wdh = 0; }
@@ -164,7 +163,7 @@
     if (b.modus === 'flug') {
       const a = b.t, z = Math.min(b.E.dauer, a + dt); b.t = b.z = z; filmen(b); schreibe(b, a, z);
       for (const q of b.echos) { const x = q.P.x; spieleAb(b, q, a, z, dt); q.bank += (cap((q.P.x - x) / dt / 260, -1, 1) - q.bank) * Math.min(1, dt / 0.12); }
-      const A = auf(b); if (z > A && z <= b.E.auf[1] + 1e-6 && !p.dead) { const k = ort(b, p.x, p.y); if (k >= 0) { const vor = b.haelt[k]; b.haelt[k] += Math.min(dt, z - A); if (vor < b.E.halt && b.haelt[k] >= b.E.halt && b.voll[k] < 0) { SP.audio.play('skillReady'); FX.ring(knotenOrt(b, k)[0], knotenOrt(b, k)[1], Q.r + 20, '#ffffff', 0.5); } } }
+      const A = auf(b); if (z > A && z <= b.E.auf[1] + 1e-6 && !p.dead) { const k = ort(b, p.x, p.y); if (k >= 0) { const vor = b.haelt[k], n = Math.min(dt, z - A); b.haelt[k] += n; b.dazu[k] += n; if (vor < b.E.halt && b.haelt[k] >= b.E.halt && b.voll[k] < 0) { SP.audio.play('skillReady'); FX.ring(knotenOrt(b, k)[0], knotenOrt(b, k)[1], Q.r + 20, '#ffffff', 0.5); } } }
       const k = Math.floor(z - (A - Q.vor)); if (k !== b.klang && k >= 0 && k <= Q.vor && z < A + 0.5) { b.klang = k; SP.audio.play('ansage', { d: k === Q.vor ? 0.6 : 0.2, vol: 0.3 }); }
       if (z >= b.E.dauer - 1e-9) ende(b);
       return;

@@ -25,13 +25,16 @@ weitere im zweiten.
 | 7 | 450 | 449 | 413 | +78 | 856 | 1.023 | 1.189 |
 | 8 | 720 | 716 | 658 | +383 | 1.383 | 1.781 | 2.179 |
 | 9 | 1.100 | 1.096 | 1.006 | +244 | 2.175 | 2.626 | 3.077 |
-| 10 | 1.500 | 1.499 | 1.379 | +283 | 3.514 | 4.158 | 4.803 |
-| 11 | 2.000 | 1.988 | 1.828 | +1.023 | 5.296 | 6.497 | – |
+| 10 | 1.500 | 1.481 | 1.361 | +734 | 3.431 | 4.290 | 5.149 |
+| 11 | 2.000 | 1.971 | 1.811 | +326 | 4.989 | 5.832 | – |
+
+Seit dem 27.12.2026 ist 10 das Herzwerk und 11 Echo (vorher andersherum); jede bringt, was ihr Platz bringen soll. Das Herzwerk hat drei Etappen, deshalb gibt
+schon ein gescheiterter Einsatz dort viel.
 
 „Nach Scheitern" = alles seit dem Antritt, wenn man bis zur letzten Etappe kommt und dort verliert, samt Etappenprämien und Bergung.
 Die Kurve gilt seit dem Umbau auf elf Missionen durchgehend. Jede Mission zahlt 96 bis 100 % des Solls, eine Wiederholung 90 bis 94 % des
 ersten Siegs. Mission 5 fliegt man mit einem Leihflugzeug, deshalb hat sie keine Ausrüstung; ihr Geld zählt mit. In den Missionen mit nur
-einer Etappe (1, 3, 5, 7, 9, 10) gibt es keine Etappenprämie, dort bringt ein Scheitern im Verhältnis weniger.
+einer Etappe (1, 3, 5, 7, 9, 11) gibt es keine Etappenprämie, dort bringt ein Scheitern im Verhältnis weniger.
 
 Gegenprobe mit einem echten Durchlauf, noch mit der alten Kampagne und den alten Beträgen: rund 260 vor Mission 5 bei nur einer verlorenen Etappe. Die Kurve ergibt
 für denselben Weg rund 250. „Tight" liegt mit 287 höher, weil dort jede Mission ab der zweiten einmal scheitert. Auch die Käufe passen:

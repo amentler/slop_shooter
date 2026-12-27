@@ -184,7 +184,7 @@
     });
     ['hull', 'shield', 'regen', 'cool'].forEach(function (a) {
       const l = Math.floor(ship.attrs[a] / SP.ATTR_PTS);
-      if (l < SP.attrMax(s.ship, a)) acts.push({ n: 'Attribut ' + a + ' ' + (l + 1), c: SP.attrCost(l), f: function () { SP.addAttrPoints(SP.save.ship, a, SP.ATTR_PTS); } });
+      if (l < SP.attrMax(s.ship, a)) acts.push({ n: 'Attribut ' + a + ' ' + (l + 1), c: SP.attrCost(l, s.ship, a), f: function () { SP.addAttrPoints(SP.save.ship, a, SP.ATTR_PTS, true); } });
     });
     ['panzer', 'kapgen', 'schnell', 'kuehler', 'repair', 'copilot'].concat(KLASSE.auch || []).forEach(function (id) {   // Geräte: je Fassung kaufen, dann aufwerten
       const kind = SP.ITEMS[id].art, at = SP.fitOpen(kind);
@@ -279,7 +279,7 @@
     const s = SP.save; let have = 0, top = 0, rest = 0;
     SP.ATTRS.forEach(function (a) {
       const m = SP.attrMax(s.ship, a.id), l = Math.min(m, Math.floor(s.ships[s.ship].attrs[a.id] / SP.ATTR_PTS));
-      have += l; top += m; for (let i = l; i < m; i++) rest += SP.attrCost(i);
+      have += l; top += m; for (let i = l; i < m; i++) rest += SP.attrCost(i, s.ship, a.id);
     });
     return { pct: 100 * have / top, top: top, rest: rest };
   }
@@ -730,7 +730,7 @@
     log('## Attribute und Geräte (Vanguard)');
     log('Attribut | je Punkt | je Stufe | Preis Stufe 1–3 | voll (30 Punkte)');
     SP.ATTRS.forEach(function (a) { log(a.name + ' | ' + f1(a.per / SP.ATTR_PTS * 100) + ' % | ' + f1(a.per * 100) + ' % | ' + [0, 1, 2].map(SP.attrCost).join('/') + ' | ' + Math.round(a.per * SP.ATTR_MAX * 100) + ' %'); });
-    log('Summe aller Attributstufen eines Attributs: ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0) + ' Credits');
+    log('Summe aller Attributstufen eines Attributs: ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (l) { return SP.attrCost(l); }).reduce(function (a, b) { return a + b; }, 0) + ' Credits');
     log('');
     log('## Missionen');
     log('Nr | Gegner | Summe Leben (ohne Boss) | Boss-Leben | Wellen bis s | Credits Abschüsse (nur Wellen) | Boss+Prämie | Summe | Erstbonus | schwächster Gegner (Leben) | Schüsse Grundschuss 1 / Schaden 12 / 14.4');
@@ -745,7 +745,7 @@
     log('Bausteine: ' + Object.keys(M).filter(function (id) { return !M[id].from; }).map(function (id) { return M[id].name + ' ' + M[id].price + (M[id].unlock ? ' (ab ' + M[id].unlock + ')' : ''); }).join(', '));
     log('Geräte: ' + Object.keys(SP.ITEMS).map(function (k) { return SP.ITEMS[k].name + ' ' + SP.ITEMS[k].price.join('/'); }).join(', ') + ', Waffenkühler ' + SP.WCOOL.price + ', Fusion kostenlos');
     log('Aufwertung Stufe 1→2 / 2→3 / 3→4: ' + Object.keys(SP.ITEMS).map(function (k) { return SP.ITEMS[k].name + ' ' + [1, 2, 3].map(function (l) { return SP.itemUpCost(k, l); }).join('/'); }).join(', ') + ', Waffenkühler ' + [1, 2, 3].map(SP.wcoolUpCost).join('/'));
-    log('Attributstufen 1–10: ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).join(' / ') + ' · Startkapital ' + SP.START_CREDITS);
+    log('Attributstufen 1–10: ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (l) { return SP.attrCost(l); }).join(' / ') + ' · Startkapital ' + SP.START_CREDITS);
 
     log('Drops: alle ' + SP.DROP_EVERY.join('–') + ' s');
     return 'tables';

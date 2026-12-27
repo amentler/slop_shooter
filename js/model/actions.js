@@ -50,7 +50,7 @@
     if (!has(a, attr)) return no('none');
     const lvl = Math.floor(a[attr] / SP.ATTR_PTS);
     if (lvl >= SP.attrMax(SP.save.ship, attr)) return no('max');
-    return buy(SP.attrCost(lvl), function () { SP.addAttrPoints(SP.save.ship, attr, SP.ATTR_PTS); }, { lvl: lvl + 1 });
+    return buy(SP.attrCost(lvl, SP.save.ship, attr), function () { SP.addAttrPoints(SP.save.ship, attr, SP.ATTR_PTS, true); }, { lvl: lvl + 1 });
   };
 
   /* ---------- Geräte (js/model/items.js) ---------- */

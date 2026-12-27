@@ -22,6 +22,13 @@
     }));
     const ohne = SP.missionen().map(function (L, i) { return [L, i]; }).filter(function (q) { return SP.RESISTENZ.ohne.some(function (k) { return q[0][k]; }); });
     ok('GB aus im Leihflug und auf Karten mit eigener Regel (' + ohne.length + ')', ohne.length > 2 && ohne.every(function (q) { return flug(q[1], function (D, S) { return !S.band; }); }));
+    const hw = flug(SP.missionIdx('herzwerk'), function (D, S) {
+      const Q = S.L.band, r = {}; S.band.a = 0; r.grund = leben(S, 'zahnling'); S.band.a = 1e9; r.max = leben(S, 'zahnling'); r.ding = leben(S, 'geschuetz'); r.wache = sys.zaeh(SP.ENEMIES.bollwerk, true);
+      const p = S.p; p.shield = 0; p.hull = S.st.hull * 0.4; r.wund = leben(S, 'zahnling'); S.boss = { dead: false }; r.boss = leben(S, 'zahnling'); S.boss = null;
+      r.ok = Q && Math.abs(r.grund - Q.grund) < 1e-9 && Math.abs(r.max - Q.grund * Q.max) < 1e-9 && r.ding === 1 && r.wache === 1 && Math.abs(r.wund - Q.grund) < 1e-9 && r.boss === 1; return r;
+    });
+    ok('GB Herzwerk: eigenes Grundleben und Band für gewöhnliche Gegner, nicht für Geschütze, Wächter und im Bosskampf ' + JSON.stringify(hw), hw.ok);
+    ok('GB Herzwerk: nur diese Mission hat eigene Werte, beide Wächter eine kürzere Zeit in der Panzerung als üblich', SP.missionen().filter(function (l) { return l.band; }).map(function (l) { return l.id; }).join() === 'herzwerk' && SP.LEVELS[SP.missionIdx('herzwerk')].stages.filter(function (s) { return s.guard; }).every(function (s) { return s.guard.zeit > 10 && s.guard.zeit < SP.BOSS_PANZER.wacheZeit; }));
     SP.resetSave();
   });
 })();

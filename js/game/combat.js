@@ -93,7 +93,7 @@
     if (fest) { S.gotW = true; S.pickups.push({ type: 'weapon', w: fest, x: x, y: y, t: 0 }); return; }
     if (!plain && (!S.gotW || SP.rng() < SP.WEAPON_DROP.chance)) { // Waffen-Drop; der erste große Drop eines Flugs ist immer eine Waffe
       S.gotW = true;
-      S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.endlos ? S.endlos.dropZeile : SP.fundZeile(S.stufe)), x: x, y: y, t: 0 });
+      S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.endlos ? S.endlos.dropZeile : SP.fundZeile(S.beute)), x: x, y: y, t: 0 });
       return;
     }
     const k = pickKind(Object.keys(SP.PICKUPS).filter(function (k) { return k !== 'wing' || S.wings.length < SP.WING_MAX; }));
@@ -114,7 +114,7 @@
     S.smallT = rand(D.every[0], D.every[1]);
     const open = Object.keys(SP.PICKUPS).filter(function (k) {
       const a = SP.PICKUPS[k].attr;
-      return a && SP.attrPoints(S.halter, a, S.extra) + SP.DROP_PTS * S.pickups.filter(function (u) { return u.type === k; }).length < SP.attrMax(S.halter, a) * SP.ATTR_PTS;
+      return a && SP.attrPoints(S.halter, a, S.extra) + SP.DROP_PTS * S.pickups.filter(function (u) { return u.type === k; }).length < SP.attrBeute(S.halter, a) * SP.ATTR_PTS;
     });
     if (open.length) S.pickups.push({ type: pickKind(open), x: x, y: y, t: 0 });
     else if (SP.rng() < D.up) S.pickups.push({ type: pickKind(['rate', 'crit']), x: x, y: y, t: 0 });

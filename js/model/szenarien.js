@@ -38,7 +38,7 @@
     c.waffen.forEach(function (k) { if (k) o.waffen += stueck(k); });
     SP.EQ_KINDS.forEach(function (a) { c.geraete[a].forEach(function (k) { if (k) o.geraete += geraet(k); }); });
     c.kuehler.forEach(function (l) { if (l) o.geraete += geraet(SP.gearKey('wkuehler', l)); });
-    c.punkte.forEach(function (n) { o.attr += F.preisAttr(Math.floor(n / SP.ATTR_PTS)); });
+    c.punkte.forEach(function (n, i) { o.attr += F.preisAttr(Math.floor(n / SP.ATTR_PTS), s.schiff, SP.ATTRS[i].id); });
     o.summe = o.schiff + o.waffen + o.geraete + o.attr;
     return o;
   };

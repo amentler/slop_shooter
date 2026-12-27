@@ -106,7 +106,7 @@
     seraph: {
       name: 'Seraph', role: 'Elite fighter', satz: 'the hardest hit per weapon, fast and agile', plus: 'Damage ×1.75 and many crits – four weapons, no co-pilot, less armor than the Aegis',
       price: 1700000, unlock: 8, color: '#fff3b0', slots: 4, xBoost: 2, xShield: 2, xGen: 2, xArmor: 1, xCopilot: 0, xCooler: 2, xRepair: 1, xTractor: 1,
-      attrMax: 10, hull: 115, shield: 80, speed: 340, agile: 1.3, regen: 15, cool: 22, dmg: 1.75, rate: 1.1, crit: 0.15,
+      attrMax: 10, attrPlus: { hull: 2, shield: 2, energy: 2 }, hull: 115, shield: 80, speed: 340, agile: 1.3, regen: 15, cool: 22, dmg: 1.75, rate: 1.1, crit: 0.15,
       mounts: [{ x: -18, y: -7, dir: 2, art: 'fluegel' }, { x: -4, y: -20, dir: 0, art: 'bug', haupt: true }, { x: 4, y: -20, dir: 0, art: 'bug' }, { x: 18, y: -7, dir: -2, art: 'fluegel' }],
       treff: 4, duesen: [[-6, 12], [6, 12]],
       skill: skill('fokus', 'Target Lock', 13, fokus)

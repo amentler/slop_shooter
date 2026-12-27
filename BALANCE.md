@@ -2502,5 +2502,29 @@ Seine Ausrüstung in Mission 6, Pilot 6, sechs Reihen zu drei Etappen, ohne → 
 | verlorene Etappen | 6 | 6 |
 
 Versuche der Szenarien, drei Reihen, vorher → nachher: m1-knapp 1,3 → 1,3 · m2-passend 2,0 → 1,7 · m4-passend 3,0 → 3,0 · m6-knapp 3,7 → 3,0 · m6-passend 3,7 → 3,3 ·
-m8-knapp >4,7 → >4,7 · m8-passend 1,3 → 2,3 · m11-passend 1,3 → 1,0. Das liegt in der Streuung. Mission 3, 5, 7, 9 und 10 haben eigene Regeln und kein Gummiband.
+m8-knapp >4,7 → >4,7 · m8-passend 1,3 → 2,3 · m11-passend 1,3 → 1,0. Das liegt in der Streuung. Mission 3, 5, 7, 9 und Echo haben eigene Regeln und kein Gummiband.
 Der Flugbericht nennt den Faktor als `band` [Mittel, höchster].
+
+## 43. Herzwerk als Mission 10: Gegner und Wächter (27.12.2026)
+
+Das Herzwerk ist jetzt Mission 10 und Echo das Finale. Anlass für neue Werte: Mit der Ausrüstung, mit der der Auftraggeber dort ankommt, waren die Gegner vor dem
+Boss nur noch Opfer. Gemessen mit Pilot 6 bis zum Boss: eine Sentinel (`posten`; 4 692 Schaden/s, Attribute 8, 1 Wingman; sechs Reihen, vorher drei) und eine voll
+ausgebaute Seraph (8 663 Schaden/s, vier Reihen, vorher drei).
+
+`band` an der Mission (`js/data/umbau.js`): `grund` 2,5 (festes Vielfaches des Lebens gewöhnlicher Gegner), `ref` 50 → 30, `max` 2 → 2,5. Hindernisse und Geschütze
+bleiben, wie sie sind. Die Wächter haben festes Leben ohne Band: Doorman 12 500 → 10 000, Nurse bleibt bei 14 000 (vorher kam auf beide
+bis zum Doppelten dazu). Ihre Zeit in der Panzerung (`zeit`) sinkt von 22 auf 12,5 s, sonst dauerten sie mit jedem starken Schiff rund 19 s.
+
+| Wert, vorher → nachher | Sentinel | Seraph |
+|---|---|---|
+| Lebenszeit eines Gegners im Bild | 1,8 → 3,3 s | 1,4 → 2,4 s |
+| Gegner, die vor ihrem Ende schießen, alle Arten | 9 → 21 % | 7 → 13 % |
+| davon Toothling / Windup | 3 → 40 % / 42 → 71 % | 0 → 12 % / 34 → 63 % |
+| Doorman | 19,7 → 12,1 s (11 bis 14) | 18,7 → 10,4 s |
+| Nurse | 19,8 → 11,9 s (11 bis 15) | 18,7 → 10,7 s |
+| Treffer je Etappe | 5,0 → 3,2 | 3,6 → 2,3 |
+| verlorene Etappen | 1 von 9 → 0 von 18 | 0 von 9 → 0 von 12 |
+| Gegner zugleich, Mittel / höchstens | 2,1 / 7 → 3,2 / 12 | 1,9 / 5 → 2,3 / 9 |
+
+Koppler, Stachler und Jäger schießen in dieser Zählung nie, sie wirken anders. Der Schaden der Gegner ist unverändert. Die Szenarien auf Platz 10 schafft Pilot 6 weiter im
+ersten Anlauf (drei Reihen, tiefster Stand im Bosskampf 15 bis 73 %). Die 3,9 und 3,2 s aus dem Flugbericht des Auftraggebers ließen sich mit diesem Stand nicht nachstellen. Kein anderes Level trägt `band`; Mission 1 bis 9 rechnen wie vorher.

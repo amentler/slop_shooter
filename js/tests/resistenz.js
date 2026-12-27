@@ -19,7 +19,7 @@
     const L = { boss: 'hydra' }, sonder = SP.EINSAETZE.concat(SP.PROBEN).filter(function (s) { return X.gilt(Object.assign({}, SP.LEVELS[s.m], s.karte), 9, s.eigen ? null : SP.SHIPS[s.schiff]); }).map(function (s) { return s.id; });
     const wo = SP.LEVELS.map(function (l, i) { return X.gilt(l, SP.stufe(i), SP.SHIPS.vanguard) ? i + 1 : 0; }).filter(Boolean).join();
     ok('RS gilt ab Stufe ' + R.abStufe + ', nur mit Boss, nicht mit Leihflugzeug und nicht auf Karten mit eigener Regel; von den Sondereinsätzen und Proben bleibt nur die mit der Ausrüstung eines Szenarios [' + sonder.join() + '], in der Kampagne die Missionen ' + wo + ' und alle Zusatzeinsätze', !X.gilt(L, 1) && !X.gilt(L, 2) && X.gilt(L, 3) && X.gilt(L, 10) && !X.gilt({}, 9) && !X.gilt(L, 9, { leih: true }) && X.gilt(L, 9, { leih: false }) &&
-      R.ohne.every(function (k) { const q = { boss: 'hydra' }; q[k] = true; return !X.gilt(q, 9); }) && sonder.join() === 'pr-nyx2' && wo === '4,6,8,11' && SP.ZUSATZ.every(function (l) { return X.gilt(l, l.stufe, SP.SHIPS.vanguard); }));
+      R.ohne.every(function (k) { const q = { boss: 'hydra' }; q[k] = true; return !X.gilt(q, 9); }) && sonder.join() === 'pr-nyx2' && wo === '4,6,8,10' && SP.ZUSATZ.every(function (l) { return X.gilt(l, l.stufe, SP.SHIPS.vanguard); }));
 
     /* Im Flug: nur der Boss, nur der Stoff, Fusionen anteilig, Brand zählt als Feuer */
     SP.resetSave(); SP.save.unlocked = SP.LEVELS.length;
@@ -58,7 +58,7 @@
     const je = SP.LEVELS.map(function (l, i) { flug(i, ['blase_flamme_kanone_streu:1']); return sys.resStand().stoff ? i + 1 : 0; }).filter(Boolean).join();
     S = flug(M, ['blase_flamme_kanone_streu:1']); const an = sys.resStand().stoff; S.res = undefined; S.stufe = 2; const tief = sys.resStand().stoff; S.res = undefined; S.stufe = 6; S.L = Object.assign({}, S.L, { spiegel: true }); const sp = sys.resStand().stoff; S.res = undefined; S.L = Object.assign({}, S.L, { spiegel: false }); S.test = true; const tg = sys.resStand().stoff; S.test = false;
     S.res = undefined; S.ship = Object.assign({}, S.ship, { leih: true }); const leih = sys.resStand().stoff;
-    ok('RS im Flug: in den elf Missionen nur in ' + je + ' (nicht in 1 und 2, im Schleichflug, im Leihflug, in Kernschmelze, Spiegelbild und Echo), nichts unter Stufe 3, im Testgelände und mit Leihflugzeug', je === '4,6,8,11' && an === 'feuer' && tief === '' && sp === '' && tg === '' && leih === '');
+    ok('RS im Flug: in den elf Missionen nur in ' + je + ' (nicht in 1 und 2, im Schleichflug, im Leihflug, in Kernschmelze, Spiegelbild und Echo), nichts unter Stufe 3, im Testgelände und mit Leihflugzeug', je === '4,6,8,10' && an === 'feuer' && tief === '' && sp === '' && tg === '' && leih === '');
     S = flug(M, ['explosiv:1', 'frostkugel:1', 'blase_kanone:1', 'blase_blitz_kanone:1', 'laser:1']); const mix = sys.resStand(); q = ziel(S, 'boss');
     ok('RS gemischt gerüstet: kein Stoff klar vorn, keine Resistenz (stärkster Anteil ' + Math.round(100 * mix.anteil) + ' %)', mix.stoff === '' && mix.anteil < R.anteil && hau(q, 'blase_flamme_kanone_streu', 100) === 100 && q.resT === undefined);
 
@@ -76,7 +76,7 @@
 
     /* Missionsvorschau */
     G.stop(); SP.resetSave(); SP.save.unlocked = SP.LEVELS.length; SP.LEVELS.slice(0, 3).forEach(function (l) { SP.save.completed[l.id] = true; });   // gewählt ist dann die Zitadelle
-    const v0 = X.vorschau(0), v9 = X.vorschau(SP.LEVELS.length - 1), aus = ['schleich', 'ez-morgenstern', 'kernschmelze', 'spiegelbild', 'echo'].every(function (id) { return X.vorschau(SP.missionIdx(id)) === null; }), root = document.createElement('div'); root.innerHTML = SP.ui.views.kampagne(); SP.ui.views.kampagne.after(root); const hin = root.querySelector('.ka-b > .ka-res');
+    const v0 = X.vorschau(0), v9 = X.vorschau(SP.missionIdx('herzwerk')), aus = ['schleich', 'ez-morgenstern', 'kernschmelze', 'spiegelbild', 'echo'].every(function (id) { return X.vorschau(SP.missionIdx(id)) === null; }), root = document.createElement('div'); root.innerHTML = SP.ui.views.kampagne(); SP.ui.views.kampagne.after(root); const hin = root.querySelector('.ka-b > .ka-res');
     ok('RS Missionsvorschau: Hinweis ab Stufe ' + R.abStufe + ' mit dem Stoff des eingebauten Waffensatzes [' + (hin ? hin.textContent : '') + ']', v0 === null && X.vorschau(1) === null && aus && v9 && v9.stoff === 'energie' && hin && hin.textContent === 'BOSS RESISTS ENERGY −40% · MIX WEAPONS' && !!X.vorschau(SP.LEVELS.length));
     SP.resetSave();
   });

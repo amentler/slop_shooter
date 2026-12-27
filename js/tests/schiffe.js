@@ -55,6 +55,14 @@
     ok('S Oberklasse: jedes Schiff kostet mindestens das Anderthalbfache des vorigen, die neuen werden nacheinander frei, die Juggernaut kostet mehr als alle anderen zusammen', reihe.every(function (id, i) { return !i || D[id].price >= 1.5 * D[reihe[i - 1]].price; }) &&
       D.posten.unlock < D.banshee.unlock && D.banshee.unlock < D.seraph.unlock && !D.juggernaut.unlock && D.juggernaut.price > all.reduce(function (n, id) { return n + (id === 'juggernaut' ? 0 : D[id].price); }, 0));
     ok('S Aegis voll ausgebaut: mehr Leben als die Corsair, aber nicht mehr das Doppelte (' + Math.round(la) + ' zu ' + Math.round(lc) + ')', la > 1.3 * lc && la < 1.8 * lc);
+    /* Seraph: zwei weitere Stufen für Hülle, Schild und Energie, nur gegen Credits */
+    { wipe(); ['seraph', 'aegis'].forEach(function (id) { SP.newShip(id); }); const s = SP.save, A = s.ships.seraph.attrs, X = SP.ATTR_EXTRA; s.ship = 'seraph'; s.credits = 0; ['hull', 'energy'].forEach(function (a) { A[a] = SP.attrBeute('seraph', a) * SP.ATTR_PTS; });
+      const top = function (id) { return ['hull', 'shield', 'energy', 'speed'].map(function (a) { return SP.attrMax(id, a); }).join(); }, h = function () { return SP.shipStats('seraph').hull; }, h0 = h();
+      const beute = SP.act.collectAttr('seraph', 'hull').ok || SP.act.collectAttr('seraph', 'energy').ok, arm = SP.act.buyAttr('hull').ok; s.credits = 2 * (X[0] + X[1]); const k = ['hull', 'hull', 'energy', 'energy', 'hull', 'energy'].map(function (a) { return SP.act.buyAttr(a).ok ? 1 : 0; }).join(''), h2 = h(), rest = s.credits;
+      SP.importSave(SP.exportSave());
+      ok('S Seraph: Hülle, Schild und Energie gehen zwei Stufen weiter als bei der Aegis, die anderen nicht (' + top('seraph') + ' / ' + top('aegis') + ')', top('seraph') === '12,12,13,10' && top('aegis') === '10,10,11,10');
+      ok('S Seraph: die zusätzlichen Stufen kosten ' + X.join(' und ') + ', Funde füllen sie nie, die Wirkung je Stufe bleibt, Laden behält sie', !beute && !arm && k === '111100' && rest === 0 && near(h2 / h0, (1 + 12 * 0.08) / (1 + 10 * 0.08)) && SP.save.ships.seraph.attrs.hull === 36 && SP.save.ships.seraph.attrs.energy === 39);
+      ok('S Seraph ganz ausgebaut kostet deutlich weniger als die Juggernaut, die zusätzlichen Stufen mehr als das Doppelte jeder anderen', D.seraph.price + 3 * (X[0] + X[1]) < 0.6 * D.juggernaut.price && X[0] >= 2 * SP.attrCost(10) && X[1] >= 2 * X[0]); }
     wipe(); neu.forEach(function (id) { SP.newShip(id); });
     const pt = L('posten', ['laser:1', 'laser:1', 'laser:1', 'laser:1']), bn = L('banshee', ['laser:1', 'laser:1', 'laser:1', 'laser:1', 'laser:1']);
     ok('S Sentinel: zwei Drehtürme zielen selbst, zwei Bugwaffen feuern voraus; Banshee: fünf Waffen voraus, Leben unter dem der Corsair', pt.filter(function (w) { return w.art === 'turm' && w.aim === true && near(w.mf, 0.85); }).length === 2 && pt.filter(function (w) { return w.art === 'bug' && !w.aim && w.dir === 0; }).length === 2 &&
