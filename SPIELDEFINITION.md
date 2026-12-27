@@ -147,6 +147,8 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [A] Mission 1: Die Gegner schießen ein klein wenig öfter (rund 10 %), ihre Treffer schaden etwas mehr (rund 12 %), ein Zusammenstoß kostet insgesamt 35 % mehr (26.12.2026, gebaut).
 - [A] In Mission 1 nur einen Rohstoff wie Licht zu finden, fühlt sich nutzlos an (26.12.2026). [V] Vor Goliath findet man sicher mindestens eine sofort nutzbare Waffe, und Rohstoffe sagen beim Einsammeln, wofür sie gut sind. Automatisch eingebaut wird nur, was allein brauchbar ist, nie ein Rohstoff (gebaut).
 - [V] Reihenfolge und Endgegner: 1 Trümmerfeld (Goliath), 2 Ionennebel (Hydra), 3 Schlafende Riesen (Schleichflug, ohne Boss), 4 Zitadelle (Leviathan), 5 Leihflug „Five Shots“ (Fenris), 6 Minengürtel (Nyx als Zwischengegner, Arachne), 7 Kernschmelze (Janus), 8 Schlund (Erebos, umschaltbar auf Nyx), 9 Spiegelbild (Narziss), 10 Echo (Matriarchin), 11 Herzwerk (Kronos). Trägerschiff, Spiegelmeer, Zwielicht und Treibjagd sind Zusatzeinsätze.
+- [A] Seit dem 27.12.2026 sind die letzten beiden Level getauscht: Mission 10 ist das Herzwerk (Kronos), Mission 11 Echo (Matriarch). Echo ist das Finale, danach kommen Rückblick und Zusatzeinsätze. [V] Lohn und Beutestufe gehören zum Platz in der Kampagne, die Stärke der Gegner zur Mission. Ältere Punkte nennen noch die frühere Reihenfolge.
+- [A] Die Gegner zwischendurch im Herzwerk sollen keine Opfer mehr sein (27.12.2026). [V] Sie haben mehr Leben statt mehr Schaden, die Wächter halten auch gegen starke Schiffe rund 10 bis 12 s.
 - [V] Sentinel gibt es ab Mission 5, Banshee ab 6, Seraph ab 8. Alte Spielstände werden umgerechnet: Besitz und Geld bleiben, übersprungene neue Missionen sind offen und als „New“ markiert.
 - [V] Im Auftritt des Spiegelbilds schweigen die eigenen Waffen.
 - [A] Entscheidung vom 25.12.2026: Die neue Kampagne ersetzt die alte einfach, ohne Rücksicht auf deren Balancing. Alte Zöpfe dürfen weg.
@@ -441,6 +443,7 @@ Gebaut sind sechzehn Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ n
 - [V] Die Schiffe Elster und Bollwerk heißen wie zwei Gegner; im Code tragen sie eigene Kennungen.
 - [A] Die Aegis war zu stark und ist entschärft, dazu gibt es neue Schiffe und ein Überschiff mit sechs bis sieben Waffen als Fernziel für den Endlosmodus (25.12.2026, gebaut, `BALANCE.md` 26).
 - [V] Die Aegis kostet 900 000: Mission 8 fliegt man noch mit einem mittleren Schiff, zu Mission 9 kommt die Aegis, voll ausgebaut ist sie zu Mission 10. Leicht wird Mission 10 dadurch nicht (Abschnitt „Gegner“, Rückmeldung zu Mission 10).
+- [A] Der Seraph bekommt bei Hülle, Schild und Energie je zwei weitere, deutlich teurere Stufen (27.12.2026). [V] 250 000 und 500 000, nur gegen Credits; Beute füllt nur bis zur alten Grenze.
 - [V] Die leichte Panzerung der Vanguard steckt heute nur in ihrem Hüllenwert, nicht in einem sichtbaren Gerät.
 - [A] Das erste kaufbare Schiff kostet rund 25 000 Credits, damit man es sich spätestens nach der zweiten Mission samt einigen Upgrades leisten kann (Vorgabe des Auftraggebers). Heute sind das Phantom, Igel, Elster und das günstigere Stilett.
 
@@ -868,6 +871,7 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 ### Echo
 
 - [V] Probe mit dem eigenen Schiff unter „Proben“, Stärke zwischen Mission 9 und 10, etwa 3:40 lang. Entwurf: `KAMPAGNE.md`, Mission 10. Werte: `SP.ECHO` und `SP.ECHO_LEVEL` in `js/data/echo.js`.
+- [A] Eingezahlte Zeit bleibt im Knoten und summiert sich über die Runden (27.12.2026). [V] Eine neue Etappe beginnt bei null, auf dem letzten Knoten muss man selbst stehen.
 - [V] Derselbe Abschnitt wird mehrmals geflogen, jeder frühere Durchgang fliegt als blasses Lichtschiff mit denselben Schüssen mit. Am Ende muss in jedem Nervenknoten ein Schiff stehen, das eigene oder ein Echo. Offen sind die Knoten 2,4 s, 1,5 s darin genügen; zwei schafft niemand allein.
 - [V] Erklärt wird es im Bild: Das Schiff fliegt seinen Weg rückwärts, ein Lichtschiff löst sich, eilt denselben Weg zu seinem Knoten voraus, und der trägt danach seine Nummer. In freien Knoten blinkt der Umriss des eigenen Schiffs. Der einzige Satz: „Sei diesmal woanders.“
 - [V] Echos spielen Weg und Schüsse nach der Zeit im Durchgang ab, gleich bei jeder Bildrate, jedem Zufall und jeder Bildschirmgröße. Sie werden nicht getroffen, feuern halb so viele Geschosse mit doppeltem Schaden und sind in der Zahl begrenzt. Der Skill wird nicht aufgezeichnet.
