@@ -2505,6 +2505,26 @@ Versuche der Szenarien, drei Reihen, vorher → nachher: m1-knapp 1,3 → 1,3 ·
 m8-knapp >4,7 → >4,7 · m8-passend 1,3 → 2,3 · m11-passend 1,3 → 1,0. Das liegt in der Streuung. Mission 3, 5, 7, 9 und Echo haben eigene Regeln und kein Gummiband.
 Der Flugbericht nennt den Faktor als `band` [Mittel, höchster].
 
+## 42. Kronos dreht die Zeit zurück (27.12.2026)
+
+Anlass: Der Auftraggeber fand ihn zu leicht. Neu sind Rücklauf mit Heilung und Sanduhr, Wellen hin und zurück, zartere Ansagen und eine feste Resistenz (GEGNER.md).
+Abgestimmt ist er auf A, das Schiff, mit dem man hier ankommt (Sentinel, 4 692 Schaden/s, Hülle 524, Schild 202); B ist deutlich stärker (Seraph, 8 663 Schaden/s, 352 und 467).
+
+`bossHp` 0,7 → 0,8 und `bossDmg` 0,3 → 0,45. Der Zeigerstrahl bleibt so stark wie zuvor (Grundschaden 24 → 16): Er traf schon mit fast 30 % des Vorrats, der Obergrenze je Treffer.
+
+Nur der Bosskampf, Pilot 2 (weicht gut aus) und Pilot 6 (träge), je vier bis sechs Reihen, vorher → nachher:
+
+| Schiff, Pilot | Dauer | Treffer | Schaden am Schiff | verloren |
+|---|---|---|---|---|
+| A, 2 | 69 → 95 s | 7,0 → 7,5 | 581 → 874 | 0 → 0 |
+| A, 6 | 46 → 42 s, meist verloren | 11 → 9 | 992 → 1 036 | 3 von 4 → 6 von 6 |
+| B, 2 | 56 → 72 s | 4,0 → 6,8 | 347 → 817 | 0 → 0 |
+| B, 6 | 57 → 72 s | 5,7 → 8,5 | 570 → 1 148 | 0 → 0 |
+| A mit Feuer statt Licht auf Platz 1, 2 | nachher 71 s | 6,5 | 792 | 1 von 4 |
+
+Der Auftraggeber brauchte mit B 40 s, wo der Pilot 56 braucht. Mit demselben Verhältnis (0,71) sind es jetzt rund 68 s mit A und 51 s mit B. Das `band` der Mission (43) ändert daran nichts, nachgemessen.
+Die Sanduhr hält ab dem Halt mit A 1,9 bis 3,8 s, mit B 0,5 bis 2,1 s. Der Pilot zielt immer auf sie und zerbricht sie jedes Mal; wer das nicht tut, gibt Kronos je Rücklauf bis zu 7 % zurück.
+
 ## 43. Herzwerk als Mission 10: Gegner und Wächter (27.12.2026)
 
 Das Herzwerk ist jetzt Mission 10 und Echo das Finale. Anlass für neue Werte: Mit der Ausrüstung, mit der der Auftraggeber dort ankommt, waren die Gegner vor dem

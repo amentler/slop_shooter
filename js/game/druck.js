@@ -139,8 +139,8 @@
     if (S.ter.some(function (b) { return b.wache && !b.ruhe; })) { S.druckT = Math.max(S.druckT, 1.5); return; }
     S.druckT -= dt;
     if (S.druckT > 0) return;
-    /* Im Sonnensturm und bei vollem Feld wartet er: dort ist der Weg schon vorgegeben */
-    if (S.eb.length > Q.voll || S.ter.some(function (b) { return b.kind === 'sturm' || b.kind === 'wand' || b.kind === 'biss' || b.kind === 'lauer' || (b.kind === 'spur' && b.o.ruhig); }) || S.enemies.some(function (o) { return o.def.rand && gerade(o); })) { S.druckT = 0.3; return; }
+    /* Im Sonnensturm, bei vollem Feld und während Kronos die Zeit zurückdreht, wartet er: dort ist der Weg schon vorgegeben */
+    if (S.rueck || S.eb.length > Q.voll || S.ter.some(function (b) { return b.kind === 'sturm' || b.kind === 'wand' || b.kind === 'biss' || b.kind === 'lauer' || (b.kind === 'spur' && b.o.ruhig); }) || S.enemies.some(function (o) { return o.def.rand && gerade(o); })) { S.druckT = 0.3; return; }
     const art = D.art[S.druckI++ % D.art.length];
     S.druckT = START[art](S.p) === false ? 0.3 : (boss ? D.boss * sys.druckPause() : D.every) * (0.85 + 0.3 * SP.rng());
   };

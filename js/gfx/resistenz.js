@@ -19,8 +19,8 @@
   };
   gfx.drawElements = function (c, S, t) {
     zuvor(c, S, t);
-    const e = S.boss, r = S.res; if (!e || e.dead || !r || !r.stoff || e.resT === undefined) return;
+    const e = S.boss, r = S.res; if (!e || e.dead || !r || !(e.resS || r.stoff) || e.resT === undefined) return;
     const k = 1 - (S.t - e.resT) / R.zeigen.nach;
-    if (k > 0) gfx.drawResistenz(c, e, S.p.x, S.p.y, SP.resistenz.von[r.stoff].farbe, Math.min(1, k * 1.6), t);
+    if (k > 0) gfx.drawResistenz(c, e, S.p.x, S.p.y, SP.resistenz.von[e.resS || r.stoff].farbe, Math.min(1, k * 1.6), t);
   };
 })();

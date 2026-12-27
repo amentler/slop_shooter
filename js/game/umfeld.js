@@ -43,7 +43,7 @@
     return 0;
   }
   function turn(s, nx, ny, foe) {
-    const d = s.vx * nx + s.vy * ny; s.vx -= 2 * d * nx; s.vy -= 2 * d * ny; s.prall = 1;
+    const d = s.vx * nx + s.vy * ny; s.vx -= 2 * d * nx; s.vy -= 2 * d * ny; s.prall = 1; if (s.her) s.her = { x: s.x, y: s.y, vor: s.her };   // Knick für den Rückweg (Kronos, bosses-end.js)
     if (!foe) return;
     const Q = T.spiegel, v = Math.sqrt(s.vx * s.vx + s.vy * s.vy) * Q.slow, vy = Math.max(Q.steil, s.vy * Q.slow / v), vx = Math.sqrt(1 - vy * vy) * (s.vx < 0 ? -1 : 1);
     s.vx = vx * v; s.vy = vy * v;

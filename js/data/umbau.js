@@ -157,11 +157,12 @@
       ]
     }),
     /* 10: das Finale der alten Kampagne, jetzt vor Echo, mit Lohn und Beute dieses Platzes (GELDKURVE.md), etwas weniger Schaden seit die Aegis schwächer ist (BALANCE.md 30).
-       Seit Kronos den stärksten Stoff besser aushält, hat er weniger Leben und trifft härter: Der Kampf bleibt unter 70 s, wird aber nicht leichter (BALANCE.md 33). */
+       Seit Kronos den stärksten Stoff besser aushält, hat er weniger Leben und trifft härter: Der Kampf bleibt unter 70 s, wird aber nicht leichter (BALANCE.md 33).
+       Seit er die Zeit zurückdreht, sind bossHp und bossDmg auf das Schiff abgestimmt, mit dem man hier ankommt: 60 bis 80 s, Treffer 1,5-mal so stark (BALANCE.md 42). */
     /* band: Hier kommt man mit der stärksten Ausrüstung an, die gewöhnlichen Gegner fielen, bevor sie schossen. Sie haben das zweieinhalbfache Grundleben und das Gummiband greift früher.
        Die Wächter haben festes Leben ohne Band; ihre Panzerung lässt sie jedes starke Schiff rund 10 s aufhalten (zeit, sonst wären es 19 s). Kronos bleibt davon unberührt (BALANCE.md 43). */
     /* Cuckoos kennen kein Gelände: nur zwischen den Toren und Plattformen, mit Luft danach */
-    herzwerk: Object.assign({}, alt('herzwerk'), { ohneLinie: true, stufe: 9, kampf: 10, dmgMul: 23, wand: 0.6, bossHp: 0.7, bossDmg: 0.3, creditMul: 160, reward: 720000, first: 120000,
+    herzwerk: Object.assign({}, alt('herzwerk'), { ohneLinie: true, stufe: 9, kampf: 10, dmgMul: 23, wand: 0.6, bossHp: 0.8, bossDmg: 0.45, creditMul: 160, reward: 720000, first: 120000,
       band: { grund: 2.5, ref: 30, max: 2.5, wache: 0 },
       stages: alt('herzwerk').stages.map(function (s, i) { return Object.assign({}, s, s.guard ? { guard: Object.assign({}, s.guard, { hp: [10000, 14000][i], zeit: 12.5 }) } : null, { waves: [
         [

@@ -17,6 +17,7 @@
      rs Schaden, den die Resistenz des Bosses abgehalten hat (js/game/resistenz.js)
    Am Flug, nur mit Resistenz: res [Stoff, sein Anteil am möglichen Dauerschaden in %, Abzug in %]. Ältere Berichte haben weder rs noch res.
      wi [betäubt: wie oft, s; Waffe ausgefallen: wie oft, s] durch Treffer (impact.js), in älteren Berichten nicht enthalten
+     zl {Name: [Schaden]}: eigene Trefferziele eines Bosses (def.ziel, Sanduhr des Kronos), nicht in dm · hl Leben, das der Boss zurückgewonnen hat
      wk {"Name|stun, slow, jam, short oder hook": [wie oft, s]}: Angriffe mit eigener Wirkung (wirkung.js), zählen nicht in wi
    Am Flug, nur mit Gummiband: band [mittlerer, höchster Faktor auf das Leben normaler Gegner] (js/game/gummiband.js)
    Am Flug, nur im Schleichflug: ko {Koloss: [erschienen, geweckt, getötet]}. Hier nur abgelesen an e.def.koloss, e.def.name, e.wach und e.gast
@@ -29,7 +30,7 @@
   sys.mVon = null;
 
   const teil = function (n, art, S) {
-    return { n: n, art: art, t: 0, tr: 0, hu: 0, sc: 0, mx: [0, ''], gr: 0, wer: {}, nah: 0, str: 0, so: 0, ti: [100, 0, 100, 0, 100, 0], u: [0, 0], he: 0, la: 0, dm: 0, ds: 0, ue: 0, ab: 0, wa: {}, zi: 0,
+    return { n: n, art: art, t: 0, tr: 0, hu: 0, sc: 0, mx: [0, ''], gr: 0, wer: {}, nah: 0, str: 0, so: 0, ti: [100, 0, 100, 0, 100, 0], u: [0, 0], he: 0, la: 0, dm: 0, zl: {}, hl: 0, ds: 0, ue: 0, ab: 0, wa: {}, zi: 0,
       hz: [0, 0, 0, 0], en: [0, 100, 0, 0], sk: 0, we: 0, ra: [0, 0], be: 0, fe: 0, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], ge: {}, di: {}, gl: 0, mv: [0, 0], uv: {}, ph: [], wi: [0, 0, 0, 0], wk: {}, g0: S.credits };
   };
   const zeile = function (o, k, n) { return o[k] || (o[k] = new Array(n).fill(0)); };
@@ -98,9 +99,10 @@
   const spalte = function (a, w) { return zeile(a.wa, typeof w === 'string' ? w : w.key, 4); };
   sys.mSchaden = function (e, d) {   // d geht gleich vom Leben ab
     const M = messe(); if (!M) return;
-    const a = M.a, w = wer(e), echt = Math.min(d, Math.max(0, e.hp)); a.dm += echt; a.ue += d - echt; spalte(a, w)[0] += echt; if (w.burn) e.mB = w;
+    const a = M.a, w = wer(e), echt = Math.min(d, Math.max(0, e.hp)); if (e.def.ziel) zeile(a.zl, e.def.name, 1)[0] += echt; else a.dm += echt; a.ue += d - echt; spalte(a, w)[0] += echt; if (w.burn) e.mB = w;
   };
   sys.mSchild = function (e, d) { const M = messe(); if (M) { M.a.ds += d; spalte(M.a, wer(e))[3] += d; } };
+  sys.mHeil = function (d) { const M = messe(); if (M) M.a.hl += d; };   // Leben, das der Boss zurückgewinnt (Kronos)
   sys.mAbprall = function () { const M = messe(); if (M) M.a.ab++; };
   sys.mResist = function (d) { const M = messe(); if (M) M.a.rs = (M.a.rs || 0) + d; };
   sys.mSchuss = function (w, n, treffer) { const M = messe(); if (M) { const z = spalte(M.a, w); z[1] += n; z[2] += treffer || 0; } };
@@ -162,7 +164,7 @@
       wing: S.wings.length, tasten: M.taste > dt / 2 ? 'Keys' : { touch: 'Touch', mouse: 'Mouse', pen: 'Pen' }[finger] || 'none', verlauf: { alle: TAKT, w: M.verlauf } };
     if (S.schl) v.ko = M.ko;
     if (S.band && S.band.n) v.band = [Math.round(100 * S.band.summe / S.band.n) / 100, Math.round(100 * S.band.hoechst) / 100];
-    const res = sys.resStand(); if (res && res.stoff) v.res = [res.stoff, Math.round(100 * res.anteil), Math.round(100 * SP.RESISTENZ.minus)];
+    const res = sys.resStand(); if (res && res.stoff) v.res = [res.stoff, Math.round(100 * res.anteil), Math.round(100 * SP.RESISTENZ.minus)]; if (S.boss || S.over) { const F = SP.resistenz.fest(S.L); if (F) v.res = ['fest', SP.resistenz.festZeichen(F).map(function (q) { return q[0]; }).join(', ')]; }
     const b = bildrate(M.bilder); if (b) v.bild = b; if (SP.gfx.quality) v.grafik = SP.gfx.quality.stufe().name;
     return v;
   };

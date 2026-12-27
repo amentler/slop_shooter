@@ -99,8 +99,10 @@
     treffer.forEach(function (w) {
       const key = w.h.k + Math.round(w.h.a * HZ) + '_' + Math.round(w.bild / 3); if (fertig[key]) return; fertig[key] = 1;
       if (entkommt(w, w.h.a, w.h.rast)) return;
-      /* Stand das Schiff bei der Ansage schon in einem früheren Angriff, muss es vor diesem geflohen sein: ab dessen Ansage rechnen */
-      const vor = treffer.concat(koerper).filter(function (u) { return u.bild <= w.bild && u.h.a < w.h.a && u.bild > (w.h.a - 0.2) * HZ; }).sort(function (u, z) { return z.h.a - u.h.a; });
+      /* Stand das Schiff bei der Ansage schon in einem früheren Angriff, muss es vor diesem geflohen sein: ab dessen Ansage rechnen. In einer Serie (Kronos' Pendelschlag)
+         galt das auch für jenen: Glied um Glied zurück bis zum ersten Angriff, und von dort an muss es allen entkommen */
+      const alle = treffer.concat(koerper), vor = [], davor = function (v) { alle.filter(function (u) { return u.bild <= v.bild && u.h.a < v.h.a && u.bild > (v.h.a - 0.2) * HZ && vor.indexOf(u) < 0; }).sort(function (u, z) { return z.h.a - u.h.a; }).forEach(function (u) { vor.push(u); }); };
+      davor(w); for (let i = 0; i < vor.length && i < 12; i++) davor(vor[i]);
       if (!vor.some(function (u) { return entkommt(w, u.h.a, u.h.rast); })) zu.push((o.name || o.id + ' ' + o.f) + (o.hoch ? ' H' + o.hoch : '') + ' (' + px + ', ' + Math.round(py) + ') ' + { k: 'Geschoss', b: 'Strahl', g: 'Rammstoß', f: 'Welle', z: 'Biss', s: 'Sturm' }[w.h.k] + (w.h.q.style ? ' ' + w.h.q.style : '') + ' bei ' + (w.bild / HZ).toFixed(1) + ' s, angesagt ' + (w.bild / HZ - w.h.a).toFixed(2) + ' s vorher');
     });
     G.stop(); SP.rng = keep; SP.ENEMY_SHOT_SPEED = v0; V.H = hv; sys.einschlag = pop; return { n: treffer.length, zu: zu, min: min };

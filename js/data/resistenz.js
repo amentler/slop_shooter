@@ -9,7 +9,7 @@
                herde   – der Schleichflug hat keinen Boss
                leih    – im Leihflug ist die Bewaffnung vorgegeben, niemand kann anders rüsten
                Ebenso ausgenommen: Leihflugzeuge der Sondereinsätze und das Testgelände. In der Kampagne mit elf Missionen bleiben damit Zitadelle (4),
-               Minengürtel (6), Schlund (8) und Herzwerk (11), dazu die Zusatzeinsätze und der Endlosmodus.
+               Minengürtel (6) und Schlund (8), dazu die Zusatzeinsätze und der Endlosmodus. Bosse mit eigenem Feld stoffe (Kronos) haben stattdessen eine feste Resistenz.
      Was ein Stoff im Feld zurücklässt (Brandfleck, Splitter, Draht, Prisma: js/game/stoffe.js), trifft Bosse ohnehin nur halb und bleibt von der Resistenz frei.
      Auch der Schild eines Bosses (Korona des Erebos) hat schon seine Regel für die Stoffe: Die Resistenz gilt nur für Schaden am Leben.
      stoffe  – Einteilung der Waffen nach ihren Bausteinen (tg im Waffenprofil), in Rangfolge: Bei Gleichstand gewinnt der frühere.

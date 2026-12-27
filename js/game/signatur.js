@@ -89,10 +89,14 @@
       for (let i = 0; i < n; i++) spaeter(w + i * 0.18, eins(i));
       return w + n * 0.18 + 0.4;
     } },
-    kronos: { frei: function (e) { return !e.strahl && !e.ring && !e.wand && !(e.burst > 0) && !(G.S.halt > 0) && sys.takt() && sys.takt().t > 0.3; }, los: function (e, a, stark, spaeter, w) {   // das Pendel schlägt aus: Seite, Mitte, Seite
+    kronos: { frei: function (e) { return !G.S.rueck && !e.strahl && !e.ring && !e.wand && !(e.burst > 0) && !(G.S.halt > 0) && sys.takt() && sys.takt().t > 0.3; }, los: function (e, a, stark, spaeter, w) {   // das Pendel schlägt aus: Seite, Mitte, Seite und wieder zurück, je Phase öfter (pendel in js/data/levels-end.js)
       const s = SP.rng() < 0.5 ? -1 : 1;
-      if (!stark) { welle(e, a, w + 0.1, { arc: 0.6, R: 660, sp: 420 }); return w + 0.6; }
-      [-1, 0, 1].forEach(function (k, i) { welle(e, DOWN + s * k * 0.62, w + 0.1 + i * 0.6, { arc: 0.66, R: 660, sp: 440, hit: k ? null : { root: 0.45 } }); }); return w + 1.9;
+      const Q = e.def.pendel, l = Q.bahnen[e.phase - 1];   // jede Welle zeigt ihre Fläche so lange vorher wie die erste
+      l.forEach(function (k, i) {
+        const los = function () { welle(e, DOWN + s * k * Q.seite, w, { arc: Q.arc, R: 660, sp: 440, dmg: Q.dmg, hit: k || !stark ? null : { root: 0.45 } }); };
+        if (i) spaeter(i * Q.schritt, los); else los();
+      });
+      return w + (l.length - 1) * Q.schritt + 0.6;
     } }
   };
 

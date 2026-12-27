@@ -63,10 +63,36 @@
 
     /* Kronos */
     D = leer(M10); S = D.S; b = boss(D, 'kronos'); const ph = {}, was = {}; let halt = 0, bewegt = false, alt = null, strahlen = 0;
-    [1, 0.7, 0.5, 0.3, 0.1].forEach(function (f) { lauf(D, 26, function (s) { s.p.inv = 1; b.hp = b.maxhp * f; ph[b.phase] = 1; s.ter.forEach(function (q) { was[q.kind] = 1; }); strahlen = Math.max(strahlen, s.ebeams.filter(function (q) { return q.style === 'beam'; }).length);
+    [1, 0.7, 0.5, 0.3, 0.1].forEach(function (f) { lauf(D, f === 0.5 ? 46 : 26, function (s) { s.p.inv = 1; b.hp = b.maxhp * f; ph[b.phase] = 1; s.ter.forEach(function (q) { was[q.kind] = 1; }); strahlen = Math.max(strahlen, s.ebeams.filter(function (q) { return q.style === 'beam'; }).length);
       if (s.halt > 0.05 && s.halt < 0.9) { halt++; const o = s.eb[0]; if (o && alt && alt[0] === o && (alt[1] !== o.x || alt[2] !== o.y)) bewegt = true; alt = o ? [o, o.x, o.y] : null; } else alt = null; }); });
-    ok('V Kronos: fünf Phasen, im Stillstand steht jedes Geschoss, er holt Spiegel, Sonnensturm, Verfolger und Biss zurück und hat nie mehr als einen Strahl', Object.keys(ph).length === 5 && halt > 60 && !bewegt && was.spiegel && was.sturm && was.spur && was.biss && strahlen === 1);
+    ok('V Kronos: fünf Phasen, im Stillstand steht jedes Geschoss, er holt Spiegel, Sonnensturm, Verfolger und Biss zurück und hat nie mehr als einen Strahl [' + [Object.keys(ph).length, halt, bewegt, Object.keys(was).join('+'), strahlen].join(' ') + ']', Object.keys(ph).length === 5 && halt > 60 && !bewegt && was.spiegel && was.sturm && was.spur && was.biss && strahlen === 1);
     ok('V Kronos: im Überlauf schlägt der Takt schneller, aber nie unter 2,8 s', sys.takt().per <= 3.2 && sys.takt().per >= 2.8);
+    /* Er dreht die Zeit zurück: vor ihm die Sanduhr, dabei gewinnt er Leben; zerschossen ist sofort Schluss */
+    const K = SP.BOSSES.kronos.ruecklauf, dreht = function (bricht) {
+      const D = leer(M10), S = D.S, e = boss(D, 'kronos'), r = { n: 0, plus: [], stetig: 0, heim: 0, neben: 0, faellt: false, nach: 0, offen: 0, still: 9, tot: 0 }; let ph = 0, q = null, h = 0, um = 0, ist = 0; S.p.x = S.p.tx = 200; lauf(D, 4, function (s) { s.p.inv = 1; });
+      [0.59, 0.39, 0.19].forEach(function (f) {
+        e.hp = h = e.maxhp * f; let bei = 0; um = 0;
+        lauf(D, 24, function (s, t) {
+          s.p.inv = 1; if (e.phase < ph) r.faellt = true; ph = e.phase; if (s.rueck && s.rueck !== q) { q = s.rueck; r.n++; }
+          r.stetig = Math.max(r.stetig, (e.hp - h) / e.maxhp); h = e.hp;
+          s.eb.forEach(function (b) { if (!b.rueck) return; const x = b.her.x - b.x, y = b.her.y - b.y; if (bei) r.offen++; else if (x * b.vx + y * b.vy > 0) r.heim++; else r.neben++; });
+          if (bricht && q && q.st === 'los' && q.t > 1 && !bei) { sys.damage(q.uhr, 1e9, false); bei = e.hp; um = t; r.tot++; }
+          if (bei) { r.nach = Math.max(r.nach, e.hp - bei); if (t > um + 0.05 && s.eb.length && !ist) { ist = 1; r.still = Math.min(r.still, t - um); } } else ist = 0;
+        });
+        r.plus.push(e.hp / e.maxhp - f); ist = 0;
+      });
+      r.uhren = S.enemies.filter(function (o) { return o.type === 'sanduhr' && !o.dead; }).length; r.tempo = S.weltTempo; r.rueck = S.rueck; return r;
+    };
+    const d0 = dreht(false), d1 = dreht(true), pz = function (l) { return l.map(function (x) { return (100 * x).toFixed(1); }).join(' '); };
+    ok('V Kronos dreht die Zeit genau einmal je Phase ' + K.phasen.join(', ') + ' zurück und fällt nie in eine frühere; seine Schüsse fliegen zu ihm heim', d0.n === K.phasen.length && !d0.faellt && d0.heim > 500 && d0.neben === 0 && !d0.rueck && !d0.uhren && d0.tempo === 1);
+    ok('V Kronos: läuft die Sanduhr durch, gewinnt er stetig bis zum Deckel von ' + Math.round(100 * K.heilt) + ' % zurück [' + pz(d0.plus) + ']', d0.plus.every(function (x) { return Math.abs(x - K.heilt) < 0.001; }) && d0.stetig < K.heilt / 40);
+    ok('V Kronos: zerschossene Sanduhr beendet Rücklauf und Heilung sofort, er steht danach still [' + pz(d1.plus) + ', ' + d1.still.toFixed(1) + ' s]', d1.tot === 3 && d1.n === 3 && !d1.nach && d1.offen === 0 && d1.still >= K.benommen - 0.05 && d1.plus.every(function (x) { return x > 0 && x < K.heilt * 0.7; }) && !d1.rueck && !d1.uhren && d1.tempo === 1);
+    /* Nur was er in den letzten Sekunden verloren hat, kommt zurück */
+    D = leer(M10); S = D.S; b = boss(D, 'kronos'); lauf(D, 4, function (s) { s.p.inv = 1; }); b.hp = b.maxhp * 0.61; lauf(D, K.sek + 1, function (s) { s.p.inv = 1; }); b.hp = b.maxhp * 0.595; lauf(D, 16, function (s) { s.p.inv = 1; });
+    ok('V Kronos gewinnt nur zurück, was er in den letzten ' + K.sek + ' s verloren hat [' + pz([b.hp / b.maxhp - 0.595]) + ' von 1.5]', b.phase === 3 && Math.abs(b.hp / b.maxhp - 0.61) < 0.001);
+    /* Pendelschlag: jede Bahn hin und zurück, je Phase mindestens so oft; Ansagen zarter nur bei ihm */
+    const bn = SP.BOSSES.kronos.pendel.bahnen; ok('V Kronos: die Wellen schwingen ab Phase 2 hin und zurück, später öfter [' + bn.map(function (l) { return l.length; }).join(' ') + ']', bn.length === 5 && bn.every(function (l, i) { return (!i || l.length >= bn[i - 1].length) && l.every(function (k, j) { return !j || Math.abs(k - l[j - 1]) === 1; }); }) && bn[1].length === 5 && bn[4].length === 9);
+    ok('V zartere Ansagen hat nur Kronos', Object.keys(SP.BOSSES).filter(function (k) { return SP.BOSSES[k].zart; }).join() === 'kronos' && SP.BOSSES.kronos.zart < 0.6);
     const beute = function (id, i) { const D = leer(i), S = D.S, b = boss(D, id); lauf(D, 1); sys.kill(b); return S.pickups.filter(function (u) { return u.type === 'weapon'; }).map(function (u) { return u.w.id; }).sort().join(); };
     const eigen = function (id, i) { const ks = SP.ARMS.boss[id].map(function (k) { return k.split(':')[0]; }), b = beute(id, i).split(','); return b.length === 2 && b.indexOf(ks[0]) >= 0 && b.every(function (x) { return ks.indexOf(x) >= 0; }); };
     ok('V Fenris und Kronos lassen beim ersten Sieg ihre Signaturwaffe und eine weitere fallen', eigen('fenris', M9) && eigen('kronos', M10));
