@@ -197,13 +197,13 @@
      (−1 = die Waffe liegt im Lager), k = Waffe für die Vorschau am Hitzebalken */
   function kauf(c) { return SP.shopOpen() ? { ok: !broke(c), why: broke(c) ? 'credits' : '', price: c } : { ok: false, why: 'closed', price: c }; }
   G.wcoolNode = function (i, k) {
-    const o = { tint: 'var(--c-cool)', icon: '<canvas class="gicon" data-g="wcool" data-c="#7fe8ff" width="96" height="96"></canvas>', name: 'Cooler', act: 'gearUp', arg: '', q: { ok: false }, zeigt: 'hitze', say: 'Weapon cooler' };
+    const o = { tint: 'var(--c-cool)', icon: '<canvas class="gicon" data-g="wcool" data-c="#7fe8ff" width="96" height="96"></canvas>', name: '<span class="wc-n">Cooler</span>', act: 'gearUp', arg: '', q: { ok: false }, zeigt: 'hitze', say: 'Weapon cooler' };
     if (!SP.fitThere(SP.save.ship, 'wcool', i)) { o.note = i < 0 ? 'install first' : 'no slot'; return H.node(o); }
     const in_ = SP.fitAt(SP.save.ship, 'wcool', i), p = in_ && SP.parseGear(in_), fein = p && p.lvl >= SP.gearMax(p.id) && SP.endlosAktiv(), own = keys().filter(function (x) { return SP.parseGear(x).d.art === 'wcool' && SP.gearFree(x) > 0; })[0];
     let neu = SP.gearKey('wkuehler', 1);   // der Kühler nach dem Tipp
     if (p) {
       o.fill = p.lvl / SP.gearMax(p.id); o.say = 'Weapon cooler, level ' + p.lvl + ' of ' + SP.gearMax(p.id) + SP.vName(p.v); neu = SP.gearKey(p.id, p.lvl + 1, p.v); if (p.v) o.name += SP.vName(p.v);
-      if (fein) { neu = SP.gearKey(p.id, p.lvl, p.v + 1); o.name = 'Cooler' + SP.vName(p.v + 1); o.say = 'Refine weapon cooler' + SP.vName(p.v + 1); o.act = 'veredelG'; o.arg = in_ + '|' + i; o.q = SP.vAngebot('g', in_, i); }   // auf der höchsten Stufe geht es im Lauf mit der Veredelung weiter
+      if (fein) { neu = SP.gearKey(p.id, p.lvl, p.v + 1); o.name = '<span class="wc-n">Cooler</span>' + SP.vName(p.v + 1); o.say = 'Refine weapon cooler' + SP.vName(p.v + 1); o.act = 'veredelG'; o.arg = in_ + '|' + i; o.q = SP.vAngebot('g', in_, i); }   // auf der höchsten Stufe geht es im Lauf mit der Veredelung weiter
       else if (p.lvl >= SP.gearMax(p.id)) o.q = { ok: false, why: 'max' };
       else { const c = SP.itemUpCost(p.id, p.lvl); o.arg = in_ + '|' + i; o.q = kauf(c); }
     } else if (own) { neu = own; o.act = 'gearFit'; o.arg = own + '|' + i; o.q = { ok: true, price: 0 }; }

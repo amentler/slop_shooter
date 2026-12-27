@@ -113,7 +113,7 @@
       if (!src && id !== 'vanguard') return;
       const ship = s.ships[id] = { attrs: {}, eq: {}, eqLvl: {} }, a = (src && src.attrs) || {}, e = (src && src.eq) || {};
       SP.ATTRS.forEach(function (at) {
-        ship.attrs[at.id] = Math.min(SP.attrCap(at.id), Math.max(0, Math.floor(+a[at.id] || 0) * (o.v === 1 ? 6 : 1)));
+        ship.attrs[at.id] = Math.min(SP.attrCap(at.id, id), Math.max(0, Math.floor(+a[at.id] || 0) * (o.v === 1 ? 6 : 1)));
       });
       EQ.forEach(function (k) { ship.eq[k] = Math.min(SP.SHIPS[id][XSLOT[k]], Math.max(0, Math.floor(+e[k] || 0))); });
       EQ.forEach(function (k) {   // Stufe jedes Zusatzgeräts (1..EQ_MAX_LVL), je Platz einzeln
@@ -292,9 +292,9 @@
   SP.completedCount = function () { const n = SP.endlosMissionen ? SP.endlosMissionen() : null; return n === null ? Object.keys(SP.save.completed).length : n; };
 
   /* ---------- Schiffe im Spielstand ---------- */
-  /* Erhöht ein Attribut dauerhaft um n Punkte, höchstens bis zur Obergrenze des Schiffs. Liefert false, wenn es schon voll ist. */
-  SP.addAttrPoints = function (shipId, attr, n) {
-    const a = SP.save.ships[shipId].attrs, cap = SP.attrMax(shipId, attr) * SP.ATTR_PTS;
+  /* Erhöht ein Attribut dauerhaft um n Punkte, höchstens bis zur Obergrenze des Schiffs, ohne kauf nur bis zu der für Funde. Liefert false, wenn es schon voll ist. */
+  SP.addAttrPoints = function (shipId, attr, n, kauf) {
+    const a = SP.save.ships[shipId].attrs, cap = (kauf ? SP.attrMax : SP.attrBeute)(shipId, attr) * SP.ATTR_PTS;
     if (a[attr] >= cap) return false;
     a[attr] = Math.min(cap, a[attr] + n);
     return true;

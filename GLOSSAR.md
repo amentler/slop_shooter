@@ -129,6 +129,8 @@ Eigennamen: Rapid Orb, Orb Cannon, Pulse Laser, Railgun, Thermal Lance, Tank Bus
 
 **Bosse:** Goliath, Hydra, Leviathan, Arachne, Matriarch (Matriarchin), Erebos, Narcissus (Narziss), Janus, Fenris, Kronos.
 
+**Ziele am Boss:** Hourglass (Sanduhr des Kronos, zerschossen: „REWIND BROKEN“; läuft sie: „TIME REWINDS“).
+
 **Gegner mit Charakter** (`js/data/typen-neu.js`):
 
 | Deutsch | Englisch | Kurzbeschreibung im Spiel |

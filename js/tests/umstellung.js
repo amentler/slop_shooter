@@ -10,7 +10,7 @@
     const BOSS = { 'ez-morgenstern': 'fenris', kernschmelze: 'janus', spiegelbild: 'narziss', echo: 'matriarchin' };
     const stell = function (l, neu) { l.splice.apply(l, [0, l.length].concat(neu)); };
     const mission = function (id) { return von(id) || Object.assign({}, von('nebel'), { id: id, name: id, boss: BOSS[id] }); };
-    const fassung = function (v) { K.aktiv = v; stell(LV, K.plan[v].map(mission)); stell(SP.ZUSATZ, K.zusatz[v].map(mission)); };
+    const fassung = function (v) { K.aktiv = v; SP.FINALE = K.plan[v].slice(-1)[0]; stell(LV, K.plan[v].map(mission)); stell(SP.ZUSATZ, K.zusatz[v].map(mission)); };
     const saat = function (n) { n = n * 7919 + 1; return function () { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; }; };
     const holt = function (text) { return SP.importSave(text) ? SP.exportSave() : ''; }, j = JSON.stringify, lies = function (x) { return JSON.parse(x); };
     const ohne = function (o, l) { o = lies(j(o)); l.forEach(function (k) { delete o[k]; }); return o; }, FELDER = ['unlocked', 'kampagne', 'offen', 'kampRest'];
@@ -41,7 +41,7 @@
     try {
       SP.saveReadonly = true; fassung(1);
       ok('U Listen: jede Kennung einmal, jede heutige Mission bleibt in Kampagne oder Zusatz, der Endlosmodus behält die alte Reihe',
-        [1, 2].every(function (v) { const l = K.plan[v].concat(K.zusatz[v]); return new Set(l).size === l.length && V1.every(function (id) { return l.indexOf(id) >= 0; }) && l.indexOf(SP.FINALE) === K.plan[v].length - 1; }) && j(SP.ENDLOS_REIHE.map(function (l) { return l.id; })) === j(V1) && altA === 1 && j(alt.map(function (l) { return l.id; })) === j(V1));
+        [1, 2].every(function (v) { const l = K.plan[v].concat(K.zusatz[v]); return new Set(l).size === l.length && V1.every(function (id) { return l.indexOf(id) >= 0; }) ; }) && SP.FINALE === 'herzwerk' && j(SP.ENDLOS_REIHE.map(function (l) { return l.id; })) === j(V1) && altA === 1 && j(alt.map(function (l) { return l.id; })) === j(V1));
 
       /* Jeder Fortschritt × schlicht, mitten im Einsatz, mit Endlosläufen: hin, noch einmal, zurück, wieder hin */
       const bad = [], ziel = []; let faelle = 0, live = 0, laeufe = 0, leer = '', dateien = [];
@@ -60,7 +60,7 @@
       }
       function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
       ok('U ' + faelle + ' erzeugte Stände (' + live + ' mitten im Einsatz, ' + laeufe + ' mit Endlosläufen): umgerechnet, zweimal, zurück und wieder hin – nichts fehlt' + (bad.length ? ': ' + bad.length + ' – ' + bad.slice(0, 5).join(' | ') : ''), !bad.length && live > 5 && laeufe > 5);
-      ok('U offen bis Mission ' + ziel.join(', ') + ' nach 0 bis 10 geschafften', ziel.join() === '1,2,4,6,7,8,9,9,9,11,11');
+      ok('U offen bis Mission ' + ziel.join(', ') + ' nach 0 bis 10 geschafften', ziel.join() === '1,2,4,6,7,8,9,9,9,10,11');
 
       /* Neuer Fortschritt in Konzeptmissionen, dann versehentlich im älteren Spiel, dort weitergespielt, dann wieder neu */
       fassung(2); SP.importSave(dateien[3 * 3]); let s = SP.save; ['schleich', 'ez-morgenstern'].forEach(function (id) { s.completed[id] = true; }); s.run.at.kernschmelze = { st: 1, pz: 1, fails: 4, hier: 0 }; s.run.live = 'kernschmelze'; s.unlocked = 7;

@@ -88,10 +88,38 @@
     const p = mir([0, 24, 12, 12, 21, -2, 17, -15, 7, -17, 0, -9]);
     body(c, p, RO, [[[0, 24, 12, 12, 21, -2, 6, -2, 0, 4], 0.9], [[21, -2, 17, -15, 7, -17, 0, -9, 6, -2], 0.6]], [[0, 4, 6, -2], [6, -2, 17, -15]], { lw: 2, edge: '#ffd6da' });
   });
+  /* Sanduhr (Rücklauf): e.auf = klappt auf und dreht sich, e.sand = Anteil, der schon nach oben gelaufen ist; Sprünge im Glas nach ihrem Leben */
+  const GLAS = [-17, -25, 17, -25, 16, -15, 3.2, -2, 3.2, 2, 16, 15, 17, 25, -17, 25, -16, 15, -3.2, 2, -3.2, -2, -16, -15];
+  gfx.SHAPES.sanduhr = [-23, -32, 23, -32, 23, -25, 17, -24, 16, -14, 5, 0, 16, 14, 17, 24, 23, 25, 23, 32, -23, 32, -23, 25, -17, 24, -16, 14, -5, 0, -16, -14, -17, -24, -23, -25];
+  art.part('sanduhr', 28, 36, function (c) {
+    path(c, GLAS); c.fillStyle = 'rgba(16,48,60,.88)'; c.fill(); c.strokeStyle = '#d8fbff'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = tone(ME, 0.9); c.lineWidth = 3; c.beginPath(); for (let s = -1; s <= 1; s += 2) { c.moveTo(s * 20.5, -26); c.lineTo(s * 20.5, 26); } c.stroke();
+    for (let s = -1; s <= 1; s += 2) { c.fillStyle = tone(ME, 0.75); c.fillRect(-24, s * 29 - 3.5, 48, 7); c.strokeStyle = '#fff2d8'; c.lineWidth = 1.5; c.strokeRect(-24, s * 29 - 3.5, 48, 7); }
+  });
+  const RISSE = [[-14, -20, -7, -13, -9, -8, -2, -4], [14, 22, 8, 15, 10, 10, 3, 5], [15, -19, 6, -15, 5, -8], [-15, 18, -8, 16, -5, 9, -9, 6]];
+  E.sanduhr = function (c, e, t, fl) {
+    const a = e.auf === undefined ? 1 : e.auf, s = e.sand || 0, w = a * a * (3 - 2 * a), k = 0.3 + 0.7 * Math.min(1, a * 1.8), hp = e.maxhp ? e.hp / e.maxhp : 1; let i;
+    glow(c, 0, 0, 46 * k, '#ffd98a', 0.45 + 0.15 * Math.sin(t * 7));
+    c.save(); c.scale(k, k); c.rotate(Math.PI * w); art.put(c, 'sanduhr', 0, 0, 0, 1, 1, fl);
+    c.rotate(-Math.PI * w); c.globalAlpha = 1; c.fillStyle = '#ffd070';   // der Sand steht immer aufrecht: unten der Rest, oben, was schon hinaufgelaufen ist
+    const u = 23 * (1 - s), o = 21 * s, b = function (y) { return y < 15 ? 2.6 + 11.5 * Math.max(0, y - 2) / 13 : 14.6; };
+    if (u > 0.5) { c.beginPath(); c.moveTo(-14.6, 24); c.lineTo(14.6, 24); c.lineTo(b(24 - u), 24 - u); c.lineTo(-b(24 - u), 24 - u); c.closePath(); c.fill(); }
+    if (o > 0.5) { const h = Math.min(22, 2 + o); c.beginPath(); c.moveTo(-2.4, -2); c.lineTo(2.4, -2); c.lineTo(b(h), -h); c.lineTo(-b(h), -h); c.closePath(); c.fill(); }
+    if (s > 0 && s < 1) { c.fillStyle = '#fff4d0'; for (i = 0; i < 6; i++) { const y = 22 - ((t * 1.9 + i / 6) % 1) * 40; c.fillRect(-1.1 + Math.sin(i * 5 + t * 9) * 1.2, y, 2.2, 3.6); } }   // Körner steigen
+    const n = hp > 0.98 ? 0 : hp > 0.72 ? 1 : hp > 0.48 ? 2 : hp > 0.24 ? 3 : 4;
+    if (n) { c.strokeStyle = '#ffffff'; c.lineWidth = 1.7; c.beginPath(); for (i = 0; i < n; i++) { const q = RISSE[i]; c.moveTo(q[0], q[1]); for (let j = 2; j < q.length; j += 2) c.lineTo(q[j], q[j + 1]); } c.stroke(); }
+    c.restore();
+  };
+  /* Noch einmal über dem eigenen Feuer, auf dunklem Hof: Sie ist das Ziel, das man treffen soll (wie die Raketen in kern.js) */
+  gfx.drawSanduhr = function (c, S, t) {
+    const e = S.rueck && S.rueck.uhr; if (!e || e.dead) return; const op = c.globalCompositeOperation; c.globalCompositeOperation = 'source-over';
+    glow(c, e.x, e.y, 62 * e.z, '#03040b', 0.95); c.globalAlpha = 1; c.save(); c.translate(e.x, e.y); c.scale(e.z, e.z); E.sanduhr(c, e, t, 0.3 * SP.fx.flashOf(e)); c.restore();
+    c.globalAlpha = 1; c.globalCompositeOperation = op; c.lineCap = 'round';
+  };
   B.kronos = function (c, e, t, fl) {
     const ph = e.phase || 1, k = e.lade || 0, off = cap(ph - 1, 0, 4), m = SP.game.S ? SP.game.sys.takt() : null, puls = m ? Math.max(0, 1 - m.seit * 2.2) : 0;
     c.save(); c.translate(0, 52); c.rotate(e.pa || 0); art.put(c, 'kro-pendel', 0, 0, 0, 1, 1, fl); if (ph === 4) glow(c, 0, 45, 14 + 12 * k, '#b8ffd8', 0.5 + 0.5 * k); c.restore();
-    const n = e.nr > 0 ? e.nr : 0; art.put(c, 'kro-kranz', 0, 0, (n + (m ? 1 - Math.pow(1 - cap(m.seit / 0.4, 0, 1), 3) : 0)) * TAU / 18, 1, 1, fl);
+    const n = e.nr > 0 ? e.nr : 0; art.put(c, 'kro-kranz', 0, 0, (n + (m ? 1 - Math.pow(1 - cap(m.seit / 0.4, 0, 1), 3) : 0) + (e.zr || 0)) * TAU / 18, 1, 1, fl);
     art.put(c, 'kro-blatt', 0, 0, 0, 1, 1, fl);
     for (let i = 0; i < 12; i++) {   // je Phase verlöschen drei Stunden
       const a = -Math.PI / 2 + i / 12 * TAU, an = i >= off * 3, x = Math.cos(a) * 41, y = Math.sin(a) * 41;
@@ -99,9 +127,10 @@
     }
     if (ph > 1) { c.strokeStyle = '#04080a'; c.lineWidth = 2.6; const R = [[-52, -14, -30, -8, -36, 6, -14, 12], [50, -20, 28, -12, 34, 2, 18, 8], [-20, 50, -14, 30, 0, 34, 6, 18], [14, -52, 10, -32, -4, -28, 2, -14]]; c.beginPath(); for (let i = 0; i < off; i++) { const q = R[i]; c.moveTo(q[0], q[1]); for (let j = 2; j < q.length; j += 2) c.lineTo(q[j], q[j + 1]); } c.stroke(); c.strokeStyle = '#c8fff6'; c.lineWidth = 0.9; c.globalAlpha = 0.7; c.stroke(); c.globalAlpha = 1; }
     if (ph > 4) { const s = 1 + 0.22 * puls + 0.03 * Math.sin(t * 9); glow(c, 0, 0, 40 + 14 * puls, RO, 0.8); art.put(c, 'kro-herz', 0, 0, 0, s, s, fl); }
-    art.put(c, 'kro-kurz', 0, 0, -Math.PI / 2 + n * TAU / 12 * 1.5, 1, 1, fl); art.put(c, 'kro-lang', 0, 0, e.za === undefined ? -Math.PI / 2 : e.za, 1, 1, fl);
+    art.put(c, 'kro-kurz', 0, 0, -Math.PI / 2 + (n + (e.zr || 0)) * TAU / 12 * 1.5, 1, 1, fl); art.put(c, 'kro-lang', 0, 0, e.za === undefined ? -Math.PI / 2 : e.za, 1, 1, fl);
     glow(c, 0, 0, 7 + 5 * puls, '#ffffff', 0.95);
     if (e.strahl && e.strahl.t < e.strahl.sek) glow(c, Math.cos(e.za) * 52, Math.sin(e.za) * 52, 5 + 16 * e.strahl.t / e.strahl.sek, RO, 0.9);
     if (SP.game.S && SP.game.S.halt > 0 && ph === 2) { c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.globalAlpha = 0.8; c.beginPath(); c.arc(0, 0, 82, -Math.PI / 2, -Math.PI / 2 + TAU * SP.game.S.halt / e.def.halt); c.stroke(); c.globalAlpha = 1; }
+    const r = SP.game.S && SP.game.S.rueck; if (r && r.st !== 'vor') { c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.globalAlpha = 0.8; c.beginPath(); c.arc(0, 0, 82, -Math.PI / 2, -Math.PI / 2 - TAU * (r.st === 'los' ? cap(1 - r.t / (r.bis + 0.2), 0, 1) : 1), true); c.stroke(); c.globalAlpha = 1; }   // Rücklauf: Bogen läuft gegen den Uhrzeigersinn ab
   };
 })();

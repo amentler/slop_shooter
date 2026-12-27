@@ -312,6 +312,7 @@
     gfx.drawWelle(c);   // Boss: Ring, an dem die Gegnergeschosse zerspringen (bosswelle.js)
     gfx.drawEinfluege(c, S, t);
     gfx.drawRaketen(c, S, t);   // Raketen der Kernschmelze sind Gegner, aber so gefährlich wie Geschosse (kern.js)
+    gfx.drawSanduhr(c, S, t);   // Kronos dreht die Zeit zurück (boss-art-end.js)
     gfx.drawArmTells(c, t);   // Ankündigungen der Gegnerwaffen über allen Effekten
     /* Gegnergeschosse zuoberst und immer lesbar: Form und Farbe in enemy-shots.js */
     gfx.drawEnemyBeams(c, t);

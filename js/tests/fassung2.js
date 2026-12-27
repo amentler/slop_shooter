@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const SP = window.SP;
-  (SP.selftests = SP.selftests || []).push(function (t) {
+  (SP.selftests = SP.selftests || []).push(function fassung2(t) {
     const ok = t.ok, tap = t.tap, K = SP.KAMPAGNE, A = SP.act, G = SP.game, UI = SP.ui, LV = SP.LEVELS, q = function (x) { return document.querySelector(x); }, alle = function (x) { return [].slice.call(document.querySelectorAll(x)); }, j = JSON.stringify;
     const keep = SP.exportSave(), aktiv = K.aktiv, rng = SP.rng, ro = SP.saveReadonly, KEYS = [SP.META.saveKey].concat(SP.KAMPAGNE_KEYS), kept = KEYS.map(function (k) { return localStorage.getItem(k); });
     const stand = function (v, n, mehr) { SP.kampagneAufstellen(v); SP.resetSave(); const s = SP.save; LV.slice(0, n).forEach(function (l) { s.completed[l.id] = true; if (l.boss) s.bossw[l.boss] = 2; }); s.unlocked = Math.min(LV.length, n + 1); if (mehr) mehr(s); return s; };
@@ -17,7 +17,7 @@
       SP.missionen().forEach(function (L, i) {
         try {
           G.start(i, 0); const D = G.dev(), S = D.S; S.p.inv = 1e9; for (let k = 0; k < 240; k++) D.update(1 / 30);
-          if (S.L.id !== L.id || S.stufe !== L.stufe || !(L.stufe >= 1) || S.stages !== SP.stagesOf(L).length || SP.missionIdx(L.id) !== i || (L.boss && !SP.BOSSES[L.boss])) bad.push(L.id);
+          if (S.L.id !== L.id || S.stufe !== (L.kampf || L.stufe) || S.beute !== L.stufe || !(L.stufe >= 1) || S.stages !== SP.stagesOf(L).length || SP.missionIdx(L.id) !== i || (L.boss && !SP.BOSSES[L.boss])) bad.push(L.id);
         } catch (e) { bad.push(L.id + ' ' + e.message); } G.stop();
       });
       ok('F alle 15 Missionen der Fassung 2 starten über ihren Platz, Zusatzeinsätze hinter der Kampagne ' + bad.join(', '), !bad.length && LV.length === 11 && SP.missionen().length === 15);
@@ -45,7 +45,7 @@
       const z2 = tap('.ka-t[data-arg="11"]') && !!q('.ka-b [data-act="start"][data-arg="11"]') && /Extra mission 1/.test(q('.ka-vor').textContent), z3 = tap('.ka-t[data-arg="14"]') && !q('.ka-b [data-act="start"]') && /Finish the campaign/.test(q('.ka-b').textContent);
       const z4 = tap('[data-act="kaKampagne"]') && wahl() === SP.naechste() && wahl() < 11, frei0 = SP.save.unlocked; A.stageEnd({ idx: 11, st: 0, credits: 1 }); zeig(); const z5 = wahl() === 11 && !!q('.ka-g.zus') && tap('[data-act="kaKampagne"]') && wahl() < 11 && SP.runLive() === 11;
       UI.show('station'); const z6 = /Extra mission 1/.test(q('.st-mission').textContent); const r11 = A.missionEnd({ idx: 11, win: true, credits: 0, earned: 0 }), z7 = SP.save.unlocked === frei0 && r11.first === 0 && SP.save.run.live === null;
-      um(10); zeig(); const z8 = SP.kampagneFertig() && neu().split(',').indexOf('9') >= 0 && wahl() === 2 && tap('[data-act="kaExtra"]') && !!q('.ka-g.zus [data-act="rueckblick"]') && !q('.ka-g.zus .zu') && alle('.ka-g.zus .ka-t').length === 6;
+      um(10); zeig(); const z9 = !SP.kampagneFertig() && SP.save.unlocked === 11 && wahl() === 2; SP.save.completed.echo = true; zeig(); const z8 = z9 && SP.kampagneFertig() && tap('[data-act="kaExtra"]') && !!q('.ka-g.zus [data-act="rueckblick"]') && !q('.ka-g.zus .zu') && alle('.ka-g.zus .ka-t').length === 6;
       ok('F Zusatzeinsätze: eigene Tafel, sobald einer offen ist; Start, Etappe und Abschluss laufen hinter der Kampagne und schalten dort nichts frei ' + [z0, z1, z2, z3, z4, z5, z6, z7, z8].map(Number).join(''), z0 && z1 && z2 && z3 && z4 && z5 && z6 && z7 && z8);
 
       /* Maße in Handygrößen */

@@ -36,7 +36,7 @@
   function dauer(s) { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? h + ' h ' + (m % 60) + ' min' : m ? m + ' min' : Math.floor(s) + ' s'; }
   function html(r) {
     const s = SP.save, b = s.bilanz, w = SP.lieblingswaffe(), siege = SP.ENDLOS_REIHE.filter(function (l) { return SP.bossBesiegt(l.boss); });   // alle zehn Bosse, gleich in welcher Mission man ihnen begegnet
-    let h = '<div class="ab"><div class="ab-blitz"></div><div class="ab-roll"><p class="ab-vor">Campaign complete</p><h2>The Heartworks stands still</h2><div class="ab-bosse">';
+    let h = '<div class="ab"><div class="ab-blitz"></div><div class="ab-roll"><p class="ab-vor">Campaign complete</p><h2>All your echoes are one</h2><div class="ab-bosse">';
     SP.ENDLOS_REIHE.forEach(function (l, i) {
       const d = SP.BOSSES[l.boss], da = siege.indexOf(l) >= 0;
       h += '<figure class="' + (da ? '' : 'fehlt') + '" style="--f:' + esc(d.color) + ';--i:' + i + '"><span data-boss="' + l.boss + '"></span><figcaption>' + d.name + '</figcaption></figure>';
@@ -45,7 +45,7 @@
     if (w) h += '<div class="ab-waffe"><canvas class="wicon" data-k="' + esc(w[0] + ':1') + '" width="96" height="96"></canvas><p><small>Favorite weapon</small><b>' + SP.MODULES[w[0]].name + '</b><small>' + dauer(w[1]) + ' on board</small></p></div>';
     if (b.teil) h += '<p class="ab-klein">Time and kills only count from when this recap was added.</p>';
     if (r) h += '<p class="ab-lohn">' + cr(r.earned + r.bonus, true) + ' for this flight</p>';
-    h += '<div class="ab-weiter"><b>The clock keeps ticking</b><p>Ships, weapons and recipes stay yours. You can fly every mission again – with everything you\'ve built.</p><p class="ab-bald">Up next: <b>Endless mode</b>. Stage after stage, until something stops you.</p></div></div>' +
+    h += '<div class="ab-weiter"><b>The echo carries on</b><p>Ships, weapons and recipes stay yours. You can fly every mission again – with everything you\'ve built.</p><p class="ab-bald">Up next: <b>Endless mode</b>. Stage after stage, until something stops you.</p></div></div>' +
       '<div class="ab-fuss">' + btn('abEnde', 'werkstatt', 'Workshop') + btn('abEnde', 'kampagne', 'Keep flying', 'pri') + '</div></div>';
     return h;
   }

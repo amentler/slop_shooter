@@ -2,13 +2,15 @@
 (function () {
   'use strict';
   const SP = window.SP;
-  SP.attrCap = function (attr) { return (SP.ATTR_MAX + (SP.ATTR_PLUS[attr] || 0)) * SP.ATTR_PTS; };   // höchste Punktzahl eines Attributs auf irgendeinem Schiff
+  const extraStufen = function (shipId, attr) { const p = SP.SHIPS[shipId].attrPlus; return p && p[attr] || 0; };
+  SP.attrCap = function (attr, shipId) { return (SP.ATTR_MAX + (SP.ATTR_PLUS[attr] || 0) + extraStufen(shipId, attr)) * SP.ATTR_PTS; };   // höchste Punktzahl, die ein Spielstand auf diesem Schiff haben darf
   const CO = SP.CO_SLOT;
 
   /* ---------- Schiffswerte ---------- */
-  /* Obergrenze eines Attributs in Stufen: attrMax des Schiffs, sonst ATTR_MAX. Mit Kennung attr: dazu ATTR_PLUS; 0 für die Abklingzeit bei
-     Schiffen ohne Fähigkeit (dort hätte sie keine Wirkung und wird weder angeboten noch fallen gelassen). */
-  SP.attrMax = function (shipId, attr) {
+  /* Obergrenze eines Attributs in Stufen: attrMax des Schiffs, sonst ATTR_MAX. Mit Kennung attr: dazu ATTR_PLUS und attrPlus des Schiffs; 0 für die Abklingzeit bei
+     Schiffen ohne Fähigkeit (dort hätte sie keine Wirkung und wird weder angeboten noch fallen gelassen). attrBeute = so weit füllen Funde, ohne attrPlus. */
+  SP.attrMax = function (shipId, attr) { return SP.attrBeute(shipId, attr) + extraStufen(shipId, attr); };
+  SP.attrBeute = function (shipId, attr) {
     const d = SP.SHIPS[shipId];
     return attr === 'cd' && !d.skill ? 0 : Math.min(SP.ATTR_MAX, d.attrMax || SP.ATTR_MAX) + (SP.ATTR_PLUS[attr] || 0);
   };
@@ -16,17 +18,17 @@
   SP.rateHeat = function (s) { return 1 + SP.WUP.rate.heat * s + SP.WUP.rate.heat3 * s * s * s; };
   /* Attributstufen, mit denen das Schiff id beim Kauf startet (SP.KAUF_ATTR): { attribut: Stufe }. Bestes Schiff = meiste Stufen. */
   SP.startStufen = function (id) {
-    const S = SP.save.ships, lvl = function (x, a) { return Math.floor(Math.min(SP.attrCap(a), S[x].attrs[a]) / SP.ATTR_PTS); }, out = {};
+    const S = SP.save.ships, lvl = function (x, a) { return Math.floor(Math.min(SP.attrCap(a, x), S[x].attrs[a]) / SP.ATTR_PTS); }, out = {};
     const sum = function (x) { return SP.ATTRS.reduce(function (n, a) { return n + lvl(x, a.id); }, 0); };
     const best = Object.keys(S).sort(function (a, b) { return sum(b) - sum(a); })[0];
     SP.ATTRS.forEach(function (a) { out[a.id] = Math.min(SP.attrMax(id, a.id), Math.ceil(SP.KAUF_ATTR * lvl(best, a.id))); });
     return out;
   };
-  /* Attributpunkte eines Schiffs; extra = zusätzliche Punkte (nur Testgelände, höchstens bis attrMax). Punkte alter
+  /* Attributpunkte eines Schiffs; extra = zusätzliche Punkte (nur Testgelände, höchstens bis attrBeute). Punkte alter
      Spielstände über attrMax wirken weiter, höchstens bis attrCap. */
   SP.attrPoints = function (shipId, attr, extra) {
-    const have = Math.min(SP.attrCap(attr), SP.save.ships[shipId].attrs[attr]), more = (extra && extra[attr]) || 0;
-    return more ? Math.max(have, Math.min(SP.attrMax(shipId, attr) * SP.ATTR_PTS, have + more)) : have;
+    const have = Math.min(SP.attrCap(attr, shipId), SP.save.ships[shipId].attrs[attr]), more = (extra && extra[attr]) || 0;
+    return more ? Math.max(have, Math.min(SP.attrBeute(shipId, attr) * SP.ATTR_PTS, have + more)) : have;
   };
 
   /* Verstärkung eines Attributs durch die Geräte des Schiffs (Summe ihrer y): die Wirkung eines Attributpunkts ist

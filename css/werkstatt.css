@@ -259,6 +259,8 @@ button.w-eig::after { content: ''; position: absolute; inset: -10px 0 -5px; } .d
   .dock:is(.narrow, .short) .detail.waffe .nodes:has(> .v-mehr):has(> .btns.top > :only-child) > .node:not(.rn, .v-kn) > :not(.n-i, b) { grid-column: 1 / -1; margin-top: 0; }
   .dock:is(.narrow, .short) .detail.waffe .nodes:has(> .v-mehr):has(> .btns.top > :only-child) > .node:not(.rn, .v-kn) > .n-i { width: 16px; height: 16px; } .dock:is(.narrow, .short) .detail.waffe .nodes:has(> .v-mehr):has(> .btns.top > :only-child) > .node:not(.rn, .v-kn) > .n-i canvas { width: 11px; height: 11px; }
   .dock:is(.narrow, .short) .detail.waffe .nodes:has(> .v-mehr):has(> .btns.top > :only-child) > .node:not(.rn, .v-kn) > :is(small, b) { line-height: 1.1; }
+  /* mit Minus daneben bleibt dem flachen Kühlerknopf Platz für Zeichen, +n und Preis */
+  .dock:is(.narrow, .short) .detail.waffe .nodes:has(> .v-mehr):has(> .btns.top > :only-child) > .node:not(.rn, .v-kn):has(+ .wc-ab) { padding: 1px 34px 1px 1px; } .dock:is(.narrow, .short) .detail.waffe .node:has(+ .wc-ab) .wc-n { display: none; } .dock:is(.narrow, .short) .detail.waffe .node:has(+ .wc-ab) > small { font-size: 11px; white-space: nowrap; } .dock:is(.narrow, .short) .detail.waffe .wc-ab { width: 32px; }
   .dock:is(.narrow, .short) .detail.waffe .nodes:has(> .btns.top > :only-child) > .v-kn .v-k { display: none; }
   .dock:is(.narrow, .short) .detail.waffe .raus ~ .v-ruht { display: none; }   /* die Marke „+12" am Namen sagt es schon */
 }

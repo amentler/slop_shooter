@@ -30,14 +30,14 @@
 
       h += '<h4>Attributes – ' + d.name + '</h4><p class="dim pad">Upgrades collected in flight permanently fill this ship\'s attributes, each upgrade by ' + plural(SP.DROP_PTS, 'point', 'points') + '. ' +
         'Here you can buy one full level at a time (' + SP.ATTR_PTS + ' points). Damage only rises with weapon levels.</p>' + SP.ATTRS.filter(function (a) { return SP.attrMax(cur, a.id) > 0; }).map(function (a) {
-        const pts = s.ships[cur].attrs[a.id], l = Math.floor(pts / SP.ATTR_PTS), top = SP.attrMax(cur, a.id), max = l >= top, cost = max ? 0 : SP.attrCost(l);
+        const pts = s.ships[cur].attrs[a.id], l = Math.floor(pts / SP.ATTR_PTS), top = SP.attrMax(cur, a.id), max = l >= top, cost = max ? 0 : SP.attrCost(l, cur, a.id), nurKauf = top - SP.attrBeute(cur, a.id);
         let pips = ''; const q = SP.attrSchritt(cur, a.id), z = a.id === 'agile' ? function (x) { return '×' + num(x, 2); } : function (x) { return '' + Math.round(x); };
         for (let i = 0; i < Math.max(top, Math.ceil(pts / SP.ATTR_PTS)); i++) {
           const fill = Math.max(0, Math.min(1, pts / SP.ATTR_PTS - i));
           pips += '<i class="' + (fill >= 1 ? 'on' : '') + '">' + (fill > 0 && fill < 1 ? '<u style="width:' + Math.round(fill * 100) + '%"></u>' : '') + '</i>';
         }
-        return '<div class="row"><div class="grow"><b>' + a.name + '</b><span class="pips">' + pips + '</span><p class="dim">' + (q ? (a.id === 'agile' ? 'Agility' : 'Speed') + ' <b>' + z(q[0]) + (max ? '' : ' → ' + z(q[1])) + '</b>' : a.unit + ' per level') + (a.note ? ' (' + a.note + ')' : '') + (!q && amp(a.id) ? ' · with gear <b>' + (a.id === 'cd' ? '−' : '+') + pct(a.per * (1 + amp(a.id))) + '%</b>' : '') + ' · ' +
-          pts + '/' + top * SP.ATTR_PTS + ' points</p></div>' +
+        return '<div class="row"><div class="grow"><b>' + a.name + '</b><span class="pips' + (nurKauf ? ' viele' : '') + '">' + pips + '</span><p class="dim">' + (q ? (a.id === 'agile' ? 'Agility' : 'Speed') + ' <b>' + z(q[0]) + (max ? '' : ' → ' + z(q[1])) + '</b>' : a.unit + ' per level') + (a.note ? ' (' + a.note + ')' : '') + (!q && amp(a.id) ? ' · with gear <b>' + (a.id === 'cd' ? '−' : '+') + pct(a.per * (1 + amp(a.id))) + '%</b>' : '') + ' · ' +
+          pts + '/' + top * SP.ATTR_PTS + ' points' + (nurKauf ? ' · last ' + nurKauf + ' levels by purchase only' : '') + '</p></div>' +
           (max ? '<span class="ok">Max</span>' : btn('upAttr', a.id, cr(cost), '', s.credits < cost)) + '</div>';
       }).join('');
       return h;
