@@ -2,23 +2,17 @@
 
 Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder abschließt, passt die Liste an.
 
-## Stand vom 25.12.2026, 19 Uhr
+## Stand vom 27.12.2026
 
-Die Übergabe von Laptop B aus der Nacht ist abgearbeitet (nachlesbar in der Git-Geschichte). Auf `main` und geprüft: Zusammenstoß, Energieausfall und Überhitzung, Angriffe mit Wirkung, höherer Energieausbau, die neue Kampagne mit elf
-Missionen. Die volle Prüfung umfasst jetzt 28 Prüfungen. Die Zweige `laptop-b*` sind überholt.
+Auf `main`: Level 10 und 11 getauscht (Herzwerk mit Kronos, dann Echo als Finale), Kronos dreht die Zeit zurück, Seraph mit zwei weiteren Stufen, zähere Gegner im Herzwerk, Endlosmodus mit Bedrohung nach Leistung, Veredeln und Waffenkühler lassen sich zurücknehmen.
 
-Nicht übernommen: Geld für Achievements. Der Auftraggeber hat dazu nichts gesagt, es bleibt vorerst bei Abzeichen ohne Geld.
+Der Auftraggeber möchte Token sparen: nichts von selbst beginnen, nur Gewünschtes bauen. Gesammelte Wünsche stehen in `IDEEN.md`, was gebaut ist, in `SPIELDEFINITION.md`. Pausiert sind Flugbahn, Energiepeitsche, Geldkurve ab Mission 5 und Schwierigkeitsgrade.
 
-Die Vorgaben weiter unten sind der Wortlaut vom Morgen; ihre Angaben „in Arbeit“ gelten nicht mehr. Was gebaut ist, steht in `SPIELDEFINITION.md`.
+Die Vorgaben weiter unten sind der Wortlaut vom 25.12.2026; ihre Angaben „in Arbeit“ gelten nicht mehr.
 
 ## Gerade in Arbeit
 
-| Thema | Betroffene Dateien |
-|---|---|
-| **Laptop A:** Mission 4, Tore ohne zweiten Weg, Zielschuss ohne Linie (Zweig `zitadelle`) | `js/data/umbau.js`, Schließtor |
-| **Laptop A:** Gegnertypen je Level tauschen, Randgeschütze und Strahlen von oben entfernen (Zweig `gegner`), neue Typen (Zweig `typen`) | `js/data/umbau.js`, `js/data/world.js`, `js/game/enemies.js`, `js/game/druck.js` |
-| **Laptop A:** Prüfer, ob es durch das Gegnerfeuer eine Flugbahn gibt (Zweig `flugbahn`), misst nur | `tools/balance/` |
-An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
+Nichts. Der Auftraggeber testet den neuen Stand.
 
 ## Vorgaben des Auftraggebers vom 25.12.2026
 

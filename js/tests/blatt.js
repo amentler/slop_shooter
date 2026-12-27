@@ -19,7 +19,7 @@
       function (id) { return SP.traitOrder(id, 10).length; }].forEach(function (f) { vorn(f).forEach(function (id) { wahl[id] = 1; }); });
     const ids = Object.keys(wahl).concat('blase_kanone', 'blase_streu'), w0 = window.innerWidth, h0 = window.innerHeight, groesse = function (w, h) { window.innerWidth = w; window.innerHeight = h; };
     SP.LEVELS.slice(0, 4).forEach(function (l) { SP.save.completed[l.id] = true; }); SP.act.endlosStart('schiff', { ersetzen: true }); let lauf = 0, undo = 0, marken = 0, meist = 0, wild = 0;
-    [[360, 640], [390, 844], [640, 360], [844, 390]].forEach(function (g) {
+    [[360, 640], [378, 676], [390, 844], [640, 360], [844, 390]].forEach(function (g) {
       const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:0;top:0;border:0;visibility:hidden;width:' + g[0] + 'px;height:' + g[1] + 'px'; document.body.appendChild(f);
       const d = f.contentDocument; d.open(); d.write('<!DOCTYPE html><html lang="de"><head><style>' + css + '</style></head><body><div id="app" data-ort="menu"></div></body></html>'); d.close();
       const rollt = [], eng = [], klein = []; groesse(g[0], g[1]);
@@ -46,7 +46,7 @@
     });
     SP.act.endlosVerlassen(); SP.act.endlosEnde('schiff');
     delete window.innerWidth; delete window.innerHeight; if (window.innerWidth !== w0) groesse(w0, h0);
-    ok('B Zu den gemessenen Fällen gehören zwei Warnmarken und mindestens acht Eigenschaften [' + marken + ', ' + meist + '], auch „Rückgängig" [' + undo + '] und die Zeile ab Stufe 7 [' + wild + ']', wild > 20 && undo === ids.length * 4 && lauf === ids.length * 8 && marken > 0 && meist >= 8);
+    ok('B Zu den gemessenen Fällen gehören zwei Warnmarken und mindestens acht Eigenschaften [' + marken + ', ' + meist + '], auch „Rückgängig" [' + undo + '] und die Zeile ab Stufe 7 [' + wild + ']', wild > 20 && undo === ids.length * 5 && lauf === ids.length * 10 && marken > 0 && meist >= 8);
     /* Eigenschaften: eine Zeile mit Rest, ein Tipp zeigt alle, noch einer schließt */
     const viel = vorn(function (id) { return SP.traitOrder(id, 10).length; })[0], n = SP.traitOrder(viel, 10).length; setz(viel + ':10');
     const rest = q('#ws-detail .w-eig .mehr'), da = document.querySelectorAll('#ws-detail .w-eig .eig:not(.mehr)').length, offen = function () { return q('#ws-detail .eig-alle').offsetHeight > 0; };
