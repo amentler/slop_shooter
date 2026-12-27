@@ -55,6 +55,10 @@
     s.credits = 1e7; const g1 = A.build({ raise: 'laser:2:0:0::2', slot: -1 }), g2 = A.upItem('panzer:2:1'); s.ups.rate = 2; const g3 = A.applyUp(r2.key, 'rate', 0), g4 = A.setRate(g3.key, 0, 0), g5 = A.removeUp(g4.key, 'rate', 0);
     ok('VE Stufe heben, Upgrades ein- und ausbauen und Drosseln behalten die Veredelung', g1.key === 'laser:3:0:0::2' && g2.key === 'panzer:3:1' && g4.key === 'laser:7:1:0:0:2' && g5.key === r2.key && s.slots[0] === g5.key);
 
+    s = stand(5, 1e6, { 'laser:7:2:0:1': 1, 'blase:1': 1 }, ['laser:7:2:0:1'], { 'kapgen:4': 1 }); A.fitItem('kapgen:4', 0); lauf(); s = SP.save; SP.fondsAendern(60000 - SP.fonds(), 0);
+    const zg0 = summe(), za = A.veredelWaffe('laser:7:2:0:1', 0, 12), zb = A.entedelWaffe(za.key, 0, 10), zf = SP.fonds(), zc = A.entedelWaffe(zb.key, 0, 10), zd = A.veredelGeraet('kapgen:4', 0, 3), ze = A.entedelGeraet(zd.key, 0, 10);
+    ok('VE Zurücknehmen gibt den vollen Preis zurück, zuerst in die Veredelungskasse; Fassung, Upgrades und Drosselung bleiben, mehr als alles geht nicht', za.v === 12 && zb.v === 2 && zb.back === SP.vWert(12) - SP.vWert(2) && zf === 60000 && zc.v === 0 && zc.key === 'laser:7:2:0:1' && s.slots[0] === zc.key && A.entedelWaffe(zc.key, 0, 1).why === 'none' && ze.key === 'kapgen:4' && SP.fitAt('vanguard', 'shield', 0) === 'kapgen:4' && summe() === zg0 && s.credits === 1e6);
+
     /* ---------- Erstattung ---------- */
     const weg = {}, pruef = function (name, inv, slots, tu, soll) {   // soll(r) = was außer der Veredelung noch fließt
       s = stand(6, 1e6, inv, slots); lauf(); const a = summe(), r = tu(), b = summe(), x = soll ? soll(r) : 0;
@@ -203,7 +207,7 @@
     const kM = 'laser:7:0:0::12', zehn = SP.vWert(22) - SP.vWert(12); UI.ws.select(null); UI.ws.pick('w|' + kM); const mz = q('.v-mehr').textContent, m0 = SP.save.credits; SP.save.credits = zehn + 5; UI.render();
     const pz = SP.vAngebot('w', kM, undefined, 10), pm = SP.vAngebot('w', kM, undefined, 'max'); tap('.v-mehr [data-arg$="#10"]'); const n22 = SP.save.inv['laser:7:0:0::22'] === 1 && SP.save.credits === 5;
     SP.save.credits = 1e6; const gm = SP.vAngebot('w', 'laser:7:0:0::22', undefined, 'max'), rm = A.veredelWaffe('laser:7:0:0::22', undefined, 'max'), rest = SP.save.credits, arm = A.veredelWaffe(rm.key, undefined, 10); SP.save.credits = m0;
-    ok('VE „×10" und „Max": Preis steht vorher da und wird genau so gebucht; Max nimmt, was das Geld hergibt, zu teuer geschieht nichts', /×10/.test(mz) && /Max/.test(mz) && pz.ok && pz.price === zehn && pm.n === 10 && n22 && rm.ok && rm.v === 22 + gm.n && rest === 1e6 - gm.price && rest < SP.vPreis(rm.v) && gm.price === SP.vWert(rm.v) - SP.vWert(22) && arm.why === 'credits');
+    ok('VE „+10" und „Max": Preis steht vorher da und wird genau so gebucht; Max nimmt, was das Geld hergibt, zu teuer geschieht nichts', /\+10/.test(mz) && /−10/.test(mz) && /Max/.test(mz) && pz.ok && pz.price === zehn && pm.n === 10 && n22 && rm.ok && rm.v === 22 + gm.n && rest === 1e6 - gm.price && rest < SP.vPreis(rm.v) && gm.price === SP.vWert(rm.v) - SP.vWert(22) && arm.why === 'credits');
     UI.wsTab('geraete'); UI.ws.pick('f|shield|0'); const zg = blatt(), kg = q('.v-kn'); tap('.v-kn');
     ok('VE Geräteblatt: Knoten mit dem Schiffswert davor und danach; Name mit Veredelung', !!kg && /Level 2\/4 \+3/.test(zg) && /Refine \+4/.test(zg) && /Shield \d+ → \d+/.test(zg) && SP.fitAt('vanguard', 'shield', 0) === 'kapgen:2:4');
     UI.wsTab('verkauf'); const kv = q('.sellgrid [data-arg="g|panzer:2:5"]'); ok('VE Verkauf: Kachel zeigt „2 +5" und den Erlös samt Erstattung', !!kv && kv.querySelector('.t-lv').textContent === '2 +5' && SP.itemSell('panzer:2:5') === SP.itemWert('panzer:2') + 75000);

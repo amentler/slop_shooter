@@ -42,9 +42,9 @@
     const s = SP.save, q = { f: Math.min(UEBER_MAX, Math.max(0, SP.fonds() + df)), z: Math.max(0, SP.fondsDrin() + (dz || 0)) };
     if (q.f || q.z) s.fonds = q; else delete s.fonds;
   };
-  SP.vErstatten = function (v) {
+  SP.vErstatten = function (v, auf) {   // auf = Veredelung, die bleibt (Vorgabe 0)
     if (!(v > 0)) return;
-    const n = SP.vWert(v), x = Math.min(n, SP.fondsDrin());
+    const n = SP.vWert(v) - SP.vWert(auf || 0), x = Math.min(n, SP.fondsDrin());
     if (x) SP.fondsAendern(x, -x);
     if (n > x) SP.geldAendern(n - x);
   };
@@ -74,6 +74,17 @@
     SP.commit();
     return { ok: true, key: q.key, v: q.v + q.n, cost: q.price };
   }
+  /* Zurücknehmen: n Schritte weniger, höchstens alle, zum vollen Preis. Liefert { ok, why, back: Erstattung, n, v: heute, key } */
+  SP.vZurueck = function (art, k, slot, n) {
+    const a = SP.vAngebot(art, k, slot), w = art === 'w', p = w ? SP.parseKey(k) : SP.parseGear(k), m = Math.min(a.v, Math.max(1, Math.floor(+n || 1))), da = a.why !== 'none' && a.v > 0, auf = a.v - m;
+    const why = !da ? 'none' : a.why === 'aus' || a.why === 'closed' ? a.why : '';
+    return { ok: !why, why: why, v: a.v, n: m, back: da ? SP.vWert(a.v) - SP.vWert(auf) : 0, key: da ? w ? SP.keyOf(Object.assign({}, p, { v: auf })) : SP.gearKey(p.id, p.lvl, auf) : null };
+  };
+  function zurueck(art, k, slot, tausch, n) {
+    const q = SP.vZurueck(art, k, slot, n); if (!q.ok) return { ok: false, why: q.why };
+    tausch(q.key); SP.vErstatten(q.v, q.v - q.n); SP.commit();
+    return { ok: true, key: q.key, v: q.v - q.n, back: q.back };
+  }
   /* So viele Veredelungen an dem, was gerade am Schiff sitzt, gibt das Geld her (die billigsten zuerst, höchstens bis) */
   SP.vMoeglich = function (bis) {
     const s = SP.save, fit = s.ships[s.ship].fit, l = s.slots.map(function (k) { return k ? SP.parseKey(k) : null; });
@@ -83,6 +94,9 @@
     return n;
   };
   /* n = Schritte auf einmal (Zahl oder 'max'), Vorgabe 1 */
-  A.veredelWaffe = function (k, slot, n) { return kauf('w', k, slot, function (nk) { SP.invTausch(k, nk, slot); }, n); };
-  A.veredelGeraet = function (k, slot, n) { return kauf('g', k, slot, function (nk) { SP.gearTausch(k, nk, slot >= 0 ? { kind: SP.parseGear(k).d.art, slot: slot } : null); }, n); };
+  const waffe = function (k, slot) { return function (nk) { SP.invTausch(k, nk, slot); }; }, geraet = function (k, slot) { return function (nk) { SP.gearTausch(k, nk, slot >= 0 ? { kind: SP.parseGear(k).d.art, slot: slot } : null); }; };
+  A.veredelWaffe = function (k, slot, n) { return kauf('w', k, slot, waffe(k, slot), n); };
+  A.veredelGeraet = function (k, slot, n) { return kauf('g', k, slot, geraet(k, slot), n); };
+  A.entedelWaffe = function (k, slot, n) { return zurueck('w', k, slot, waffe(k, slot), n); };
+  A.entedelGeraet = function (k, slot, n) { return zurueck('g', k, slot, geraet(k, slot), n); };
 })();

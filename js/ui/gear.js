@@ -210,8 +210,14 @@
     else { const c = SP.itemPrice('wkuehler'); o.act = 'gearBuy'; o.arg = 'wkuehler|' + i; o.q = kauf(c); }
     if (k && o.q.why !== 'max') { o.ist = H.fuell(k, i); o.vor = H.fuell(k, i, neu); }
     if (o.q.why !== 'max') { const dann = { kind: 'wcool', slot: i, k: neu }; o.ecke = H.folgeEcke(dann); o.say += H.folgeSatz(dann); }
-    return H.node(o);
+    return H.node(o) + (k && p ? wcoolAb(in_, i, p) : '');
   };
+  /* Minus neben dem Kühler: nimmt im Lauf einen Schritt Veredelung zum vollen Preis zurück, sonst kommt der Kühler ins Lager (kostenlos, das Plus
+     setzt ihn von dort wieder ein). Weniger Kühlung spart Energie. */
+  function wcoolAb(key, i, p) {
+    const fein = p.v > 0 && SP.endlosAktiv(), r = fein ? SP.vZurueck('g', key, i, 1) : null;
+    return '<button class="wc-ab" data-act="' + (fein ? 'veredelG' : 'gearOut') + '" data-arg="' + esc(fein ? key + '|' + i + '#-1' : 'wcool|' + i) + '"' + (r && !r.ok ? ' disabled' : '') + ' aria-label="' + (fein ? 'Take back one cooler refinement, full refund' : 'Remove cooler: put it into storage') + '"><b>−</b><small>' + (fein ? '+' + p.v : 'out') + '</small></button>';
+  }
 
   /* ---------- Sinnbilder ---------- */
   /* Zeichnet das Sinnbild was (Feld zeigt in SP.ITEMS) in s × s px, im Stil der Waffen-Upgrades. */
@@ -277,9 +283,9 @@
       if (p.slot < 0) W.select('g|' + r.key); else stay(art, p.slot);
     },
     veredelG: function (arg) {
-      const x = H.vTeil(arg), p = part(x.arg), art = SP.parseGear(p.k).d.art, r = SP.act.veredelGeraet(p.k, p.slot >= 0 ? p.slot : undefined, x.n);
+      const x = H.vTeil(arg), p = part(x.arg), art = SP.parseGear(p.k).d.art, ab = x.n < 0, r = SP.act[ab ? 'entedelGeraet' : 'veredelGeraet'](p.k, p.slot >= 0 ? p.slot : undefined, ab ? -x.n : x.n);
       if (!r.ok) { if (r.why === 'aus') { toast('Refining only works during a run'); SP.audio.play('error'); } else fail(r.why); return; }
-      SP.audio.play('merge');
+      SP.audio.play(ab ? 'remove' : 'merge');
       if (p.slot < 0) W.select('g|' + r.key); else stay(art, p.slot);
     },
     gearOut: function (arg) {

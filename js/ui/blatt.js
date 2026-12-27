@@ -86,8 +86,8 @@
   /* Marke auf Kacheln und Fassungen: „7 +12", ab 10 000 kurz */
   H.stufe = function (p) { return (p.stell < p.lvl ? p.stell + '/' : '') + p.lvl + (p.v ? '<span class="v-m"> +' + (p.v < 10000 ? p.v : Math.floor(p.v / 1000) + 'k') + '</span>' : ''); };
   /* Knoten „Veredeln +13" über die ganze Breite: Zuwachs (gewinn, HTML) und Preis; nur in einem betretenen Lauf. Sonst steht bei einem
-     veredelten Stück, wo die Veredelung wirkt. art, k, slot wie bei SP.vAngebot; vor = Füllungen danach (H.fuell). Darunter „×10" und „Max" mit
-     Zahl der Schritte und Preis: ein Tipp statt Dutzender. */
+     veredelten Stück, wo die Veredelung wirkt. art, k, slot wie bei SP.vAngebot; vor = Füllungen danach (H.fuell). Darunter „−10" (nimmt
+     Schritte zum vollen Preis zurück), „+10" und „Max" mit Zahl der Schritte und Preis: ein Tipp statt Dutzender. Ein Satz sagt, was Veredeln ist. */
   H.vKnoten = function (art, k, slot, gewinn, vor) {
     const q = SP.vAngebot(art, k, slot);
     if (!SP.endlosAktiv()) return q.v ? '<p class="dim small v-ruht">Refinement' + SP.vName(q.v) + ' only works in Endless mode.</p>' : '';
@@ -97,14 +97,14 @@
       '<span class="v-p"><small>' + H.cr(q.price) + '</small>' + (q.ok && q.fonds ? '<small class="v-aus">' + (q.fonds < q.price ? 'partly from' : 'from') + ' refinement fund</small>' : '') + (w ? '<small class="n-w">' + w + '</small>' : '') + '</span></button>' + mehr(art, k, slot);
   };
   function mehr(art, k, slot) {
-    const max = SP.vAngebot(art, k, slot, 'max');
-    if (max.why === 'max') return '';
-    return '<div class="v-mehr">' + [[10, SP.vAngebot(art, k, slot, 10), '×10'], ['max', max, 'Max']].map(function (x) {
-      const q = x[1], zahl = q.ok && x[0] === 'max' ? ' <i>×' + SP.util.fmt(q.n) + '</i>' : '';
+    const max = SP.vAngebot(art, k, slot, 'max'), r = SP.vZurueck(art, k, slot, 10), voll = max.why === 'max';
+    const ab = '<button class="btn v-ab" data-act="' + (art === 'w' ? 'veredelW' : 'veredelG') + '" data-arg="' + esc((art === 'w' ? k : k + '|' + (slot >= 0 ? slot : '')) + '#-10') + '"' + (r.ok ? '' : ' disabled') + ' aria-label="Take back ' + r.n + ' refinement steps, full refund"><b>−' + (r.n || 10) + '</b><small>' + (r.ok ? '<span class="ok">+' + H.cr(r.back) + '</span>' : '') + '</small></button>';
+    return '<div class="v-mehr">' + ab + (voll ? [] : [[10, SP.vAngebot(art, k, slot, 10), '+10'], ['max', max, 'Max']]).map(function (x) {
+      const q = x[1], zahl = q.ok && x[0] === 'max' ? ' <i>+' + SP.util.fmt(q.n) + '</i>' : '';
       return '<button class="btn" data-act="' + (art === 'w' ? 'veredelW' : 'veredelG') + '" data-arg="' + esc((art === 'w' ? k : k + '|' + (slot >= 0 ? slot : '')) + '#' + x[0]) + '"' + (q.ok ? '' : ' disabled') + ' aria-label="Refine ' + (q.ok ? q.n + ' steps to +' + (q.v + q.n) : x[2]) + '"><b>' + x[2] + zahl + '</b><small>' + H.cr(q.price) + '</small></button>';
-    }).join('') + '</div>';
+    }).join('') + '<p class="v-info">' + (art === 'w' ? 'Refining adds damage, never heat.' : 'Refining makes gear stronger.') + ' Counts in Endless only.</p></div>';
   }
-  /* „…#10" oder „…#max" hinter dem Argument: Zahl der Schritte. Liefert { arg, n } */
+  /* „…#10", „…#-10" oder „…#max" hinter dem Argument: Zahl der Schritte. Liefert { arg, n } */
   H.vTeil = function (arg) { const i = arg.lastIndexOf('#'), n = i < 0 ? 1 : arg.slice(i + 1); return { arg: i < 0 ? arg : arg.slice(0, i), n: n === 'max' ? n : +n || 1 }; };
 
   /* ---------- Ausbauknoten ---------- */

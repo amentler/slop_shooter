@@ -454,7 +454,7 @@ Das Geld allein bringt spät im Lauf nur 5 bis 6 % nach drei Niederlagen. Mehr Z
 einer Etappe zusätzlich **Hülle, Schild und Schaden um 5 %**, höchstens 100 % (`SP.ENDLOS.verstaerkung`, `SP.endlosHilfe`). Sie gilt bis zum Sieg über diese Etappe und verfällt dann. Name und Anzeige sind
 die der Kampagne („Reinforcement +15%"): in der Station nach der Niederlage und beim Start. Sie bringt nichts, was man behält; absichtliches Sterben lohnt sich also nicht.
 
-**Mehrere Schritte auf einmal:** Unter „Refine +n" stehen „×10" und „Max" mit dem Preis vor dem Kauf; „Max" nennt die Zahl der Schritte, die das Geld aus Veredelungskasse und Credits hergibt.
+**Mehrere Schritte auf einmal:** Unter „Refine +n" stehen „−10", „+10" und „Max" mit dem Preis vor dem Tipp; „−10" nimmt bis zu zehn Schritte zum vollen Preis zurück (erst in die Veredelungskasse); „Max" nennt die Zahl der Schritte, die das Geld aus Veredelungskasse und Credits hergibt.
 
 ---
 
