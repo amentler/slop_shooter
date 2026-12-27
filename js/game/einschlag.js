@@ -38,8 +38,10 @@
     if (d2 > R * R) return;
     const schild = !(p.aus > 0) && p.shield > S.maxShield * 0.08;   // ein eben erst nachladender Rest zählt im Bild als Hülle
     if (d2 < rr * rr) {
-      const weh = p.inv <= 0 && !S.over;
-      if (p.inv <= 0) sys.hurt(b.dmg, b); else if (S.ber) sys.mStreif(b, true);
+      let weh = p.inv <= 0 && !S.over;
+      const schutz = p.inv > 0;
+      if (!schutz || S.endlos) weh = sys.hurt(b.dmg, b) === true || weh;   // im Endlosmodus kann er trotz Schutz zählen (hurt in combat.js)
+      if (schutz && !weh && S.ber) sys.mStreif(b, true);
       b.dead = true; SP.fx.einschlag(b, schild, weh);
     } else if (x * (x - ax) + y * (y - ay) >= 0 && amUmriss(S.shipId, x, y, b.r)) {   // schon am nächsten Punkt vorbei: Streifschuss ohne Schaden
       if (S.ber) sys.mStreif(b, false);

@@ -27,6 +27,7 @@
 .el-karte { border-left-color: var(--tint); }
 .el-vor { display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--c-dim); }
 .el-scharf { margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.35; color: var(--c-dim); } .el-scharf b { color: var(--c-warn); }
+.el-bed { margin-top: 6px; font-size: 13px; line-height: 1.35; } .el-bed b { color: var(--c-danger); } .el-warum { margin-top: 6px; }
 .el-daten { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 8px; }
 .el-daten div { min-width: 0; } .el-daten dt { font-size: 12px; color: var(--c-dim); } .el-daten dd { margin: 0; font-weight: 600; color: var(--c-text-hi); }
 .el-kurz { font-size: 12px; }

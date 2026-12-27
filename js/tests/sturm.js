@@ -4,7 +4,7 @@
   const SP = window.SP;
   (SP.selftests = SP.selftests || []).push(function (t) {
     const ok = t.ok, G = SP.game, sys = G.sys, E = SP.ENDLOS, Q = E.sturm, N = Q.knall, js = JSON.stringify;
-    const plan = function (nr, c, art, seed) { return SP.endlosPlan({ art: art || 'schiff', c: c || 10, seed: seed || 5, weg: [] }, nr, 0); };
+    const plan = function (nr, c, art, seed) { return SP.endlosPlan({ art: art || 'schiff', c: c || 9, seed: seed || 5, weg: [] }, nr, 0); };   // C = 9: ohne die Vorgabe für die abgeschlossene Kampagne (bedrohung.js)
 
     /* Stufen: bis 5 nichts, danach nie weniger, Sprünge bei 10, 20 und 30 */
     const dichte = function (nr) { const z = SP.endlosSturm(nr); return z ? z.n / z.takt : 0; }; let steigt = true;
