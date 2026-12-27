@@ -26,7 +26,9 @@
     /* Zahnling: steht still und springt nur beim Taktschlag; nach dem Sprung ein gezielter Schuss. */
     zahnling: { name: 'Toothling', hp: 30, r: 16, speed: 60, ai: 'tick', credits: 18, color: '#7fd8c8', gun: { speed: 160, dmg: 12 }, sprung: 74 },
     /* Welpe: Begleiter von Fenris (bosses-end.js) */
-    welpe: { name: 'Whelp', hp: 60, r: 17, speed: 120, ai: 'welpe', credits: 40, color: '#ff9a6a', gun: { every: 2.4, speed: 170, dmg: 11 } }
+    welpe: { name: 'Whelp', hp: 60, r: 17, speed: 120, ai: 'welpe', credits: 40, color: '#ff9a6a', gun: { every: 2.4, speed: 170, dmg: 11 } },
+    /* Sanduhr: klappt vor Kronos auf, wenn er die Zeit zurückdreht. Leben: ruecklauf.uhr; ziel = zählt im Flugbericht als eigenes Ziel, nicht als Schaden am Boss */
+    sanduhr: { name: 'Hourglass', hp: 60, r: 27, speed: 0, ai: 'bossteil', credits: 1, color: '#ffd98a', solid: 'teil', mech: true, ziel: true, rang: 0.15, nah: function () {} }
   });
   A.mount.hetzer = [0, 0]; A.mount.zahnling = [0, 0]; A.mount.welpe = [0, 8];
 
@@ -34,8 +36,21 @@
   Object.assign(SP.BOSSES, {
     fenris: { name: 'Fenris', hp: 95000, zeit: 60, r: 48, credits: 164000, color: '#ff7a5a', hit: { push: 1.2 },
       satz: 46, gasse: 96, welpe: 0.05 },
+    /* Stellwerte des Kampfes gegen Kronos; nur sein Leben und sein Schaden stehen bei der Mission (bossHp, bossDmg an herzwerk in js/data/umbau.js). BALANCE.md 42.
+         stoffe    – feste Resistenz statt der dynamischen (js/data/resistenz.js), für jeden Boss möglich: Stoff → Änderung seines Schadens; über 0 ist er dagegen anfällig
+         zart      – Deckkraft aller Ansagen seiner Schüsse, Strahlen und Wellen (1 = wie bei den anderen); ihre Dauer bleibt
+         zeiger    – Grundschaden des Zeigerstrahls (vor bossDmg); er trifft ohnehin am härtesten und blieb deshalb so stark wie zuvor, als bossDmg stieg
+         pendel    – Signaturangriff: Wellen je Phase nacheinander (−1 und 1 = Seiten, 0 = Mitte), schritt = Sekunden dazwischen, seite = Winkel der Seiten, arc = Breite einer Welle, dmg = Schaden je Welle
+         ruecklauf – er dreht die Zeit zurück, sobald er eine dieser phasen erreicht. Erst salven Fächer zu je n Schüssen (arc breit, alle takt Sekunden, um einen halben Schritt
+                     versetzt, Tempo sp); sind mind davon am Schiff vorbei oder alle, steht alles halt Sekunden still; tempo = Rückflug gemessen am Hinflug;
+                     fern = auch Schüsse, die höchstens so viele Sekunden unten hinaus sind, kommen zurück;
+                     heilt = so viel seines Lebens gewinnt er dabei höchstens zurück, nie mehr, als er in den letzten sek Sekunden verloren hat;
+                     uhr = Leben der Sanduhr als Anteil an seinem: Wer sie zerschießt, beendet Rücklauf und Heilung, Kronos ist dann benommen Sekunden lang still */
     kronos: { name: 'Kronos', hp: 200000, zeit: 64, r: 56, credits: 270000, color: '#5fd0c4',
-      gasse: 100, luecke: 58, strahl: 10, halt: 1 }
+      gasse: 100, luecke: 58, strahl: 10, halt: 1,
+      stoffe: { blitz: -0.75, licht: -0.35, feuer: 0.25 }, zart: 0.4, zeiger: 16,
+      pendel: { schritt: 0.55, seite: 0.62, arc: 0.6, dmg: 16, bahnen: [[-1, 0, 1], [-1, 0, 1, 0, -1], [-1, 0, 1, 0, -1], [-1, 0, 1, 0, -1, 0, 1], [-1, 0, 1, 0, -1, 0, 1, 0, -1]] },
+      ruecklauf: { phasen: [3, 4, 5], salven: 5, n: 7, arc: 1.05, takt: 0.55, sp: 115, mind: 14, halt: 0.8, tempo: 0.7, fern: 1.3, heilt: 0.07, sek: 6, uhr: 0.055, benommen: 1.3 } }
   });
   A.boss.fenris = ['panzerbrecher:8', 'strahl_flamme_gewehr_streu:8'];   // eine Stufe unter der Mission: Mit 9 brächte der Verkauf je Sieg mehr als die Prämie
   A.boss.kronos = ['rail:8', 'blase_kanone_streu:9'];

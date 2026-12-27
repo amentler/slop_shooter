@@ -157,9 +157,10 @@
       ]
     }),
     /* 11: das Finale der alten Kampagne mit dem Lohn dieses Platzes (GELDKURVE.md), etwas weniger Schaden seit die Aegis schwächer ist (BALANCE.md 30).
-       Seit Kronos den stärksten Stoff besser aushält, hat er weniger Leben und trifft härter: Der Kampf bleibt unter 70 s, wird aber nicht leichter (BALANCE.md 33). */
+       Seit Kronos den stärksten Stoff besser aushält, hat er weniger Leben und trifft härter: Der Kampf bleibt unter 70 s, wird aber nicht leichter (BALANCE.md 33).
+       Seit er die Zeit zurückdreht, sind bossHp und bossDmg auf das Schiff abgestimmt, mit dem man hier ankommt: 60 bis 80 s, Treffer 1,5-mal so stark (BALANCE.md 42). */
     /* Cuckoos kennen kein Gelände: nur zwischen den Toren und Plattformen, mit Luft danach */
-    herzwerk: Object.assign({}, alt('herzwerk'), { ohneLinie: true, dmgMul: 23, wand: 0.6, bossHp: 0.7, bossDmg: 0.3, creditMul: 200, reward: 1080000, first: 160000,
+    herzwerk: Object.assign({}, alt('herzwerk'), { ohneLinie: true, dmgMul: 23, wand: 0.6, bossHp: 0.8, bossDmg: 0.45, creditMul: 200, reward: 1080000, first: 160000,
       stages: alt('herzwerk').stages.map(function (s, i) { return Object.assign({}, s, { waves: [
         [
           [1, 'zahnling', 4, 0.5, 's'], [6, 'koppler', 2, 1.4, 'v'], [11, 'cuckoo', 1, 0, 0.2], [11.5, 'cuckoo', 1, 0, 0.46], [15, 'bollwerk', 2, 0.8, 'v'], [19, 'zahnling', 4, 0.4, 'z'], [23, 'stachel', 5, 0.5, 'r'], [28, 'zahnling', 4, 0.35, 's'],

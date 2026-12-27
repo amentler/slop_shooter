@@ -37,8 +37,8 @@
     return key;
   }
   /* Zeichen der Wirkung um (x, y): push = Doppelwinkel voraus, stun = Blitzzacken, root und slow = Eiskristall, jam = Kreuz im Ring, short = zerbrochener Ring, hook = Widerhaken nach hinten */
-  function mark(c, kind, x, y, r, a, t) {
-    c.strokeStyle = EFFECT[kind]; c.lineWidth = 1.8; c.globalAlpha = 0.95; c.beginPath();
+  function mark(c, kind, x, y, r, a, t, zart) {
+    c.strokeStyle = EFFECT[kind]; c.lineWidth = 1.8; c.globalAlpha = 0.95 * (zart || 1); c.beginPath();
     if (kind === 'push') for (let i = 0; i < 2; i++) { const d = r + 3 + i * 4.5, q = 0.62; c.moveTo(x + Math.cos(a - q) * d, y + Math.sin(a - q) * d); c.lineTo(x + Math.cos(a) * (d + 3), y + Math.sin(a) * (d + 3)); c.lineTo(x + Math.cos(a + q) * d, y + Math.sin(a + q) * d); }
     else if (kind === 'stun') { const n = 14, s = Math.floor(t * 18); for (let i = 0; i <= n; i++) { const w = i / n * TAU, d = r + (i % 2 ? 7 : 2.5) + (i + s) % 3; c.lineTo(x + Math.cos(w) * d, y + Math.sin(w) * d); } }
     else if (kind === 'jam') { const d = r + 6; for (let i = 0; i < 4; i++) { const w = TAU / 8 + i * TAU / 4; c.moveTo(x + Math.cos(w) * (r + 1), y + Math.sin(w) * (r + 1)); c.lineTo(x + Math.cos(w) * (d + 3), y + Math.sin(w) * (d + 3)); c.moveTo(x + Math.cos(w + 0.35) * d, y + Math.sin(w + 0.35) * d); c.arc(x, y, d, w + 0.35, w + TAU / 4 - 0.35); } }
@@ -75,6 +75,8 @@
     c.globalAlpha = 1;
   };
 
+  /* Deckkraft der Ansagen: Ein Boss mit def.zart zeigt sie blasser (nur Kronos) */
+  const zartheit = function (e) { return e && e.def && e.def.zart || 1; };
   /* ---------- Strahlen und Linien ---------- */
   function line(c, b, w, off) { const ux = Math.cos(b.a), uy = Math.sin(b.a), ox = -uy * (off || 0), oy = ux * (off || 0); c.lineWidth = w; c.beginPath(); c.moveTo(b.x + ox, b.y + oy); c.lineTo(b.x + ux * b.len + ox, b.y + uy * b.len + oy); c.stroke(); }
   function zap(c, b, w, t, amp) {   // gezackter Lichtbogen
@@ -95,11 +97,11 @@
     c.globalCompositeOperation = 'source-over'; c.lineCap = 'butt';
     const k = Math.min(1, f.t / f.warn);
     if (k < 1) {
-      const last = k > SP.ARMS.lock;
-      c.strokeStyle = last ? '#ffffff' : FOE; c.globalAlpha = last ? 0.65 + 0.35 * Math.sin(t * 34) : 0.6; c.lineWidth = last ? 1.9 : 1.4;
+      const last = k > SP.ARMS.lock, z = zartheit(f.src);
+      c.strokeStyle = last ? '#ffffff' : FOE; c.globalAlpha = z * (last ? 0.65 + 0.35 * Math.sin(t * 34) : 0.6); c.lineWidth = last ? 1.9 : 1.4;
       if (!last) c.setLineDash([8, 7]); sektor(c, f, f.R, true); c.setLineDash([]);
-      c.strokeStyle = FOE; c.lineWidth = 5; c.globalAlpha = 0.16 + 0.12 * k; for (let i = 1; i <= 3; i++) sektor(c, f, f.R * k * i / 3.2, false);
-      if (f.hit) mark(c, effectOf(f.hit), f.x + Math.cos(f.a) * f.R * 0.6, f.y + Math.sin(f.a) * f.R * 0.6, 3, f.a, t);
+      c.strokeStyle = FOE; c.lineWidth = 5; c.globalAlpha = z * (0.16 + 0.12 * k); for (let i = 1; i <= 3; i++) sektor(c, f, f.R * k * i / 3.2, false);
+      if (f.hit) mark(c, effectOf(f.hit), f.x + Math.cos(f.a) * f.R * 0.6, f.y + Math.sin(f.a) * f.R * 0.6, 3, f.a, t, z);
       c.globalAlpha = 1; return;
     }
     const q = Math.max(0, 1 - f.out / 0.16);
@@ -118,16 +120,16 @@
       if (!on && b.stumm) continue;   // Mission mit ohneLinie: Das glühende Rohr sagt den Strahl an
       c.globalCompositeOperation = 'source-over'; c.lineCap = 'butt'; c.strokeStyle = b.color;
       if (!on) {   // Ankündigung: Bahn getönt, Randlinien laufen zusammen, zuletzt weiß blinkend
-        const last = k > SP.ARMS.lock;
-        if (b.style === 'arc') { c.globalAlpha = 0.25 + 0.4 * k; c.setLineDash([3, 9]); line(c, b, 1.6); c.setLineDash([]); }
-        else if (b.style === 'thread') { c.globalAlpha = 0.45 + 0.4 * k; c.setLineDash([6, 7]); c.lineDashOffset = -t * 20; line(c, b, 1.6); c.setLineDash([]); }
-        else if (b.half < 2) { c.globalAlpha = last ? 0.95 : 0.55; if (last) c.strokeStyle = '#ffffff'; else c.setLineDash([9, 7]); line(c, b, last ? 2 : 1.3); c.setLineDash([]); }
+        const last = k > SP.ARMS.lock, z = zartheit(b.src);
+        if (b.style === 'arc') { c.globalAlpha = z * (0.25 + 0.4 * k); c.setLineDash([3, 9]); line(c, b, 1.6); c.setLineDash([]); }
+        else if (b.style === 'thread') { c.globalAlpha = z * (0.45 + 0.4 * k); c.setLineDash([6, 7]); c.lineDashOffset = -t * 20; line(c, b, 1.6); c.setLineDash([]); }
+        else if (b.half < 2) { c.globalAlpha = z * (last ? 0.95 : 0.55); if (last) c.strokeStyle = '#ffffff'; else c.setLineDash([9, 7]); line(c, b, last ? 2 : 1.3); c.setLineDash([]); }
         else {
-          c.globalAlpha = 0.07 + 0.15 * k; line(c, b, b.half * 2);
-          c.globalAlpha = last ? 0.6 + 0.4 * Math.sin(t * 34) : 0.55; if (last) c.strokeStyle = '#ffffff';
+          c.globalAlpha = z * (0.07 + 0.15 * k); line(c, b, b.half * 2);
+          c.globalAlpha = z * (last ? 0.6 + 0.4 * Math.sin(t * 34) : 0.55); if (last) c.strokeStyle = '#ffffff';
           const w = b.half * (2 - k); line(c, b, 1.3, w); line(c, b, 1.3, -w);
         }
-        if (ef) for (let d = 26 + (t * 90) % 60; d < b.len && d < 900; d += 60) mark(c, ef, b.x + Math.cos(b.a) * d, b.y + Math.sin(b.a) * d, 1.5, b.a, t);   // Zeichen laufen die Bahn entlang
+        if (ef) for (let d = 26 + (t * 90) % 60; d < b.len && d < 900; d += 60) mark(c, ef, b.x + Math.cos(b.a) * d, b.y + Math.sin(b.a) * d, 1.5, b.a, t, z);   // Zeichen laufen die Bahn entlang
         c.globalAlpha = 1; continue;
       }
       if (b.rail) continue;   // Railgun: der Schuss selbst ist unsichtbar, es bleibt die Spur (S.rails)

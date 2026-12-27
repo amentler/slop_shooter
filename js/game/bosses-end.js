@@ -108,12 +108,22 @@
      2 Stillstand: Ringe mit gezeigter Lücke; beim Schlag bleiben alle Geschosse 1 s stehen.
      3 Weltenlauf: jeder zweite Schlag holt eine frühere Welt – Spiegel, Sonnensturm, Verfolger mit Biss.
      4 Pendel: je Schlag eine Geschosswand; ihre Gasse pendelt links, Mitte, rechts, Mitte, das Pendel zeigt hin.
-     5 Überlauf: der Takt wird schneller, Zeiger und Ring wechseln sich ab, das Herz liegt frei. */
-  const PENDEL = [0.22, 0.5, 0.78, 0.5], WELT = ['spiegel', 'sturm', 'meute'];
+     5 Überlauf: der Takt wird schneller, Zeiger und Ring wechseln sich ab, das Herz liegt frei.
+     Beim Wechsel in die Phasen def.ruecklauf.phasen dreht er die Zeit zurück: Er bricht jeden Angriff ab, auch Strahlen, Wellen und Sturm, und schießt
+     versetzte Fächer. Ist ein Teil davon am Schiff vorbei, wechselt die Phase: Seine Schüsse stehen kurz still (S.halt) und fliegen dann ihren Weg zurück
+     zu ihm, auch die eben unten hinausgeflogenen. Bis alle da sind, greift er sonst nicht an und der Takt ruht; er bleibt verwundbar.
+     Beim Halt klappt vor ihm die Sanduhr auf (Gegner sanduhr, e.von = Kronos), solange sie läuft, gewinnt er stetig Leben zurück. Zerbricht sie, ist beides vorbei:
+     Die Schüsse lösen sich auf, er ist kurz benommen. Eine Phase zurück fällt er nie, also dreht er die Zeit höchstens einmal je Phase zurück.
+     Wo die Schüsse vorher eine Bahn ließen, lassen sie sie auch rückwärts.
+     Je Schuss von ihm: b.her = { x, y, vor }: Mündung oder Knick an einem Spiegel, vor = der Knick davor. S.fern = eben hinausgeflogene [{ b, a: Sekunden seitdem }].
+     S.rueck = { e, st: 'vor' (Fächer) | 'halt' | 'los' (sie fliegen zurück) | 'benommen', t: Sekunden darin, n: Fächer bisher, bis: Ende,
+       uhr: Sanduhr, heil: was er insgesamt zurückgewinnt } oder null. */
+  const UHR = { y: 122, z: 1.25, schrift: 0.52 };   // Sanduhr: Abstand vor Kronos, Größe; Höhe der Ansagen, damit sie frei bleibt
+  const STUFEN = [0.8, 0.6, 0.4, 0.2], PENDEL = [0.22, 0.5, 0.78, 0.5], WELT = ['spiegel', 'sturm', 'meute'];
   function zeiger(e, dauer, seite) {   // ein Strahl aus der Mitte: Ansage am Startwinkel (Grundzeit 1,15 s), dann schwenkt er langsam zur Mitte
     const D = e.def, a0 = DOWN - seite * 0.46, rate = 0.165, sek = an(e, 1.15, 'voll'); e.za = a0;
     e.strahl = { t: 0, sek: sek, a: a0, seite: seite, rate: rate, dauer: dauer };
-    sys.beams(e, e.arms[0].w, function (b) { const a = a0 + seite * rate * Math.max(0, (b ? b.t : 0) - sek); e.za = a; return [e.x, e.y, a]; }, { n: 1, sweep: true, beam: { warn: sek, fire: dauer, half: D.strahl, dmg: 24, hit: { wk: 'kronosZeiger' } } });
+    sys.beams(e, e.arms[0].w, function (b) { const a = a0 + seite * rate * Math.max(0, (b ? b.t : 0) - sek); e.za = a; return [e.x, e.y, a]; }, { n: 1, sweep: true, beam: { warn: sek, fire: dauer, half: D.strahl, dmg: D.zeiger, hit: { wk: 'kronosZeiger' } } });
     mark(e, { color: '#ffd0da', warn: sek + dauer, at: function (b) { b.x = e.x; b.y = e.y; b.a = a0 + seite * rate * dauer; } });   // bis hierhin läuft er
   }
   function kreis(e, n, sp) {
@@ -121,15 +131,83 @@
     if (!e.ring.an) { e.ring.an = 1; for (let s = -1; s <= 1; s += 2) mark(e, { color: '#b8ffd8', warn: e.ring.sek, len: 320, x: e.x, y: e.y, a: e.ring.a + s * e.def.luecke / 2 * RAD, at: function (b) { b.x = e.x; b.y = e.y; } }); }
     e.ring.n = n; e.ring.sp = sp;
   }
+  const seiner = function (b) { return !!b.her && !b.dead; }, fremder = function (b) { return !b.her; };
+  function ausholen(e, S) {   // schwer getroffen: bricht alles ab, damit nur seine Fächer unterwegs sind
+    S.rueck = { e: e, st: 'vor', t: 0, n: 0, bis: 0 }; e.ring = e.wand = e.strahl = null; e.burst = 0; S.halt = 0; S.ebeams.length = S.efronts.length = 0;
+    if (e.sg) { e.sg.q.length = 0; e.sg.los = 0; }
+    S.ter.forEach(function (b) { if (b.kind === 'sturm' || b.kind === 'schild' || b.kind === 'biss' || b.kind === 'spur') b.dead = true; });
+    FX.ring(e.x, e.y, 120, '#ffffff', 0.4); S.shake = Math.max(S.shake, 5);
+  }
+  function umkehr(e, S) {   // die Zeit steht: Nur seine Schüsse bleiben
+    const K = e.def.ruecklauf, s = S.eb.filter(function (b) { return seiner(b) && b.x > 0 && b.x < W; });   // am Rand kommt nichts Unsichtbares herein
+    S.eb = S.eb.filter(fremder); Q.phase(e, STUFEN, 40, 20); S.eb = s;
+    const q = S.rueck, u = q.uhr = sys.spawnBrood('sanduhr', e.x, e.y + UHR.y); u.von = e; u.hp = u.maxhp = e.maxhp * K.uhr; u.z = UHR.z; u.r = u.R * UHR.z; u.mvx = u.mvy = 0; u.sand = 0; u.auf = 0;
+    q.st = 'halt'; q.t = 0; q.heil = cap(e.hpv[0] - e.hp, 0, e.maxhp * K.heilt); S.halt = K.halt; S.weltTempo = 0.001;
+    S.banner = { txt: 'TIME REWINDS', zwei: 'PHASE ' + e.phase, life: K.halt + 0.9, warn: true, y: UHR.schrift }; SP.audio.play('reflect', { k: 0.5 }); FX.ring(e.x, e.y, 320, '#ffffff', 0.6);
+  }
+  function kehre(b, tempo) { const dx = b.her.x - b.x, dy = b.her.y - b.y, l = Math.sqrt(dx * dx + dy * dy) || 1, v = Math.sqrt(b.vx * b.vx + b.vy * b.vy) * tempo; b.vx = dx / l * v; b.vy = dy / l * v; return l / v; }
+  function vorbei(S) { S.rueck = null; S.weltTempo = 1; S.fern.length = 0; }
+  function zerbrochen(e, S, q) {   // Sanduhr zerschossen: Die Zeit läuft wieder vorwärts
+    S.eb.forEach(function (b) { if (b.her) { b.dead = true; FX.pop(b.x, b.y, b.color); } }); S.fern.length = 0; S.halt = 0; S.weltTempo = 1; q.st = 'benommen'; q.t = 0;
+    FX.ring(q.uhr.x, q.uhr.y, 220, '#ffd98a', 0.6); FX.ring(q.uhr.x, q.uhr.y, 120, '#ffffff', 0.4); S.shake = Math.max(S.shake, 10); SP.audio.play('glas'); S.banner = { txt: 'REWIND BROKEN', life: 1.3, y: UHR.schrift };
+  }
+  function zurueck(e, S, m, dt) {
+    const q = S.rueck, K = e.def.ruecklauf, u = q.uhr; q.t += dt; m.t = Math.max(m.t, 1.6); e.nr = m.n;
+    if (q.st === 'benommen') { e.za = toward(e.za, DOWN + 0.25 * Math.sin(q.t * 14), 9 * dt); e.pa += (0.12 * Math.sin(q.t * 18) - e.pa) * Math.min(1, 5 * dt); if (q.t > K.benommen) vorbei(S); return; }
+    if (u) {
+      if (u.dead) { zerbrochen(e, S, q); e.za = sys.wrapA(e.za); return; }
+      u.x = e.x; u.y = e.y + UHR.y; u.auf = Math.min(1, u.auf + dt / 0.55);
+    }
+    if (q.st === 'vor') {
+      const x = e.x, y = e.y + 62 * Z; e.lade = 1;
+      if (q.n < K.salven && q.t >= q.n * K.takt) { const a = q.n ? q.a : q.a = cap(toP(x, y), DOWN - 0.4, DOWN + 0.4); sys.salvo(e.arms[1].w, x, y, a + (q.n % 2 ? 0.5 : 0) * K.arc / (K.n - 1), { n: K.n, arc: K.arc, sp: K.sp, r: 5.5 }); q.n++; }
+      if (q.n < K.salven) return;
+      let durch = S.fern.length, noch = 0; for (const b of S.eb) if (seiner(b)) { if (b.y > S.p.y + 10) durch++; else noch++; }
+      if (durch >= K.mind || !noch) umkehr(e, S);
+      return;
+    }
+    e.lade = Math.max(0, e.lade - 2 * dt);
+    if (q.st === 'halt') {
+      if (S.halt > 0) return;
+      q.st = 'los'; q.t = 0; S.weltTempo = -12; SP.audio.play('reflect', { k: 0.8 });
+      S.eb.forEach(function (b) { if (b.her) { q.bis = Math.max(q.bis, kehre(b, K.tempo)); b.rueck = true; b.prall = 1; } });
+      S.fern.forEach(function (f) { q.bis = Math.max(q.bis, f.a / K.tempo + kehre(f.b, K.tempo)); f.b.rueck = true; f.b.prall = 1; });
+    }
+    /* Zeiger, Zahnkranz und Pendel laufen rückwärts */
+    const h = Math.min(dt, Math.max(0, q.bis - q.t + dt)) / q.bis * q.heil; e.hp = Math.min(e.maxhp, e.hp + h); u.sand = Math.min(1, q.t / q.bis); if (S.ber) sys.mHeil(h);
+    e.za -= 7 * dt; e.zr -= 5 * dt; e.pa += (-0.5 * Math.sin(q.t * 6) - e.pa) * Math.min(1, 5 * dt);
+    for (let i = 0; i < S.fern.length; i++) { const f = S.fern[i]; if (q.t < f.a / K.tempo) continue; f.b.y = Math.min(f.b.y, V.H + 19); S.eb.push(f.b); S.fern.splice(i--, 1); }
+    if (q.t > q.bis + 0.2 && !S.fern.length) { u.dead = u.gone = true; FX.ring(u.x, u.y, 50, '#ffd98a', 0.3); e.za = sys.wrapA(e.za); e.zahl = 0; vorbei(S); }
+  }
+  /* Seine Schüsse: was unten hinausfliegt, bleibt def.ruecklauf.fern Sekunden gemerkt; auf dem Rückweg zählt die Mündung als Ziel. Endet der Kampf, endet auch der Rücklauf. */
+  const schuesse = G.huelle('updateEnemyShots', function (dt) {
+    schuesse(dt); const S = G.S, q = S.rueck, L = S.fern; if (!L) return;
+    if (q && q.e !== S.boss) { S.halt = 0; vorbei(S); return; }
+    if ((!q || q.st === 'vor') && !(S.halt > 0)) { const e = S.boss, bis = e && e.def.ruecklauf ? e.def.ruecklauf.fern : 0; for (let i = 0; i < L.length; i++) if ((L[i].a += dt) > bis) L.splice(i--, 1); }
+    for (const b of S.eb) {
+      if (!b.her) continue;
+      if (b.dead) { if (!b.rueck && b.y > V.H + 20) { b.dead = false; L.push({ b: Object.assign({}, b), a: 0 }); b.dead = true; } continue; }
+      if (!b.rueck || (b.her.x - b.x) * b.vx + (b.her.y - b.y) * b.vy > 0) continue;
+      if (b.her.vor) { b.her = b.her.vor; kehre(b, 1); } else { b.dead = true; FX.pop(b.x, b.y, b.color); }
+    }
+  });
   AI.kronos = function (e, dt) {
+    const n = G.S.eb.length, S = G.S; if (!S.fern) S.fern = [];
+    kronos(e, dt); if (!S.rueck || S.rueck.st === 'vor') for (let i = n; i < S.eb.length; i++) S.eb[i].her = { x: S.eb[i].x, y: S.eb[i].y, vor: null };
+  };
+  function kronos(e, dt) {
     const S = G.S, D = e.def, p = S.p;
-    Q.ready(e, function () { e.za = -DOWN; e.pa = 0; e.lade = 0; e.nr = -1; e.zahl = 0; e.ring = null; e.wand = null; e.strahl = null; e.volley = 0; });
+    Q.ready(e, function () { e.zr = 0; e.hpv = [e.hp]; e.hpT = 0; e.za = -DOWN; e.pa = 0; e.lade = 0; e.nr = -1; e.zahl = 0; e.ring = null; e.wand = null; e.strahl = null; e.volley = 0; });
     sys.setHits(e, [[0, 0, 50], [-30, 0, 36], [30, 0, 36], [0, 40, 34]]);
     let m = sys.takt(); if (!m) { const b = S.banner; G.TER.takt.start(); S.banner = b; m = sys.takt(); }
     if (Q.enter(e, dt, 50, 150)) { e.nr = m.n; return; }
     /* Der Takt schlägt um das schneller, was die Ansagen kürzer sind: Zeiger 1,15 s, Gasse und Ring 0,95 s Grundzeit */
     const an1 = an(e, 1.15, 'voll'), an2 = an(e, 0.95, 'voll'); if (e.phase < 5) m.per = ab(e, T.takt.per, e.phase === 1 ? 1.15 : 0.95, 'voll');
-    if (Q.phase(e, [0.8, 0.6, 0.4, 0.2], 40, 20)) { e.ring = e.wand = e.strahl = null; e.zahl = 0; e.lade = 0; S.halt = 0; m.t = Math.max(m.t, 1.6); e.nr = m.n; S.ter.forEach(function (b) { if (b.kind === 'spiegel' && !b.dead) FX.boom(b.x, b.y, '#c8f4ff', 1, 16, { extra: 8 }); if (b.kind === 'spiegel' || b.kind === 'spur') b.dead = true; }); }
+    if ((e.hpT += dt) >= 0.5) { e.hpT = 0; e.hpv.push(e.hp); if (e.hpv.length > D.ruecklauf.sek * 2) e.hpv.shift(); }   // sein Leben der letzten Sekunden
+    if (S.rueck) { flug(e, W / 2, 150, 70, dt); zurueck(e, S, m, dt); return; }
+    const soll = 1 + STUFEN.filter(function (f) { return e.hp / e.maxhp <= f; }).length;
+    if (soll > e.phase && D.ruecklauf.phasen.indexOf(soll) >= 0) { ausholen(e, S); return; }
+    if (soll > e.phase && Q.phase(e, STUFEN, 40, 20)) { e.ring = e.wand = e.strahl = null; e.zahl = 0; e.lade = 0; S.halt = 0; m.t = Math.max(m.t, 1.6); e.nr = m.n; S.ter.forEach(function (b) { if (b.kind === 'spiegel' && !b.dead) FX.boom(b.x, b.y, '#c8f4ff', 1, 16, { extra: 8 }); if (b.kind === 'spiegel' || b.kind === 'spur') b.dead = true; }); }
     const ph = e.phase, schlag = m.n !== e.nr; if (schlag) { e.nr = m.n; e.zahl++; FX.ring(e.x, e.y, 80, D.color, 0.35); }
     flug(e, W / 2 + Math.sin(e.w * 0.35) * 26, 150 + Math.sin(e.w * 0.8) * 5, 70, dt);
     e.t1 -= dt; e.t2 -= dt;
@@ -166,5 +244,5 @@
       if (!(S.halt > 0)) e.ring.t += dt; e.lade = Math.min(1, e.ring.t / e.ring.sek);
       if (e.ring.t >= e.ring.sek) { sys.salvo(e.arms[1].w, e.x, e.y, e.ring.a + Math.PI, { n: e.ring.n, arc: TAU - D.luecke * RAD, sp: e.ring.sp, r: 5.5 }); e.ring = null; }
     }
-  };
+  }
 })();
