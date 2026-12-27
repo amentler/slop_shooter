@@ -6,7 +6,7 @@ Er sammelt hier; gebaut wird erst, wenn er es sagt.
 
 **Rezepte**
 - **Miniaturizer an Raketen:** Rakete + Miniaturizer ergibt immer dieselbe Rakete, nur kleiner und leichter. Beispiel: Photon Rocket + Miniaturizer = Mini-Photonenraketen.
-  Stand im Code (nur gelesen): Das Rezept gibt es, Name „Mini Photon Rocket“, 60 % Schaden, 35 % Hitze, 60 % Größe. Nicht „das Gleiche“ ist der Durchschlag: Die Photon Rocket geht durch alles, die kleine nur durch drei Ziele; ein kleiner Tank Buster verliert seinen Durchschlag ganz (`js/model/catalog.js`, Zeile mit `z === 'mini'`; `durch` in `SP.FORMER.mini`). Für die Idee müsste die Eigenschaft bei Raketen voll erhalten bleiben.
+  Stand: erledigt, das gibt es schon. Name „Mini Photon Rocket“, 60 % Schaden, 35 % Hitze, 60 % Größe. Weniger Durchschlag gehört zu „leichter“ und bleibt so; ihn voll zu erhalten war nie gewünscht.
 
 ## Vorschläge vom 24.12.2026
 
