@@ -26,6 +26,7 @@
       drops: SP.ENDLOS_LAUF.drops[e.art] || null,   // eigener Takt der großen Drops (von null dichter); null = SP.DROP_EVERY
       sturm: sys.sturmNeu(o.L), grenzen: e.grenzen, brennt: e.brennt, bossCr: e.einnahme.abschluss, praemie: e.einnahme.praemie + (boss ? 0 : e.einnahme.abschluss),   // Abschlussanteil: beim Boss als seine Münzen, sonst mit der Prämie
       zulage: e.einnahme.zulage, muenzen: e.einnahme.muenzen,
+      bed: e.bed, scharf: e.scharf, feuer: e.feuer, tief: 1,   // Bedrohung, zielende Gegner, ihre Schussfolge; tief = tiefster Stand von Hülle + Schild
       kampf: 0, zuEnde: false, max: { gegner: 0, klein: 0, geschosse: 0, schwarm: 0, summe: 0, n: 0 } };
   };
   /* Sekunden bis zum nächsten großen Drop (combat.js, enemy-weapons.js), im Etappenflug nach seiner Art */
@@ -34,7 +35,7 @@
   sys.endlosBanner = function (L) {
     const txt = ('STAGE ' + L.endlos.nr + ' · ' + L.name).toUpperCase();
     const h = G.S.hilfe;
-    return { txt: txt, zwei: 'DANGER ' + String(Math.round(L.endlos.g * 10) / 10) + (h ? ' · REINFORCEMENT +' + Math.round(h * 100) + '%' : ''), life: 2.4, px: Math.min(24, Math.floor(580 / txt.length)) };
+    return { txt: txt, zwei: 'DANGER ' + String(Math.round(L.endlos.g * 10) / 10) + (L.endlos.bed ? ' · THREAT ' + L.endlos.bed : '') + (h ? ' · REINFORCEMENT +' + Math.round(h * 100) + '%' : ''), life: 2.4, px: Math.min(24, Math.floor(580 / txt.length)) };
   };
 
   /* ---------- Grenzen (3.5) ---------- */
@@ -51,6 +52,16 @@
   /* Zu viele Gegnergeschosse: normale Gegner verschieben ihren Schuss (Abschlussgegner nie). */
   sys.endlosDicht = function () { const S = G.S; return S.eb.length > S.endlos.grenzen.geschosse - RESERVE; };
 
+  /* ---------- Zielen (3.9) und Treffer (3.10) ---------- */
+  /* Neuer Gegner: Er zielt mit oder ohne Vorhalt (zielV; enemies.js), schießt bald zum ersten Mal und in der Folge der Bedrohung */
+  sys.endlosGegner = function (e) {
+    const E = G.S.endlos, Z = SP.ENDLOS.ziel; if (!E.scharf) return;
+    e.zielV = SP.rng() < Z.vorhalt ? 1 : 0; e.feuerT = 1 / E.feuer;
+    if (e.def.fire) e.fireT = SP.util.rand(Z.erst[0], Z.erst[1]) * e.def.fire.every;
+  };
+  /* Schutz nach einem Treffer: Läuft gerade der eines Treffers (kein anderer), liefert sie ihn: { d: stärkster Treffer darin, weg: bisher verloren, bis }. Ein stärkerer zählt dann mit dem Unterschied (hurt in combat.js). */
+  sys.endlosFolge = function () { const S = G.S, p = S.p, q = p.schlag; return S.endlos && S.endlos.scharf && q && !(p.touchT > 0) && S.t + p.inv <= q.bis + 0.03 ? q : null; };
+
   /* ---------- Boss der Etappe ---------- */
   /* Leben nach der Gefahr; seine Münzen sind der Abschlussanteil der Etappe (sonst ein fester Betrag seiner Mission). */
   sys.endlosBoss = function (e) {
@@ -66,6 +77,7 @@
     let n = 0, k = 0, l = 0;
     for (const e of S.enemies) { if (e.dead) continue; if (e.schwarm) l++; else if (klein(e)) k++; else if (zaehlt(e)) n++; }
     if (l > M.schwarm) M.schwarm = l;
+    if (!S.over) E.tief = Math.min(E.tief, (p.hull + p.shield) / (S.st.hull + S.maxShield));
     M.summe += S.eb.length; M.n++;
     sys.sturmSchritt(dt);
     if (n > M.gegner) M.gegner = n;
@@ -107,7 +119,7 @@
     /* Zulage: für die geschaffte Etappe ganz, sonst anteilig danach, wie weit man kam (SP.ENDLOS.zulage) */
     const Z = SP.ENDLOS.zulage, weit = win ? 1 : Z.niederlage * Math.min(1, Math.max(S.credits / Math.max(1, E.muenzen), S.t / Z.dauer));
     m.zulage = Math.round(E.zulage * weit / SP.COINS.round) * SP.COINS.round;
-    const r = win ? SP.act.endlosEtappe(Object.assign(m, { praemie: E.praemie, gef: E.g, funde: found.reduce(function (a, f) { return a + (f.pts ? 1 : f.n); }, 0), boss: E.boss, weg: SP.endlosWeg(S.L) }))
+    const r = win ? SP.act.endlosEtappe(Object.assign(m, { praemie: E.praemie, gef: E.g, funde: found.reduce(function (a, f) { return a + (f.pts ? 1 : f.n); }, 0), boss: E.boss, weg: SP.endlosWeg(S.L), tief: E.tief }))
       : SP.act.endlosNiederlage(m);
     S.paid = S.credits;
     if (leise) return;

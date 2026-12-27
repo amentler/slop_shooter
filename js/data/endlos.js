@@ -132,6 +132,7 @@
 
     /* ---------- Gewitter (3.7): ab Etappe ab wird es mit jeder Etappe voller, mit Sprüngen bei 10, 20 und 30 ----------
        Neben den Wellen des Plans fliegen Schwärme aus vielen schwachen Gegnern, auch während des Bosskampfs. Programm: js/game/sturm.js.
+       veteran = mit eigenem Schiff und abgeschlossener Kampagne (C = 10) gilt schon die Stufe so vieler Etappen weiter: Schwärme ab Etappe 1.
        stufen: ab = Etappe · n + je je weiterer Etappe = Gegner je Schwarm (höchstens nMax) · takt = Sekunden zwischen zwei Schwärmen · feld = so viele
        Schwarmgegner höchstens zugleich im Bild · elite = Anteil der Wellengegner, die Elite sind (Abstand mindestens eliteAbstand s) · rache = Anteil der
        Abgeschossenen, die racheZahl letzte, langsame Schüsse grob auf das Schiff abgeben (höchstens racheJe Abgeschossene je Sekunde, bis racheStreu daneben) · geschosse = Grenze der Gegnergeschosse · regeln = Zahl der Verschärfungen.
@@ -139,7 +140,7 @@
        typen = Zusammensetzung · leben = Anteil am Leben des Typs · groesse = Größe im Bild · ramm = Grundschaden eines Zusammenstoßes (nimmt nicht den ganzen Schild) ·
        lohn = Anteil der Münzen einer Etappe, der bei den Schwärmen liegt (stuecke Münzen); die Summe der Etappe bleibt gleich · luecke = freie Bahn in jeder Formation (px) */
     sturm: {
-      ab: 6, nMax: 34, eliteAbstand: 4, racheTempo: 95, racheSchaden: 4, racheStreu: 0.55,
+      ab: 6, veteran: 6, nMax: 34, eliteAbstand: 4, racheTempo: 95, racheSchaden: 4, racheStreu: 0.55,
       stufen: [
         { ab: 6, haerte: [0.95, 0.9], n: 5, je: 0.5, takt: 5, feld: 14, elite: 0.04, rache: 0, racheJe: 0, racheZahl: 0, geschosse: 90, regeln: 0 },
         { ab: 10, haerte: [0.85, 0.75], n: 13, je: 0.4, takt: 3.8, feld: 28, elite: 0.08, rache: 0.25, racheJe: 4, racheZahl: 1, geschosse: 100, regeln: 1 },
@@ -153,6 +154,23 @@
          glut = ab dieser Stufe brennen die Nachbarn nach · entladung = ab dieser Stufe zerreißt jeder so vielte Abschuss den ganzen Schwarm im Bild */
       knall: { ab: [3, 8, 16, 28, 45], radius: [44, 54, 64, 74, 86], glieder: [1, 2, 3, 4, 5], funken: [0, 1, 2, 3, 4], jeSek: [6, 9, 12, 16, 20],
         schaden: 0.2, boss: 0.002, glut: 3, entladung: { ab: 4, je: [45, 32], boss: 0.02 }, warten: 24 }
+    },
+    /* ---------- Bedrohung (3.8): richtet sich nach der Leistung, nicht nach der Ausrüstung. Programm: js/model/endlosplan.js, gebucht in js/model/endlos.js ----------
+       Sie steigt um eine Stufe, wenn eine Etappe beim ersten Versuch gelang und Hülle + Schild nie unter leicht fielen, bleibt nach einem knappen Sieg und sinkt mit jeder Niederlage um eine.
+       ab = erste Etappe je Art, nach der sie steigt (von null: der erste Sektor bleibt frei) · alt = Lauf aus einer Fassung ohne Bedrohung: eine Stufe je so vieler Etappen ohne Niederlage, höchstens max.
+       Je Stufe: leben, boss = Faktor auf das Leben (hoch Stufe), sonst [Zuwachs, Grenze]. Als Faktor 1 + Zuwachs × Stufe: geld (Credits) · schaden · mehr (Gegner je Welle in derselben Zeit) ·
+       schwarm (Gegner je Schwarm), dicht (Folge der Schwärme) · tempo · feuer (Schussfolge). kette = Anteil seines Lebens, den ein Kettenknall einem Schwarmgegner nimmt (ohne Bedrohung alles). Als Zahl dazu: gegner, feld, geschosse (Grenzen im Flug) · elite (Anteil), abstand (s zwischen zwei Elitegegnern) */
+    bedrohung: {
+      ab: { schiff: 1, neu: 6 }, leicht: 0.55, max: 99, alt: { je: 3, max: 10 },
+      leben: 1.4, boss: 1.06, kette: [-0.08, 0.3], geld: [0.1, 4], schaden: [0.08, 2.4], mehr: [0.15, 2.5], schwarm: [0.1, 1.8], dicht: [0.06, 1.6], tempo: [0.015, 1.2], feuer: [0.05, 1.6],
+      gegner: [1.5, 40], feld: [3, 64], geschosse: [5, 160], elite: [0.015, 0.35], abstand: [-0.25, 1.5]
+    },
+    /* Zielen (3.9): gilt mit eigenem Schiff immer, von null ab Bedrohung 1. zielt = Anteil der sonst senkrechten Schüsse, die aufs Schiff gehen, höchstens schraeg (Bogenmaß) neben der Senkrechten ·
+       vorhalt = Anteil der Gegner, die mit vollem Vorhalt schießen, die übrigen zielen dorthin, wo das Schiff ist · erst = erster Schuss nach diesem Anteil des Schussabstands ·
+       schwarm = so viel seltener schießen Schwarmgegner · rache = Streuung des ersten letzten Schusses, die weiteren fliegen im Fächer daneben · feuer = Typen, die sonst nie schießen */
+    ziel: {
+      zielt: 0.92, schraeg: 1.25, vorhalt: 0.5, erst: [0.15, 0.55], schwarm: 2, rache: 0.07,
+      feuer: { drone: { every: 3.4, type: 'aim', speed: 140, dmg: 8 }, spalter: { every: 2.8, type: 'aim', speed: 150, dmg: 11 } }
     },
     schwerpunkte: [],      // END-5: Beute-Schwerpunkte der Karten
 

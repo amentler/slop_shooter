@@ -229,25 +229,31 @@
   function fireAngle(w, mx, my) { return w.aim ? aimAngle(w, mx, my) : w.aimR ? snipeAngle(w, mx, my) : w.dirA; }
 
   /* Schaden am Schiff; src = Geschoss, Strahl oder Gegner, von dem er kommt (trägt ggf. hit: { push, stun, root }).
-     dx, dy = Trefferrichtung; ohne Angabe ergibt sie sich aus src (js/game/impact.js). */
+     dx, dy = Trefferrichtung; ohne Angabe ergibt sie sich aus src (js/game/impact.js). Liefert true, wenn er etwas kostete.
+     Endlosmodus: Ein stärkerer Treffer im kurzen Schutz nach einem anderen zählt mit dem Unterschied, zusammen nie mehr als der stärkste allein (sys.endlosFolge). */
   function hurt(d, src, dx, dy) {
     const S = G.S;
     const p = S.p; sys.durchgang(src);   // Strahl und Welle zeigen ihren Einschlag auch ohne Schaden (einschlag.js)
-    if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
+    if (S.test || p.dead || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
+    const folge = p.inv > 0 ? sys.endlosFolge() : null; if (p.inv > 0 && !folge) return;
     const aus = p.aus > 0, schutz = aus ? 0 : p.shield;   // im Totalausfall hält der Schild nichts ab
-    const mild = S.endlos && S.endlos.sturm ? S.endlos.sturm.z.haerte : null, grenze = SP.trefferGrenze(S.stufe, src) * (S.st.hull + (aus ? 0 : S.maxShield)) * (mild ? mild[1] : 1); d = Math.min(mild ? d * mild[0] : d, grenze);   // nie tödlich aus voller Gesundheit
-    p.sDelay = S.st.sDelay; p.inv = p.hitT = aus ? SP.AUSFALL.treffer : 0.35; p.flash = 0.25; FX.stop(0.03);
+    const mild = S.endlos && S.endlos.sturm ? S.endlos.sturm.z.haerte : null, voll = SP.trefferGrenze(S.stufe, src) * (S.st.hull + (aus ? 0 : S.maxShield)) * (mild ? mild[1] : 1); d = Math.min(mild ? d * mild[0] : d, voll);   // nie tödlich aus voller Gesundheit
+    if (folge && d <= folge.d) return;
+    const stark = d, grenze = folge ? Math.max(0, voll - folge.weg) : voll, vorher = p.hull + p.shield; if (folge) d -= folge.d;
+    p.sDelay = S.st.sDelay; if (!folge) p.inv = p.hitT = aus ? SP.AUSFALL.treffer : 0.35; p.flash = 0.25; FX.stop(0.03);
     SP.audio.play(schutz >= d ? 'shieldHit' : 'hullHit', { s: d / (S.st.hull + S.maxShield) });
     let a = 0;
     const E = sys.eigenSchild(src), vorbei = d * E.huelle; d -= vorbei;   // Railgun geht teils vorbei, Strahlen zehren stärker am Schild (schild.js)
     if (schutz > 0) { a = Math.min(schutz, d * E.schild); d -= a / E.schild; const zuviel = Math.max(0, a + d + vorbei - grenze), h = Math.min(d, zuviel); d -= h; a -= zuviel - h; p.shield -= a; }   // die Grenze gilt auch mit Schildfaktor
     treffer(src, a, d + vorbei, dx, dy);
+    if (S.endlos) p.schlag = { d: stark, weg: (folge ? folge.weg : 0) + vorher - p.hull - p.shield, bis: S.t + p.inv };
+    return true;
   }
   /* Bucht einen Treffer: a vom Schild (schon abgezogen), d von der Hülle, dann Wirkung oder Untergang. wer = Gegner eines Zusammenstoßes (rammen.js):
      Der hat schon den ganzen Schild gekostet, dazu kommen weder Betäubung noch Waffenausfall nach Schwere. */
   function treffer(src, a, d, dx, dy, wer) {
     const S = G.S, p = S.p; if (S.ber) sys.berichtTreffer(src || { wer: wer, def: true }, a, Math.min(p.hull, d));
-    p.hull -= d;
+    p.hull -= d; if (S.endlos && a + d >= 1) FX.text(p.x, p.y - 24, '\u2212' + Math.round(a + d), d > 0 ? '#ff7a7a' : '#8fdcff', true);   // was der Treffer gekostet hat: blau vom Schild, rot auch von der Hülle
     if (p.hull > 0) {
       const s = (a + d) / (S.st.hull + S.maxShield), T = p.wkRuhe;   // Schwere: was Schild und Hülle zusammen verloren
       sys.impact(src, dx, dy, wer ? undefined : s); sys.moment(s, p.wkRuhe > T ? src.hit.wk : null);

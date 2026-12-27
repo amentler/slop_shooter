@@ -27,7 +27,7 @@
       let vorher = -99;
       for (const q of S.queue) {
         const w = SP.rng();
-        if (w >= X.z.elite || q.t - vorher < Q.eliteAbstand || !SP.has(SP.ARMS.mount, q.type)) continue;
+        if (w >= X.z.elite || q.t - vorher < X.z.abstand || !SP.has(SP.ARMS.mount, q.type)) continue;
         q.elite = true; vorher = q.t; X.elite++;
       }
     });
@@ -45,7 +45,7 @@
     function (i, n) { const a = i * 2.4, r = 0.32 * Math.sqrt((i + 0.5) / n); return [0.5 + r * Math.cos(a), 2.5 + 7 * r * Math.sin(a)]; }                 // Pulk
   ];
   function leicht(e) {
-    e.schwarm = true; e.brood = true; e.r *= Q.groesse; e.R *= Q.groesse; e.z *= Q.groesse; e.hp = e.maxhp = e.hp * Q.leben;
+    e.schwarm = true; e.brood = true; e.r *= Q.groesse; e.R *= Q.groesse; e.z *= Q.groesse; e.hp = e.maxhp = e.hp * Q.leben; if (e.feuerT) { e.feuerT *= SP.ENDLOS.ziel.schwarm; e.fireT *= SP.ENDLOS.ziel.schwarm; }
     return e;
   }
   function imFeld() { let n = 0; for (const e of G.S.enemies) if (e.schwarm && !e.dead) n++; return n; }
@@ -95,16 +95,18 @@
     if (X.an.split && !e.brood && ++X.zerfall % X.an.split === 0 && !e.def.split && !sys.endlosVoll('scherbe')) for (let i = -1; i <= 1; i += 2) { const o = sys.spawnBrood('scherbe', e.x + 9 * i, e.y); o.vx = 105 * i; }
     /* letzter Schuss: langsam, auf das Schiff, nie aus der Nähe */
     if (X.z.rache && X.rache >= 1 && e.y > 8 && e.y < V.H * 0.5 && !S.p.dead && S.p.y - e.y > 160 && !sys.endlosDicht() && SP.rng() < X.z.rache) {
-      X.rache--; const a = sys.aimFrom(e.x, e.y) + rand(-Q.racheStreu, Q.racheStreu), z = X.z.racheZahl;
-      for (let i = 0; i < z; i++) sys.eShot(e.x, e.y, a + (i - (z - 1) / 2) * 0.42, Q.racheTempo, { dmg: Q.racheSchaden, r: 4, color: '#ff7ad9' });
+      const scharf = S.endlos.scharf, streu = scharf ? SP.ENDLOS.ziel.rache : Q.racheStreu, z = X.z.racheZahl; X.rache--; S.wer = e.def.name;
+      const a = sys.aimFrom(e.x, e.y) + rand(-streu, streu), seite = SP.rng() < 0.5 ? -1 : 1;
+      for (let i = 0; i < z; i++) sys.eShot(e.x, e.y, a + (scharf ? seite * (i % 2 ? 1 : -1) * (i + 1 >> 1) : i - (z - 1) / 2) * 0.42, Q.racheTempo, { dmg: Q.racheSchaden, r: 4, color: '#ff7ad9' });
     }
     const w = e.knallW || sys.woher || sys.mVon || null, st = e.knallS || stufeVon(w), glied = (e.glied || 0) + 1;
     if (!st || e.y < -e.r) return;
     if (glied <= N.glieder[st - 1]) platzt(e, st, glied, w);
     if (st >= N.entladung.ab && ++X.voll >= N.entladung.je[Math.min(N.entladung.je.length - 1, st - N.entladung.ab)]) { X.voll = 0; entladung(e, st, w); }
   };
+  const zerreisst = function (o) { const k = G.S.endlos.sturm.z.kette; return k < 1 ? o.maxhp * k : o.hp + 1; };   // Schaden eines Kettenknalls an einem Schwarmgegner: mit der Bedrohung überstehen sie erst einen, dann mehrere
   function treffen(o, q) {   // o vom Knall q getroffen
-    if (o.schwarm) { o.glied = q.glied; o.knallS = q.st; o.knallW = q.w; sys.damage(o, o.hp + 1, false, true); return; }
+    if (o.schwarm) { o.glied = q.glied; o.knallS = q.st; o.knallW = q.w; sys.damage(o, zerreisst(o), false, true); return; }
     if (q.dmg) sys.damage(o, q.dmg, false);
     if (q.st >= N.glut && !o.dead && q.w) { o.burn = Math.max(o.burn, q.w.dps ? q.w.dps * 0.1 : 0); o.burnT = 2; }
   }
@@ -120,7 +122,7 @@
       if (!n) break;
       if (o.dead || !o.schwarm || o.y < 0) continue;
       const dx = o.x - q.x, dy = o.y - q.y; if (dx * dx + dy * dy > 170 * 170) continue;
-      n--; sys.bogen(q.x, q.y, o.x, o.y, q.color, 0); o.glied = 9; o.knallS = q.st; o.knallW = q.w; sys.damage(o, o.hp + 1, false, true);
+      n--; sys.bogen(q.x, q.y, o.x, o.y, q.color, 0); o.glied = 9; o.knallS = q.st; o.knallW = q.w; sys.damage(o, zerreisst(o), false, true);
     }
     const b = S.boss;
     if (b && !b.dead && b.y > 0) { if (S.t >= (X.bogenT || 0)) { X.bogenT = S.t + 0.12; sys.bogen(q.x, q.y, b.x, b.y, q.color, 0); } sys.damage(b, b.maxhp * N.boss, false, true); }

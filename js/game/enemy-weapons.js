@@ -139,7 +139,7 @@
     if (steht) e.hold = S.t + 0.05;
     if (m.k < A.lock && !p.dead && !steht) m.a = turn(m.a, aim, 2.4 * dt);
     if (m.k < 1) return;
-    m.k = 0; m.t = A.every[m.kind] * SP.foe('takt', S.stufe) * rand(0.85, 1.15) * (e.elite ? A.elite.every : 1);
+    m.k = 0; m.t = A.every[m.kind] * SP.foe('takt', S.stufe) * rand(0.85, 1.15) * (e.elite ? A.elite.every : 1) * (e.feuerT || 1);
     if (m.kind === 'beam' || m.kind === 'front') return;   // der Strahl selbst läuft in S.ebeams
     m.o = {}; m.gap = 0.1; m.nt = 0;
     m.n = m.kind === 'flame' ? 9 : m.kind === 'charge' && m.w.salvo > 1 ? 4 : m.w.tg.kanone && m.w.count < 3 ? 3 : 1;

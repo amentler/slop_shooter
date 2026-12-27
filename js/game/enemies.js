@@ -26,19 +26,20 @@
   }
 
   /* ---------- Hilfen ---------- */
+  let zielV;   // Endlosmodus: Vorhalt des Gegners, der gerade handelt (e.zielV, js/game/endlos.js); sonst undefined, dann gilt die Mission
   function aimFrom(x, y) { return Math.atan2(G.S.p.y - y, G.S.p.x - x); }
   /* Zielwinkel mit Vorhalt für ein Geschoss des Tempos sp (vor den Tempofaktoren): SP.FOE.vorhalt. k = Anteil davon; fest: k gilt selbst, unabhängig von der Mission. */
   function leadFrom(x, y, sp, k, fest) {
-    const S = G.S, p = S.p, q = fest ? k : (S.test ? 0 : SP.foe('vorhalt', S.stufe)) * (k === undefined ? 1 : k);
+    const S = G.S, p = S.p, q = fest ? k : (zielV !== undefined ? zielV : S.test ? 0 : SP.foe('vorhalt', S.stufe)) * (k === undefined ? 1 : k);
     if (!q || !(sp > 0)) return aimFrom(x, y);
     const dx = p.x - x, dy = p.y - y, t = q * Math.min(SP.FOE.vorhaltMax, Math.sqrt(dx * dx + dy * dy) / (sp * SP.ENEMY_SHOT_SPEED * SP.foe('tempo', S.stufe)));
     return Math.atan2(Math.max(40, Math.min(V.H - V.bot, p.y + (p.avy || 0) * t)) - y, Math.max(10, Math.min(W - 10, p.x + (p.avx || 0) * t)) - x);
   }
   /* Schuss nach unten; in späteren Missionen geht ein Teil davon schräg auf das Schiff (SP.FOE.zielt). */
   function downAim(x, y, sp) {
-    const q = G.S.test ? 0 : SP.foe('zielt', G.S.stufe);
+    const Z = zielV !== undefined ? SP.ENDLOS.ziel : null, q = G.S.test ? 0 : Z ? Z.zielt : SP.foe('zielt', G.S.stufe), m = Z ? Z.schraeg : SP.FOE.schraeg;
     if (!q || G.S.p.y < y + 40 || SP.rng() >= q) return Math.PI / 2;
-    return Math.PI / 2 + Math.max(-SP.FOE.schraeg, Math.min(SP.FOE.schraeg, leadFrom(x, y, sp) - Math.PI / 2));
+    return Math.PI / 2 + Math.max(-m, Math.min(m, leadFrom(x, y, sp) - Math.PI / 2));
   }
   /* Umkehrung von eShot: Grundtempo, mit dem ein Geschoss wirklich v Einheiten je Sekunde fliegt (zwischen beiden Bereichen das nächste langsamere).
      Gerechnet wird mit dem ausgelieferten Tempofaktor; wird er im Lauf verstellt, ändern sich auch diese Geschosse. */
@@ -77,7 +78,7 @@
     const e = { type: type, def: d, x: x, y: y == null ? -30 : y, x0: x, hp: hp, maxhp: hp, r: d.r * K.foe, R: d.r, z: K.foe, hit: d.hit, t: 0,
       fireT: d.fire ? rand(0.4, 1) * d.fire.every : 0, burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false,
       ty: rand(90, 240), vx: SP.rng() < 0.5 ? 45 : -45, ang: Math.PI / 2, rot: 0 };
-    S.enemies.push(e);
+    S.enemies.push(e); if (S.endlos) sys.endlosGegner(e);
     return e;
   }
 
@@ -125,7 +126,7 @@
       }
       e.x += e.dir * d.speed * dt; e.y += 20 * dt;
       e.fireT -= dt;
-      if (e.fireT <= 0 && !e.arm && e.x > 20 && e.x < W - 20 && canFire(e)) { e.fireT = d.gun.every * SP.foe('takt', G.S.stufe); const v = d.gun.speed * lvlV(); eShot(e.x, e.y + 8, downAim(e.x, e.y, v), v, shotOf(d.gun)); }
+      if (e.fireT <= 0 && !e.arm && e.x > 20 && e.x < W - 20 && canFire(e)) { e.fireT = d.gun.every * SP.foe('takt', G.S.stufe) * (e.feuerT || 1); const v = d.gun.speed * lvlV(); eShot(e.x, e.y + 8, downAim(e.x, e.y, v), v, shotOf(d.gun)); }
     },
     /* Minenleger: pendelt abwärts und setzt Minen ab */
     layer: function (e, dt, d) {
@@ -285,7 +286,7 @@
     /* Gegner */
     for (const e of S.enemies) {
       if (e.dead) continue;
-      S.wer = e.def.name;   // Urheber für den Bericht (bericht.js)
+      S.wer = e.def.name; zielV = e.zielV;   // Urheber für den Bericht (bericht.js)
       const dt = sys.flow(e, real) * (e.hast || 1);   // Kälte und Festhalten: für den Gegner vergeht weniger oder keine Zeit; hast: Boss im Endlosmodus (endlos.js)
       const still = e.hold > S.t;     // Schütze mit eingerastetem Strahl: er bleibt stehen, damit der Strahl nicht wandert
       if (!still) e.t += dt;
@@ -319,7 +320,7 @@
         else if (d.fire && !S.test && !sys.blind(e) && e.y > 10 && e.y < V.H * 0.72 && !p.dead) {
           e.fireT -= dt;
           if (e.fireT <= 0 && !dicht()) {
-            e.fireT = d.fire.every * SP.foe('takt', S.stufe);
+            e.fireT = d.fire.every * SP.foe('takt', S.stufe) * (e.feuerT || 1);
             const v = d.fire.speed * lvlV();
             if (d.fire.type === 'down') eShot(e.x, e.y + e.r, downAim(e.x, e.y, v), v, shotOf(d.fire));
             else if (d.fire.type === 'aim') eShot(e.x, e.y + e.r, leadFrom(e.x, e.y, v), v, shotOf(d.fire, '#ff7ad9'));
@@ -350,7 +351,7 @@
         }
       }
     }
-    sys.rammMerken();
+    zielV = undefined; sys.rammMerken();
   }
   function updateEnemyShots(dt) {
     const S = G.S, p = S.p, real = dt;
