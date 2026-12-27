@@ -156,10 +156,10 @@
             [28, 'kamikaze', 7, 0.3, 's'], [32, 'panzer', 3, 0.5, 's'], [36, 'brutschiff', 2, 0.8, 'v'], [39, 'glutling', 4, 0.35, 'r'], [41, WYRMLING, 2, 1.4, 'v'], [45, 'glutling', 3, 0.3, 'z']] }
       ]
     }),
-    /* 11: das Finale der alten Kampagne mit dem Lohn dieses Platzes (GELDKURVE.md), etwas weniger Schaden seit die Aegis schwächer ist (BALANCE.md 30).
+    /* 10: das Finale der alten Kampagne, jetzt vor Echo, mit Lohn und Beute dieses Platzes (GELDKURVE.md), etwas weniger Schaden seit die Aegis schwächer ist (BALANCE.md 30).
        Seit Kronos den stärksten Stoff besser aushält, hat er weniger Leben und trifft härter: Der Kampf bleibt unter 70 s, wird aber nicht leichter (BALANCE.md 33). */
     /* Cuckoos kennen kein Gelände: nur zwischen den Toren und Plattformen, mit Luft danach */
-    herzwerk: Object.assign({}, alt('herzwerk'), { ohneLinie: true, dmgMul: 23, wand: 0.6, bossHp: 0.7, bossDmg: 0.3, creditMul: 200, reward: 1080000, first: 160000,
+    herzwerk: Object.assign({}, alt('herzwerk'), { ohneLinie: true, stufe: 9, kampf: 10, dmgMul: 23, wand: 0.6, bossHp: 0.7, bossDmg: 0.3, creditMul: 160, reward: 720000, first: 120000,
       stages: alt('herzwerk').stages.map(function (s, i) { return Object.assign({}, s, { waves: [
         [
           [1, 'zahnling', 4, 0.5, 's'], [6, 'koppler', 2, 1.4, 'v'], [11, 'cuckoo', 1, 0, 0.2], [11.5, 'cuckoo', 1, 0, 0.46], [15, 'bollwerk', 2, 0.8, 'v'], [19, 'zahnling', 4, 0.4, 'z'], [23, 'stachel', 5, 0.5, 'r'], [28, 'zahnling', 4, 0.35, 's'],

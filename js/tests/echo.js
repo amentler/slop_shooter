@@ -101,6 +101,13 @@
     SP.importSave(keep); SP.save.dev = true; const vor = SP.exportSave(); UI.actions.prStart('pr-echo'); S = G.S; if (S) G.dev().update(1 / 60); const richtig = !!S && !!S.echo && S.echo.et === 0; if (S) { sys.hud(); ok('E die Leiste nennt den Durchgang', /Pass 1 of 2/.test(document.getElementById('hud-echo').textContent)); G.stop(); }
     UI.show('menu'); ok('E die Probe startet und lässt den Spielstand unverändert', richtig && SP.exportSave() === vor);
     ok('E als Mission einhängbar: Prämie, Erstbonus, Welt und Boss liegen vor', L0.reward > 0 && L0.first > 0 && !!SP.WELTEN[L0.id] && !!SP.BOSSES[L0.boss]);
+
+    /* Finale der Kampagne: Der leise Schluss führt zum Rückblick und öffnet, was am Ende offen sein soll */
+    SP.resetSave(); const fi = SP.missionIdx('echo'); SP.LEVELS.slice(0, fi).forEach(function (l) { SP.save.completed[l.id] = true; }); SP.save.unlocked = fi + 1; const offenVor = SP.zusatzOffen('traeger'), fertigVor = SP.kampagneFertig();
+    sys.echoMerk(2); G.start(fi, 0); D = G.dev(); S = D.S; D.update(1 / 60); const kb = [S.stufe, S.beute]; let auf = 0; S.echo.lenk = function (S, b) { lenker(S, b); if (b.modus === 'flug' && b.t > 11) { const o = sys.echoKnoten(b, b.lauf); S.p.x = S.p.tx = o[0]; S.p.y = S.p.ty = o[1]; } S.p.hull = S.st.hull; S.p.dead = false; };
+    lauf(D, 200, function (S, b) { const e = S.boss; if (!e) return; if (b.kelch) auf += 1 / 60; if (b.kelch && auf > 2 && e.hp > 2) e.hp = 1; });
+    const rb = document.getElementById('abschluss'), da = !!rb && /^on/.test(rb.className) && /Campaign complete/.test(rb.textContent); if (da) UI.actions.abEnde('kampagne'); G.stop(); sys.echoMerk(0);
+    ok('E als letzte Mission: Kampfstärke 9, Beute 10; nach der Matriarchin kommt der Rückblick, die Kampagne ist geschafft und die Zusatzeinsätze sind offen ' + [kb.join('/'), da, offenVor, fertigVor, SP.kampagneFertig()].join(), SP.FINALE === 'echo' && fi === SP.LEVELS.length - 1 && kb.join() === '9,10' && da && !offenVor && !fertigVor && SP.kampagneFertig() && SP.zusatzOffen('traeger'));
     SP.importSave(keep); SP.saveReadonly = ro; UI.show('menu');
   });
 })();

@@ -1,7 +1,7 @@
 # Kampagne: elf Missionen, sechs davon Ausbau, fünf Konzept
 
-Stand 25.12.2026. Gebaut und **eingeschaltet** sind alle elf Missionen (`SP.KAMPAGNE.aktiv: 2` in `js/data/kampagne.js`); Zahlen in Abschnitt 4 sind Ziele, gemessen wird mit `?m=k2` (`tools/balance/kampagne2.js`). Vorgabe im Wortlaut: `SPIELDEFINITION.md`, Abschnitt 4. Alles hier ist [V].
-**Grundsatz:** Die Stärke steckt in einer **Stufe von 1 bis 10**, nicht mehr in der Missionsnummer. Mission 1 bis 9 haben die Stufe ihrer Nummer, Echo hat wie Mission 9 die Stufe 9, das Herzwerk die Stufe 10. Jede Stufe behält die erwartete Kampfkraft der heutigen Mission mit dieser Nummer. So bleibt das Austarierte brauchbar, und eine Mission mehr verschiebt keine Tabelle.
+Stand 27.12.2026. Gebaut und **eingeschaltet** sind alle elf Missionen (`SP.KAMPAGNE.aktiv: 2` in `js/data/kampagne.js`); Zahlen in Abschnitt 4 sind Ziele, gemessen wird mit `?m=k2` (`tools/balance/kampagne2.js`). Vorgabe im Wortlaut: `SPIELDEFINITION.md`, Abschnitt 4. Alles hier ist [V].
+**Grundsatz:** Die Stärke steckt in einer **Stufe von 1 bis 10**, nicht mehr in der Missionsnummer. Mission 1 bis 9 haben die Stufe ihrer Nummer. Bei den letzten beiden gehört die Beute zum Platz und die Stärke der Gegner zur Mission (`stufe` und `kampf`, `js/data/stufen.js`): Herzwerk Beute 9, Gegner 10; Echo Beute 10, Gegner 9. Jede Stufe behält die erwartete Kampfkraft der heutigen Mission mit dieser Nummer. So bleibt das Austarierte brauchbar, und eine Mission mehr verschiebt keine Tabelle.
 
 ## 1. Reihenfolge
 
@@ -16,10 +16,10 @@ Stand 25.12.2026. Gebaut und **eingeschaltet** sind alle elf Missionen (`SP.KAMP
 | 7 | Kernschmelze | Konzept | Dämmerungsgrenze | Janus | **Labyrinth, in dem jeder eigene Schuss den Reaktor aufheizt** | nur das Wichtige abschießen, dem Rest ausweichen | Zwillingsgestirn, Waffenkühler Stufe 4 | 4:00 |
 | 8 | Schlund | Ausbau 5 | Das Loch | Erebos | **Schilde** brechen | Waffen nach Eigenschaft wählen | Schwarze Sonne, Waffen bis Stufe 8, Geld für die Aegis | 4:30 |
 | 9 | Spiegelbild | Konzept | Polarlichtsee | Narziss | **Duell gegen das eigene Schiff** | die eigene Ausrüstung von der anderen Seite sehen | Kaleidoskop, ein Wingman in Gestalt des eigenen Schiffs | 3:30 |
-| 10 | Echo | Konzept | Im Leib | Matriarchin | **mit den eigenen früheren Durchgängen zusammenarbeiten** | den eigenen Flug planen | Glutbrut, ein zweites Exemplar der eigenen Hauptwaffe | 3:30 |
-| 11 | Herzwerk | Ausbau 6 | Weltenuhr | Kronos | **alles im Takt** | alles Gelernte zusammen | Stundenschlag, Waffen bis Stufe 10, Rückblick | 5:00 |
+| 10 | Herzwerk | Ausbau 6 | Weltenuhr | Kronos | **alles im Takt** | alles Gelernte zusammen | Stundenschlag, Waffen bis Stufe 8 | 5:00 |
+| 11 | Echo | Konzept | Im Leib | Matriarchin | **mit den eigenen früheren Durchgängen zusammenarbeiten** | den eigenen Flug planen | Glutbrut, ein zweites Exemplar der eigenen Hauptwaffe, Waffen bis Stufe 10, Rückblick | 3:30 |
 
-Zusammen 35,5 Minuten Flug ohne Niederlage. Mission 7, 9 und 10 folgen den Urteilen des Auftraggebers vom 24.12.2026 (`SPIELDEFINITION.md`, Abschnitt 4). Überzeugt ein Konzept als Probe nicht, rückt auf seinen Platz ein vorhandener Zusatzeinsatz (Abschnitt 3). Dass vor dem Finale zwei Konzepte aufeinander folgen, ist Absicht: erst gegen sich selbst, dann mit sich selbst, danach alles zusammen. Eine andere Reihenfolge wäre nicht besser.
+Zusammen 35,5 Minuten Flug ohne Niederlage. Mission 7, 9 und 11 folgen den Urteilen des Auftraggebers vom 24.12.2026 (`SPIELDEFINITION.md`, Abschnitt 4). Überzeugt ein Konzept als Probe nicht, rückt auf seinen Platz ein vorhandener Zusatzeinsatz (Abschnitt 3). Seit dem 27.12.2026 ist Echo das Finale und das Herzwerk Mission 10 (vorher andersherum): So hat es der Auftraggeber nach dem Spielen entschieden, Echo war für ihn das bessere letzte Level. Gegen sich selbst (9), alles Gelernte zusammen (10), am Ende mit sich selbst (11).
 
 ## 2. Die Missionen
 
@@ -37,7 +37,7 @@ Zusammen 35,5 Minuten Flug ohne Niederlage. Mission 7, 9 und 10 folgen den Urtei
 
 **8 Schlund.** Erst einzelne Schildträger, dann Gruppen, dann ein Wächter mit Schild. Laser brechen Schilde, Railguns gehen hindurch, alles andere braucht länger. *Boss:* Erebos trägt die Korona (fertig auf `erebos-schild`), die in Phase 2 und 4 zurückkehrt. Vorbereitet ist Nyx als Endgegner an seiner Stelle, das Wiedersehen nach Mission 6: ein Schalter, `schlundBoss: 'nyx'` in `js/data/kampagne.js`. Voreingestellt bleibt Erebos, bis der Auftraggeber entscheidet; mit Nyx gäbe es die Schwarze Sonne nur noch im Endlosmodus.
 
-**11 Herzwerk.** Bleibt weitgehend, wie es ist, und bleibt das stärkste Level. In Etappe 2 kehren statt Spiegel und Sonnensturm Verfolger, Mauer und Schließtor wieder, jede auf den Schlag. *Boss:* Kronos schlägt im selben Takt.
+**10 Herzwerk.** Bleibt weitgehend, wie es ist. In Etappe 2 kehren statt Spiegel und Sonnensturm Verfolger, Mauer und Schließtor wieder, jede auf den Schlag. *Boss:* Kronos schlägt im selben Takt.
 
 ### Mission 7: Kernschmelze
 
@@ -68,7 +68,7 @@ Vom Schleichflug unterscheidet sie sich klar: Dort ist gar nicht zu schießen di
 - **Fehler** kosten Treffer wie sonst. Nach einer Niederlage ist die Werkstatt offen: Umbauen ist hier die eigentliche Antwort.
 - **Warum es Spaß macht.** Man bekommt vorgeführt, was man gebaut hat, und überlistet sich selbst.
 
-### Mission 10: Echo
+### Mission 11: Echo, das Finale
 
 Im Leib eines riesigen Brutwesens, warm, dunkel und leuchtend. Es merkt sich jede Bewegung und spielt sie als Licht wieder ab. Im Spiegelbild kämpft man **gegen** eine Kopie seiner Ausrüstung; hier hilft einem, was man selbst gerade geflogen ist. Dort splittert am Ende Eis, hier öffnet sich etwas.
 
@@ -91,7 +91,7 @@ Im Leib eines riesigen Brutwesens, warm, dunkel und leuchtend. Es merkt sich jed
 | Vorhanden | Künftig |
 |---|---|
 | Trümmerfeld, Ionen-Nebel, Zitadelle, Minengürtel, Schlund, Herzwerk | die sechs Ausbaumissionen, mit derselben Kennung |
-| Schwarmträger, Spiegelmeer, Zwielicht, Treibjagd | unverändert als **Zusatzeinsätze** auf einer eigenen Tafel; für neue Spieler offen nach dem Herzwerk, dann mit Stärke und Beute der Stufe 10 |
+| Schwarmträger, Spiegelmeer, Zwielicht, Treibjagd | unverändert als **Zusatzeinsätze** auf einer eigenen Tafel; für neue Spieler offen nach dem Finale, dann mit Stärke und Beute der Stufe 10 |
 | Die zehn Welten | alle in der Kampagne |
 | Die zehn Bosse und ihre Waffen | alle in der Kampagne, jeder einmal; dazu wie bisher in Zusatzeinsätzen und im Endlosmodus |
 | Alle Gegnertypen | bleiben; Rohrgeschütze und Raketenwerfer tragen Mission 7, Ebenbilder 9, Hetzer 5, Brutschiffe 10, Zahnlinge 11; der Glutling bleibt im Zwielicht und im Endlosmodus |
@@ -147,7 +147,7 @@ So ist es gebaut und aktiv (`js/data/kampagne.js`, `js/model/kampagne.js`): Stat
 - **Nichts geht verloren.** Geld, Schiffe, Waffen, Geräte, Rezepte, Bosswaffen, Wingmen, Endlosläufe und Bestwerte werden nicht angefasst. Übersprungene Konzeptmissionen sind sofort offen, als „neu“ markiert und zahlen ihren Erstbonus. Vorgewählt ist die niedrigste offene, noch nicht geschaffte Mission.
 - **Laufender Einsatz.** Er geht unter seiner Kennung in derselben Etappe weiter. Umgebaute Missionen bekommen nie weniger Etappen als heute.
 - **Freischaltungen** (Endlosmodus und mittlere Schiffe ab 3, Vorrat des Händlers) zählen weiter alle geschafften Missionen, auch Zusatzeinsätze. Tabellen nach dieser Zahl (Vorrat des Händlers, Endlosmodus) enden bei zehn und gelten darüber weiter. Die Zahl kann durch die Umstellung nicht sinken.
-- **Ende.** Wer das Herzwerk geschafft hat, behält Haken, Rückblick, Abschluss und den schon gezahlten Erstbonus; das Echo erscheint bei ihm als neue, offene Mission. Heute verlangt die Prüfung alle Missionen der Liste. Künftig zählt nur das Herzwerk.
+- **Ende.** Wer das Herzwerk geschafft hat, behält Haken, Rückblick, Abschluss und den schon gezahlten Erstbonus; das Echo erscheint bei ihm als neue, offene Mission. Heute verlangt die Prüfung alle Missionen der Liste. Künftig zählt nur das Herzwerk. *(Seit dem 27.12.2026 zählt nur Echo, die letzte Mission der Liste.)*
 - **Kampagnenseite.** Elf Tafeln, Konzeptmissionen mit eigenem Zeichen. Das Raster hat heute 3 × 4 Felder und reicht genau: Das zwölfte führt nach dem Ende zu Zusatzeinsätzen und Rückblick, bei Umsteigern mit offenen Zusatzeinsätzen sofort. Vorher ist die Tafel des Finales zwei Felder breit.
 - **Endlosmodus.** Er behält die alten zehn Missionen in alter Reihenfolge als Vorrat und Maßstab, laufende Läufe behalten Stand und Gefahr. Welten können dort vor ihrer Mission auftauchen, Bosse kommen in neuen Läufen nur vor, wenn man ihnen schon begegnet ist.
 - **Szenarien.** 30, je drei zu jeder Mission außer der fünften: Dort fliegt man ein geliehenes Flugzeug, die eigene Ausrüstung zählt nicht. Sie heißen nach der Nummer ihrer Mission (`m7-passend` = Mission 7), die Ausrüstung kommt aus der Geldkurve. Urteile zu alten Szenarien gleicher Kennung gelten nicht weiter.

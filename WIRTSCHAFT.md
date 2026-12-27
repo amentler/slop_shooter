@@ -197,7 +197,7 @@ Acht Attribute voll: **1 148 800**. Ein Attribut-Drop (2 Punkte) ist damit 300 (
 
 Energie hat auf jedem Schiff eine elfte Stufe für 100 000. **Nur die Seraph** hat bei Hülle, Schild und Energie zwei weitere Stufen
 (`attrPlus` am Schiff, `SP.ATTR_EXTRA`): **250 000 und 500 000**, Wirkung je Stufe wie bisher (+8 % vom Grundwert). Alle sechs kosten 2 250 000.
-Zum Vergleich: Ein erster Sieg in Mission 10 bringt rund 1,5 Mio, in Mission 11 rund 2 Mio (`GELDKURVE.md`). Die Seraph kostet 1 700 000, das nächste
+Zum Vergleich: Ein erster Sieg in Mission 10 bringt rund 1,5 Mio, in Mission 11 rund 2 Mio (`GELDKURVE.md`; seit dem 27.12.2026 ist 10 das Herzwerk und 11 Echo, jede mit dem Lohn ihres Platzes: Prämie 720 000 und 1 300 000, Erstbonus 120 000 und 160 000). Die Seraph kostet 1 700 000, das nächste
 Schiff, die Juggernaut, 7 500 000: Ganz ausgebaut kommt die Seraph auf gut die Hälfte davon und bleibt dahinter zurück. Die zusätzlichen Stufen gibt
 es nur gegen Credits; Aufwertungen aus Beute füllen bis Stufe 10 (Energie 11), sonst wären die teuersten Stufen geschenkt. Beim Kauf eines neuen
 Schiffs zählen sie wie alle Stufen zur Hälfte mit.

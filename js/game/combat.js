@@ -93,7 +93,7 @@
     if (fest) { S.gotW = true; S.pickups.push({ type: 'weapon', w: fest, x: x, y: y, t: 0 }); return; }
     if (!plain && (!S.gotW || SP.rng() < SP.WEAPON_DROP.chance)) { // Waffen-Drop; der erste große Drop eines Flugs ist immer eine Waffe
       S.gotW = true;
-      S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.endlos ? S.endlos.dropZeile : SP.fundZeile(S.stufe)), x: x, y: y, t: 0 });
+      S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.endlos ? S.endlos.dropZeile : SP.fundZeile(S.beute)), x: x, y: y, t: 0 });
       return;
     }
     const k = pickKind(Object.keys(SP.PICKUPS).filter(function (k) { return k !== 'wing' || S.wings.length < SP.WING_MAX; }));

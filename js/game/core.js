@@ -126,13 +126,13 @@
   sys.auto = function () { return simulating || pilot; };   // Zeitraffer oder Simulations-Pilot: aufladende Waffen lösen selbst aus
 
   /* Frischer Zustand eines Flugs – für Missionen, Testgelände und den Schießstand der Werkstatt (range.js).
-     o: idx, stufe (Stärke 1 bis 10, js/data/stufen.js), L (Level), st (Schiffswerte), shipId, test, weapons, queue, stage, stages (Etappe ab 0 und ihre Zahl), sum,
+     o: idx, stufe (Stärke 1 bis 10, js/data/stufen.js), beute (Stufe der Funde, ohne: stufe), L (Level), st (Schiffswerte), shipId, test, weapons, queue, stage, stages (Etappe ab 0 und ihre Zahl), sum,
         endlos (Zustand einer Etappe des Endlosmodus, sonst null) */
   G.makeState = function (o) {
     const st = o.st;
     return {
       blasts: [],   // geplante Nachexplosionen der Superwaffen: { t, x, y, r, dmg, color, burn }
-      idx: o.idx, stufe: o.stufe, L: o.L, stage: o.stage || 0, stages: o.stages || 1, guard: null, sum: o.sum || null, st: st, ship: SP.SHIPS[o.shipId], shipId: o.shipId, halter: o.halter || o.shipId,   // halter: das eigene Schiff, das gefundene Attributpunkte bekommt (ein Leihflugzeug behält nichts)
+      idx: o.idx, stufe: o.stufe, beute: o.beute || o.stufe, L: o.L, stage: o.stage || 0, stages: o.stages || 1, guard: null, sum: o.sum || null, st: st, ship: SP.SHIPS[o.shipId], shipId: o.shipId, halter: o.halter || o.shipId,   // halter: das eigene Schiff, das gefundene Attributpunkte bekommt (ein Leihflugzeug behält nichts)
       test: o.test, endlos: o.endlos || null, weapons: o.weapons, extra: {}, loot: [], queue: o.queue, qi: 0, t: 0,
       enemies: [], pb: [], fronts: [], eb: [], ebeams: [], efronts: [], thin: 0, texts: [], beams: [],
       boss: null, bossSpawned: false, credits: 0, paid: 0, bankT: BANK_EVERY, found: {}, kills: 0,   // credits = im Flug eingesammelt, paid = davon schon gutgeschrieben (bank)
@@ -154,7 +154,7 @@
     const queue = plan ? SP.withRng(plan.endlos.seed, function () { return sys.buildQueue(L); }) : saat ? SP.withRng(saat, function () { return sys.buildQueue(L); }) : sys.buildQueue(L);   // Endlos: auch die Zufallsspalten der Wellen folgen dem Startwert des Plans
     gfx.quality.neu();
     resize();
-    S = G.S = G.makeState({ idx: idx, stufe: plan ? idx + 1 : L.stufe || SP.stufe(idx), L: L, st: st, shipId: schiff, halter: save.ship, test: test, queue: queue, stage: stage, stages: test || plan || sonder ? 1 : SP.stagesOf(SP.karte(idx)).length, sum: sum, endlos: plan ? sys.endlosFlug(el) : null,
+    S = G.S = G.makeState({ idx: idx, stufe: plan ? idx + 1 : L.kampf || L.stufe || SP.kampfStufe(idx), beute: plan ? 0 : L.stufe || SP.stufe(idx), L: L, st: st, shipId: schiff, halter: save.ship, test: test, queue: queue, stage: stage, stages: test || plan || sonder ? 1 : SP.stagesOf(SP.karte(idx)).length, sum: sum, endlos: plan ? sys.endlosFlug(el) : null,
       weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : sys.leer(L) ? [] : SP.mitLeihe(L, function () { return SP.shipLoadout(st); }) });
     if (saat) S.saat = saat;
     S.hilfe = hilfe;   // Verstärkung: Aufschlag auf Hülle, Schild und bis Mission 6 und im Endlosmodus Schaden (js/model/run.js)
