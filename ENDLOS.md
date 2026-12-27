@@ -57,7 +57,7 @@ Die Station hat keinen Zeitdruck. Wer sie nicht braucht, ist mit zwei Tipps weit
 
 | Fall | Folge |
 |---|---|
-| zerstört | zurück in die Station, Händler offen, dieselbe Etappe steht an. Eingesammelte Münzen und ein Anteil der Zulage (5.5) bleiben. Eine Wiederholung mehr. |
+| zerstört | zurück in die Station, Händler offen, dieselbe Etappe steht an, die Bedrohung sinkt um eine Stufe (3.8). Eingesammelte Münzen und ein Anteil der Zulage (5.5) bleiben. Eine Wiederholung mehr. |
 | „Lauf beenden" in Station oder Pause | Lauf endet, Auswertung, gleicher Ertrag; Rückfrage |
 | „Neuer Lauf" bei offenem Lauf | der alte endet und wird ausgewertet; Rückfrage |
 | „Unterbrechen" | Lauf ruht. Aus der Pause heraus beginnt die Etappe später neu. |
@@ -257,11 +257,11 @@ jeder Sektor nimmt die nächsten. Gebaut (`SP.ENDLOS.verschaerfungen`, eine Zeil
 
 | Größe | Grenze | Wirkung an der Grenze |
 |---|---|---|
-| lebende Gegner ohne Minen, Scherben und Schwarm | 24 | die Wellenuhr wartet, nichts entfällt |
-| Schwarmgegner (3.7) | 14 / 28 / 40 / 50 ab Etappe 6 / 10 / 20 / 30 | der nächste Schwarm wird kleiner oder fällt aus |
+| lebende Gegner ohne Minen, Scherben und Schwarm | 24, mit Bedrohung bis 32 | die Wellenuhr wartet, nichts entfällt |
+| Schwarmgegner (3.7) | 14 / 28 / 40 / 50 ab Etappe 6 / 10 / 20 / 30, mit Bedrohung bis 54 | der nächste Schwarm wird kleiner oder fällt aus |
 | Kettenknalle (3.7) | 6 bis 20 je Sekunde, 24 wartend | weitere Abschüsse platzen gewöhnlich |
 | Minen und Scherben | 14 | Leger und Brut setzen aus |
-| Gegnergeschosse | 90, ab Etappe 10 / 20 / 30: 100 / 120 / 140 | normale Gegner verschieben den Schuss, Abschlussgegner nie |
+| Gegnergeschosse | 90, ab Etappe 10 / 20 / 30: 100 / 120 / 140, mit Bedrohung bis 150 | normale Gegner verschieben den Schuss, Abschlussgegner nie |
 | gleichzeitige Angriffsarten | 3, mit Boss 2 | prüft der Generator |
 | freie Bahn | mindestens 70 px, Vorwarnung mindestens 0,55 s | wie `MISSIONEN.md` 3.2 |
 | Meteoriten | 10 | Abstand der Brocken wächst |
@@ -287,6 +287,7 @@ Bis Etappe 10 dauert ein Lauf rund 12 min reine Flugzeit, bis Etappe 30 mit Wied
 ### 3.7 Gewitter
 
 Vorgabe: Am Ende soll es „ein krasses Effektgewitter" werden. Ab Etappe 6 wird es mit jeder Etappe voller, mit deutlichen Sprüngen bei 10, 20 und 30. Etappe 1 bis 5 bleiben unberührt.
+**Kampagne abgeschlossen (C = 10), eigenes Schiff:** Es gilt schon die Stufe von sechs Etappen weiter (`veteran`): Schwärme ab Etappe 1, die Stufe von 10 / 20 / 30 ab Etappe 4 / 14 / 24. Die Verschärfungen bleiben bei ihren Etappen.
 Viele schwache Gegner, die in Mengen platzen, statt weniger zäher. Zahlen in `SP.ENDLOS.sturm`, Programm in `js/game/sturm.js`.
 
 | ab Etappe | Schwarm | alle | im Bild | Elite | letzte Schüsse | Verschärfungen |
@@ -328,6 +329,63 @@ Corsair, C = 3: 19 → 351 Abschüsse in Etappe 10, 15 → 490 in 20, höchstens
 
 Bildzeit (Edge ohne Grafikkarte, 378 × 654, 1500 Bilder, Mittel in ms; die Läufe schwanken um rund 3 ms): Etappe 5: 8 → 9, Etappe 10: 10 → 11, Etappe 20: 10 → 11, Etappe 30: 7 → 14. Die
 Partikelgrenze wurde nachher nie erreicht. Auf einem echten Handy ist es noch zu prüfen (9.4).
+
+### 3.8 Bedrohung
+
+Anlass (27.12.2026): Mit stark veredelter Ausrüstung starb in Etappe 22 jeder Gegner, bevor er schoss. Die Gefahr G wächst mit der Etappe, nicht mit dem Können. Die **Bedrohung** (`l.bed`, „Threat") gleicht das aus.
+Sie misst die Leistung, nie die Ausrüstung: Aufwerten macht jede Stufe leichter und bringt danach die nächste. Zahlen in `SP.ENDLOS.bedrohung`, Programm `SP.endlosBed` in `js/model/endlosplan.js`.
+
+| Ergebnis der Etappe | Bedrohung |
+|---|---|
+| beim ersten Versuch geschafft, Hülle + Schild nie unter 55 % | +1 |
+| knapp oder erst nach einer Niederlage geschafft | gleich |
+| Niederlage | −1, nie unter 0 |
+
+- **Von null** beginnt bei 0 und steigt frühestens nach Etappe 6. Bei 0 ist alles wie zuvor, auch das Zielen.
+- **Laufender Lauf ohne den Wert:** eine Stufe je drei Etappen seiner Serie, höchstens 10. Serie = Etappen / (Niederlagen + 1); 14 ohne Niederlage ergeben 4, 21 ergeben 7.
+- Gewürfelt wird die Etappe ohne die Bedrohung. Nach einer Niederlage kommt deshalb dieselbe Etappe, nur leichter.
+
+| je Stufe | Wirkung | Grenze |
+|---|---|---|
+| Leben der Gegner | ×1,4 | – |
+| Leben des Bosses | ×1,06, sonst würde er zum Schwamm. Kronos hat im Endlosmodus 65 % davon, weil Rücklauf und Heilung den Kampf verlängern | – |
+| Schaden | +8 % | ×2,4 |
+| Gegner je Welle in derselben Zeit (ohne Träger und Stützen) | +15 % | ×2,5 |
+| Gegner je Schwarm / Folge der Schwärme | +10 % / +6 % | ×1,8 / ×1,6 |
+| Tempo / Schussfolge | +1,5 % / +5 % | ×1,2 / ×1,6 |
+| Elite | +1,5 Prozentpunkte, Abstand −0,25 s | 35 %, 1,5 s |
+| Kettenknall nimmt einem Schwarmgegner | ab Stufe 1 nur noch 92 % seines Lebens, je Stufe 8 Punkte weniger | 30 % |
+| Credits | +10 % | ×4 |
+
+**Zu sehen:** Station „Threat 7 more and tougher enemies · +70% credits", nach dem Flug, warum sie stieg, blieb oder sank; Ansage, Kopfzeile und Pause nennen sie ab Stufe 1. Bestwert `bed` je Art.
+Dev: `?endlos=schiff:22:5:sim&bed=7`.
+
+### 3.9 Zielen
+
+Gilt mit eigenem Schiff immer, von null ab Bedrohung 1 (`endlos.scharf`). Zahlen in `SP.ENDLOS.ziel`.
+
+- 92 % der sonst senkrechten Schüsse gehen aufs Schiff. Die Hälfte der Gegner hält voll vor, die andere zielt dorthin, wo es ist: Wer steht, wird getroffen; wer ausweicht, muss die Richtung wechseln. Flächenmuster bleiben.
+- Drohnen und Splitter schießen, die übrigen Typen ohne Schuss (Kamikaze, Stinger, Coupler, Leger, Träger) bleiben, wie sie sind.
+- Der erste Schuss kommt nach 15 bis 55 % des Schussabstands, sonst sterben die Gegner vorher. Schwarmgegner schießen halb so oft.
+- Letzter Schuss (3.7): Der erste geht genau aufs Schiff, die weiteren im Fächer daneben. Vorher ging ein Paar links und rechts vorbei.
+
+### 3.10 Treffer
+
+- Nach einem Treffer schützt das Schiff 0,35 s. Trifft darin ein **stärkerer**, zählt der Unterschied. Zusammen kosten sie nie mehr als der stärkste allein, die Obergrenze je Treffer bleibt, der Schutz wird nicht länger. Schwächere verpuffen, Fähigkeiten und Berührungsschutz halten alles ab. Gilt wie 3.9.
+- Jeder Treffer, der etwas kostet, zeigt im Endlosmodus seine Zahl am Schiff: blau vom Schild, rot auch von der Hülle.
+
+**Gemessen am 27.12.2026** (Juggernaut mit stark veredelter Ausrüstung, Pilot 2, sterblich, ab Etappe 22 mit Bedrohung 7; vorher ein Startwert mit 5 Etappen, nachher drei mit je 5):
+
+| | vorher | nachher |
+|---|---|---|
+| tiefster Stand von Hülle + Schild je Etappe | 82 bis 94 % | 75, 60, zerstört, 35, 65 · 60, 54, 25, 87, 27 · 81, 44, 54, 67, 16 % |
+| Niederlagen | 0 von 5 | 1 von 15, im zweiten Versuch geschafft; ab Etappe 27 mit Bedrohung 9 bis 10: 2 von 4 Flügen |
+| Gegner zugleich im Bild, Mittel / höchstens | 0,4 bis 1,5 / 5 bis 10 | 9 bis 40 / 50 bis 87 |
+| Zeit im Bild, gewöhnliche Gegner (Mittel) | 0,2 bis 0,9 s | 0,9 bis 4 s |
+| Bosskampf | 28 s | 29 bis 39 s, Kronos 40 s |
+| stehendes Schiff: erster Treffer / danach alle | 20 s / 6 bis 8 s | 4 bis 5 s / 0,8 s |
+
+Bildzeit (Edge ohne Grafikkarte, 378 × 676, 1200 Bilder, unverwundbar, Etappe 24): 18 ms ohne Bedrohung → 25 ms bei Stufe 9 mit 66 Gegnern im Bild, davon 2 ms Rechnung. Das liegt über dem Ziel aus 3.5; auf einem echten Handy ist es noch zu prüfen.
 
 ---
 
@@ -469,13 +527,14 @@ endlos: {
   v: 1,
   best: { schiff: { et, gef, pkt, t, n, schiff, slots,
                     ziel: { 10: { t, w }, 20: … },   // kürzeste Flugzeit und wenigste Wiederholungen bis dorthin
-                    rein, trotz }, neu: { … } },     // weiteste Etappe ohne Niederlage; meiste Niederlagen an einer dann geschafften
+                    bed, rein, trotz }, neu: { … } },     // weiteste Etappe ohne Niederlage; meiste Niederlagen an einer dann geschafften
   meil: { schiff: 0, neu: 0 },          // höchster schon bezahlter Meilenstein
   lauf: { schiff: null, neu: {          // null = kein offener Lauf
     id, seed, c, nr,                    // nr = nächste Etappe
     wahl: null,                         // 0 | 1 = gewählte Karte
     weg: [ … ],                         // letzte Wahlen für 2.5, höchstens 8 Einträge
     paid: 0, tf: 0,                     // aus dieser Etappe schon gutgeschriebene Münzen, Flugzeit des laufenden Versuchs
+    bed: 0,                             // Bedrohung (3.8); fehlt sie, folgt sie der Serie des Laufs
     hier: 0, teil: true, pod: 1650,     // Niederlagen an der anstehenden Etappe; nur bei alten Läufen: ohne Bestzeiten, Gutschrift der Kapsel
     zu: false,                          // true = beendet, Andenken noch offen
     sum: { cr, kills, pkt, t, tode, zul, bosse, funde … },
@@ -544,7 +603,7 @@ Entworfen für 390 × 844, alles Wichtige in der unteren Hälfte, Knöpfe mindes
 - **Nach einer Niederlage:** dieselbe Station: Schiff, Ausbau und Credits sind sicher, dazu was dieser Versuch brachte und für wie viele Veredelungen es reicht. Der große Knopf heißt „Noch einmal: Etappe 7".
 - **An Etappe 10, 20, 30 …:** Karte mit Flugzeit und Wiederholungen neben dem eigenen Besten (1.5).
 - **Mit eigenem Schiff** steht im Kopf unter den Credits die Veredelungskasse, sobald etwas darin ist.
-- **Im Flug:** oben klein „Etappe 7 · Gefahr 3". Sonst unverändert.
+- **Im Flug:** oben klein „Etappe 7 · Gefahr 3", ab Bedrohung 1 auch sie. Sonst unverändert.
 - **Pause:** Weiter · Unterbrechen · Lauf beenden (Rückfrage).
 - **PC und Tablet:** dieselben Blöcke, bei der Wahl der Art und auf der Station nebeneinander, höchstens 720 px breit.
 

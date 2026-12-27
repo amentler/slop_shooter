@@ -39,8 +39,9 @@
     },
     zwischengegner: [],   // END-6: { id, ab: G, … }
     /* vor: ein Boss kommt frühestens, wenn G ≥ seine Mission − vor · hast: so viel schneller läuft seine Uhr (Bewegung, Ankündigung, Abstand der Angriffe;
-       seine Geschosse fliegen wie sonst). Der Kampf ist kürzer als in der Kampagne (Ziel 30–45 s, 2.2), dafür dichter (BALANCE.md 34). */
-    boss: { vor: 2, hast: 1.2 },
+       seine Geschosse fliegen wie sonst). Der Kampf ist kürzer als in der Kampagne (Ziel 30–45 s, 2.2), dafür dichter (BALANCE.md 34).
+       leben: Faktor auf sein Leben, wenn seine Fähigkeiten den Kampf verlängern (Kronos dreht die Zeit zurück und heilt sich dabei) */
+    boss: { vor: 2, hast: 1.2, leben: { kronos: 0.65 } },
 
     /* ---------- Bauplan einer Etappe (2.3) ----------
        Abschnitt: von–bis in Sekunden, druck = Faktor auf das Budget (0 = Pause, keine Wellen), zieht = woher die Wellen kommen:
@@ -163,7 +164,7 @@
     bedrohung: {
       ab: { schiff: 1, neu: 6 }, leicht: 0.55, max: 99, alt: { je: 3, max: 10 },
       leben: 1.4, boss: 1.06, kette: [-0.08, 0.3], geld: [0.1, 4], schaden: [0.08, 2.4], mehr: [0.15, 2.5], schwarm: [0.1, 1.8], dicht: [0.06, 1.6], tempo: [0.015, 1.2], feuer: [0.05, 1.6],
-      gegner: [1.5, 40], feld: [3, 64], geschosse: [5, 160], elite: [0.015, 0.35], abstand: [-0.25, 1.5]
+      gegner: [1.5, 32], feld: [2, 54], geschosse: [5, 150], elite: [0.015, 0.35], abstand: [-0.25, 1.5]
     },
     /* Zielen (3.9): gilt mit eigenem Schiff immer, von null ab Bedrohung 1. zielt = Anteil der sonst senkrechten Schüsse, die aufs Schiff gehen, höchstens schraeg (Bogenmaß) neben der Senkrechten ·
        vorhalt = Anteil der Gegner, die mit vollem Vorhalt schießen, die übrigen zielen dorthin, wo das Schiff ist · erst = erster Schuss nach diesem Anteil des Schussabstands ·

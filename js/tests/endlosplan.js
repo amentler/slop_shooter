@@ -114,7 +114,7 @@
     /* Einnahmen (5.1) */
     const wG = lauf.art === 'schiff' && c < 10 ? Math.min(e.g0, c + 1) : e.g0, soll = (lauf.art === 'schiff' ? 0.3 : 0.6) * 20000 * Math.pow(1.65, Math.min(10, wG) - 1) * (1 + 0.25 * Math.max(0, wG - 10)) * ANTEIL[platz] * (karte ? 1.3 : 1);
     const summe = W.reduce(function (a, w) { return a + w[2] * SP.ENEMY_MORE * SP.ENEMIES[w[1]].credits; }, 0), muenz = soll * (platz === 4 ? 0.45 : 0.6);
-    if (Math.abs(e.einnahme.gesamt - soll) > 3 || Math.abs(L.creditMul * summe * 0.9 / (muenz - e.einnahme.schwarm) - 1) > 0.01 || (e.einnahme.schwarm > 0) !== (nr > 5 || art === 'schiff' && c >= SP.STUFE_MAX) || Math.abs(L.reward - soll * 0.25) > 3 || !(e.einnahme.zulage >= 0)) no('Einnahme');
+    if (Math.abs(e.einnahme.gesamt - soll) > 3 || Math.abs(L.creditMul * summe * 0.9 / (muenz - e.einnahme.schwarm) - 1) > 0.01 || (e.einnahme.schwarm > 0) !== (nr > 5 || lauf.art === 'schiff' && c >= SP.STUFE_MAX) || Math.abs(L.reward - soll * 0.25) > 3 || !(e.einnahme.zulage >= 0)) no('Einnahme');
     return f;
   }
 

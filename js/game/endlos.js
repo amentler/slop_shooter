@@ -66,7 +66,7 @@
   /* Leben nach der Gefahr; seine Münzen sind der Abschlussanteil der Etappe (sonst ein fester Betrag seiner Mission). */
   sys.endlosBoss = function (e) {
     const E = G.S.endlos;
-    if (E.bossHp > 0) e.hp = e.maxhp = Math.round(E.bossHp * (e.def.mitSchild || 1));   // sein Schild kommt dazu
+    if (E.bossHp > 0) e.hp = e.maxhp = Math.round(E.bossHp * (e.def.mitSchild || 1) * (SP.ENDLOS.boss.leben[e.type] || 1));   // sein Schild kommt dazu; leben: seine Heilung und Pausen
     e.def = Object.assign({}, e.def, { credits: E.bossCr });
     e.hast = SP.ENDLOS.boss.hast;   // seine Uhr läuft schneller: dichtere Angriffe im kürzeren Kampf (enemies.js)
   };

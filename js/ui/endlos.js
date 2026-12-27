@@ -39,7 +39,7 @@
     return 'Danger <b>' + gef(g) + '</b> ' + h + '</span>';
   }
   /* Bedrohung (ENDLOS.md 3.8): Stufe, was sie bedeutet und was sie einbringt; nach einem Flug, warum sie sich geändert hat */
-  function bedrohung(e) { return e.bed ? '<p class="el-bed"><b>Threat ' + e.bed + '</b> more, tougher and faster enemies · <span class="ok">+' + Math.round((e.geld - 1) * 100) + '% credits</span></p>' : ''; }
+  function bedrohung(e) { return e.bed ? '<p class="el-bed"><b>Threat ' + e.bed + '</b> more and tougher enemies · <span class="ok">+' + Math.round((e.geld - 1) * 100) + '% credits</span></p>' : ''; }
   function bedWarum(b, art, nr) {
     if (!b || (b[1] === b[0] && (!b[0] && nr <= SP.ENDLOS.bedrohung.ab[art]))) return '';
     return '<p class="el-warum"><b>Threat ' + (b[1] > b[0] ? 'rises to ' + b[1] + '</b>: that was too easy for you.' : b[1] < b[0] ? 'falls to ' + b[1] + '</b> after this defeat.' : 'stays at ' + b[1] + '</b>: that was a real fight.') + '</p>';
