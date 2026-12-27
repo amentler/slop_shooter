@@ -1,5 +1,6 @@
 /* Echo zeichnen (Regeln: js/game/echo.js): Nervenknoten, frühere Durchgänge als Lichtschiffe, Zurückspulen, Öffnen und Schluss. Ändert nichts am Spielzustand.
-   Freie Knoten sind pfirsichfarben, tragen den Umriss des eigenen Schiffs und blinken: hier fehlt noch jemand. Von einem Echo gehaltene sind türkis und tragen seine Nummer. */
+   Freie Knoten sind pfirsichfarben, tragen den Umriss des eigenen Schiffs und blinken: hier fehlt noch jemand. Von einem Echo gehaltene sind türkis und tragen seine Nummer.
+   Der weiße Ring im freien Knoten ist die schon gesammelte Zeit; er bleibt über Durchgänge und Wiederholungen stehen. */
 (function () {
   'use strict';
   const SP = window.SP, gfx = SP.gfx, art = gfx.art, V = gfx.view, W = V.W, Q = SP.ECHO, TAU = Math.PI * 2, KS = SP.SIZE.ship, FREI = '#ffd3bf', LICHT = Q.farbe;
@@ -21,7 +22,7 @@
     c.strokeStyle = col; c.globalAlpha = held ? 0.7 : 0.25 + 0.45 * blink * (vor > 0 || zeigt ? 1 : 0.5); c.lineWidth = 1.8; c.beginPath(); for (let k = 0; k <= 40; k++) { const a = k / 40 * TAU, q = r + 2.2 * Math.sin(a * 7 + t * 1.6 + i * 2); if (k) c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); else c.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.stroke();
     c.globalAlpha = 0.5; c.lineWidth = 1.2; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU + 0.1 * Math.sin(t + k), l = 5 + 3 * Math.sin(t * 2 + k * 2); c.beginPath(); c.moveTo(x + Math.cos(a) * (r + 3), y + Math.sin(a) * (r + 3)); c.lineTo(x + Math.cos(a + 0.08) * (r + 3 + l), y + Math.sin(a + 0.08) * (r + 3 + l)); c.stroke(); }
     if (vor > 0) { c.globalAlpha = offen ? 1 : 0.85; c.lineWidth = offen ? 6 : 4.5; bogen(c, x, y, r - 6, offen ? cap((b.E.auf[1] - b.t) / (b.E.auf[1] - A), 0, 1) : vor); }
-    if (offen && halt > 0) { c.globalAlpha = 1; c.strokeStyle = '#ffffff'; c.lineWidth = 5; bogen(c, x, y, r - 15, cap(halt, 0, 1)); }
+    if (halt > 0 && !held) { c.strokeStyle = '#ffffff'; c.lineWidth = offen ? 5 : 4; c.globalAlpha = 0.2; bogen(c, x, y, r - 15, 1); c.globalAlpha = offen ? 1 : 0.7; bogen(c, x, y, r - 15, cap(halt, 0, 1)); }
     if (held) { c.globalAlpha = 0.9; c.fillStyle = '#e6fffb'; c.font = '800 34px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(h + 1), x, y + 2); c.textBaseline = 'alphabetic'; }
     else { const eigen = !S.p.dead && (S.p.x - x) * (S.p.x - x) + (S.p.y - y) * (S.p.y - y) < r * r; c.globalAlpha = (eigen ? 0.12 : 0.6) * blink; c.strokeStyle = FREI; c.lineWidth = 1.8; c.setLineDash([5, 4]); schiff(c, x, y, KS * 1.15); c.stroke(); c.setLineDash([]); }
   }

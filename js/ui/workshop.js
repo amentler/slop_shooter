@@ -518,10 +518,10 @@
     },
     /* „Veredeln +n": gemeint ist dasselbe Exemplar wie bei raiseW */
     veredelW: function (arg) {
-      const x = H.vTeil(arg), k = x.arg, hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.veredelWaffe(k, hit ? selSlot : undefined, x.n);
+      const x = H.vTeil(arg), k = x.arg, hit = selSlot >= 0 && SP.save.slots[selSlot] === k, ab = x.n < 0, r = SP.act[ab ? 'entedelWaffe' : 'veredelWaffe'](k, hit ? selSlot : undefined, ab ? -x.n : x.n);
       if (!r.ok) { toast(r.why === 'credits' ? 'Not enough credits' : r.why === 'closed' ? 'Trader reopens after the stage' : r.why === 'aus' ? 'Refining only works during a run' : 'That isn\'t possible right now'); SP.audio.play('error'); return; }
       sel = 'w|' + r.key; selSlot = hit ? selSlot : -1;
-      SP.audio.play('merge'); UI.render();
+      SP.audio.play(ab ? 'remove' : 'merge'); UI.render();
     },
     split: function (k) { const r = SP.act.split(k); if (r.ok) { sel = 'w|' + r.key; SP.audio.play('split'); } },
     unfuse: function (k) { if (SP.act.unfuse(k).ok) { sel = null; SP.audio.play('split'); } },

@@ -8,7 +8,7 @@
      Später können Schiffe sich auch durch ihre Basisgeräte unterscheiden.
      klein = { Geräteart: Anteil }: kleine Fassung, ein Gerät wirkt darin nur zu diesem Anteil (SP.fitScale).
      attrMax = Obergrenze jedes Attributs in Stufen (Abfrage: SP.attrMax; ohne Feld gilt SP.ATTR_MAX): das Startschiff ist
-     nach Mission 2 ausgereizt, jedes weitere trägt mehr. */
+     nach Mission 2 ausgereizt, jedes weitere trägt mehr. attrPlus = { Attribut: weitere Stufen }, nur zu kaufen (SP.ATTR_EXTRA). */
   /* Waffenlayout (WERKSTATT.md 3.1):
      mounts = Waffenplätze am Rumpf von links nach rechts (bei gleichem x von vorn nach hinten); ihre Anzahl ist slots.
        x, y in den Einheiten der Silhouette (gfx.SHAPES: x nach rechts, y negativ = vorn), dir = Feuerrichtung in Grad

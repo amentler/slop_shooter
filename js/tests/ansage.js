@@ -139,7 +139,7 @@
     /* Alle übrigen Angriffe: jeder Waffenträger jeder Mission, die Gegner mit eigenem Angriff, der Druck und das Gelände */
     const faelle = [], fall = function (name, mission, auf, sek) { faelle.push({ name: 'M' + (mission + 1) + ' ' + name, mission: mission, auf: auf, sek: sek || 9 }); };
     const stell = function (typ, x, y, arm) { return function (sys, S, D) { const e = D.spawnEnemy(typ, x, y); if (arm) sys.arm(e, arm); }; };
-    SP.LEVELS.forEach(function (L, i) { const c = SP.ARMS.carry[L.stufe - 1]; Object.keys(c).forEach(function (typ) { if (SP.ENEMIES[typ].solid !== 'turret') c[typ].slice(1).forEach(function (a) { fall(typ + ' ' + a, i, stell(typ, typ === 'querlaeufer' ? 40 : 200, 90, a)); }); }); });
+    SP.LEVELS.forEach(function (L, i) { const c = SP.ARMS.carry[(L.kampf || L.stufe) - 1]; Object.keys(c).forEach(function (typ) { if (SP.ENEMIES[typ].solid !== 'turret') c[typ].slice(1).forEach(function (a) { fall(typ + ' ' + a, i, stell(typ, typ === 'querlaeufer' ? 40 : 200, 90, a)); }); }); });
     const M9 = SP.missionIdx('treibjagd'), M10 = SP.missionIdx('herzwerk'); [0, 2, M10].forEach(function (i) {
       fall('stachel', i, stell('stachel', 150, 40)); fall('mine', i, function (sys, S, D) { D.spawnEnemy('mine', 200, SP.gfx.view.H - 260); });   // auf jeder Höhe gleich weit über dem Schiff
       ['flanke', 'zange', 'jagd'].forEach(function (a) { fall(a, i ? i : 1, function (sys, S, D) { D.spawnEnemy('panzer', 200, 60); D.update(1 / 60); sys.druckStart[a](S.p); }, 6); });

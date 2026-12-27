@@ -10,7 +10,7 @@
 (function () {
   'use strict';
   const SP = window.SP, K = SP.KAMPAGNE, ALT = SP.LEVELS.slice();
-  if (K.aktiv > 1 && !SP.UMBAU) { K.aktiv = 1; SP.ZUSATZ.length = 0; }   // eine ältere index.html aus dem Zwischenspeicher kennt umbau.js nicht: Dann gilt noch einmal Fassung 1, und der Spielstand bleibt richtig gezählt
+  if (K.aktiv > 1 && !SP.UMBAU) { K.aktiv = 1; SP.FINALE = K.plan[1].slice(-1)[0]; SP.ZUSATZ.length = 0; }   // eine ältere index.html aus dem Zwischenspeicher kennt umbau.js nicht: Dann gilt noch einmal Fassung 1, und der Spielstand bleibt richtig gezählt
   const einsatz = function (l, id) { return l.filter(function (e) { return e.id === id; })[0]; };
   /* Etappe mit eigener Karte in der Welt der Mission e.m, wie SP.karte sie im Prüfstand zusammensetzt */
   const karte = function (e, mehr) { const B = ALT[e.m]; return Object.assign({}, B, { stages: undefined, terrain: [], einfluege: [], tempo: 1, kulisse: B.id, stufe: e.m + 1 }, e.karte, mehr); };
@@ -21,7 +21,7 @@
       leih: 'ez-morgenstern', konzept: true, stufe: 5, dmgMul: 5.6, boss: 'fenris', kette: true, bossHp: 0.54, bossDmg: 0.8, bossGeld: 20000, creditMul: 37, reward: 72000, first: 14000, gabe: 'leihwaffe' }),
     kernschmelze: Object.assign({}, SP.KERNWERK, { ohneLinie: true, stufe: 7, dmgMul: 10, bossDmg: 0.8, bossHp: 30000, konzept: true, reward: 240000, first: 36000, gabe: 'kuehler', desc: 'Every shot heats the reactor. Take out the missile launchers, dodge the rest.' }),
     spiegelbild: karte(bild, { ohneLinie: true, kulisse: undefined, dmgMul: 9.2, wand: 0.6, bossDmg: 0.36, konzept: true, stufe: 9, bossVon: 'narziss', creditMul: 150, reward: 610000, first: 90000, gabe: 'ebenbild' }),
-    echo: Object.assign({}, SP.ECHO_LEVEL, { ohneLinie: true, stufe: 9, dmgMul: 26, bossDmg: 0.85, probe: false, konzept: true, creditMul: 130, bossGeld: 200000, reward: 910000, first: 120000, gabe: 'doppel', lohn: '', desc: 'It remembers every move. Your light flies again where you have been: be elsewhere.' })
+    echo: Object.assign({}, SP.ECHO_LEVEL, { ohneLinie: true, stufe: 10, kampf: 9, dmgMul: 26, bossDmg: 0.85, probe: false, konzept: true, creditMul: 150, bossGeld: 200000, reward: 1300000, first: 160000, gabe: 'doppel', lohn: '', desc: 'It remembers every move. Your light flies again where you have been: be elsewhere.' })
   };
   /* Zusatzeinsatz mit zwei Gesichtern: Jedes Feld liest sich nach dem Spielstand aus der alten oder der starken Mission */
   const STARK = { traeger: [6.2, 0.26], spiegelmeer: [2.4, 0.25], zwielicht: [1.6, 0.29], treibjagd: [2, 0.3] };   // Leben des Bosses, bossDmg
@@ -36,7 +36,7 @@
   const mission = function (id) { return (K.aktiv > 1 && (SP.UMBAU[id] || extra[id])) || ALT.filter(function (l) { return l.id === id; })[0] || SP.MISSION[id]; };
   const setze = function (l, ids) { l.splice.apply(l, [0, l.length].concat(ids.map(mission))); };
   /* Schaltet auf die Fassung v um (die Listen bleiben dieselben Objekte). Im Spiel nur einmal beim Laden, sonst nur in Selbsttests. */
-  SP.kampagneAufstellen = function (v) { K.aktiv = v; setze(SP.LEVELS, K.plan[v]); setze(SP.ZUSATZ, K.zusatz[v]); platz(); };
+  SP.kampagneAufstellen = function (v) { K.aktiv = v; SP.FINALE = K.plan[v].slice(-1)[0]; setze(SP.LEVELS, K.plan[v]); setze(SP.ZUSATZ, K.zusatz[v]); platz(); };
   /* Einsätze und Proben nennen ihre Mission als Platz in Fassung 1; ihr Platz wandert mit der Aufstellung */
   const plaetze = [], merk = function (o, k) { plaetze.push([o, k, ALT[o[k]].id]); };
   [SP.EINSAETZE, SP.PROBEN].forEach(function (l) { l.forEach(function (s) { merk(s, 'm'); }); }); merk(SP.SCHLEICH, 'idx'); merk(SP.MECH_PROBE, 'idx');

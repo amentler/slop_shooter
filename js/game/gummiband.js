@@ -3,6 +3,8 @@
    Der Faktor gilt ab dem Erscheinen und ändert sich an fliegenden Gegnern nicht mehr. Er wirkt nur nach oben, und nur aufs Leben.
    Kein Aufschlag: bei angeschlagenem Schiff (heil), mit Verstärkung nach Niederlagen, solange ein Boss da ist, für Hindernisse, Minen und Randgeschütze, im
    Endlosmodus, im Testgelände und auf Karten mit eigener Regel (SP.RESISTENZ.ohne) oder Leihflugzeug.
+   Eine Karte kann mit band eigene Werte setzen (Herzwerk): ref, max wie SP.BAND, dazu grund = festes Vielfaches des Lebens gewöhnlicher Gegner, auch ohne
+   starkes Schiff und bei angeschlagenem, und wache: 0 = Wächter ohne Band. Der Flugbericht nennt nur das Band, ohne grund.
    S.band = { a: Schaden, z: Sekunden (beide klingen mit tau ab), n, summe, hoechst: für den Flugbericht } oder null. Ohne Zufall: Zeitraffer bleiben wiederholbar. */
 (function () {
   'use strict';
@@ -21,10 +23,10 @@
   });
   sys.bandTreffer = function (e, d) { if (!e.boss && !e.guard && !ding(e.def)) G.S.band.a += Math.min(d, Math.max(0, e.hp)) || 0; };
   /* Faktor auf das Leben eines Gegners mit den Daten d, der jetzt erscheint */
-  sys.zaeh = function (d) {
-    const S = G.S, b = S.band, B = SP.BAND, p = S.p; if (!b || S.boss || ding(d)) return 1;
-    const f = cap(Math.pow(b.a / b.z / (B.ref * S.L.hpMul), B.hoch), 1, B.max), heil = cap(((p.hull + p.shield) / (S.st.hull + S.maxShield) - B.heil[0]) / (B.heil[1] - B.heil[0]), 0, 1), k = 1 + (f - 1) * heil;
-    if (!(k >= 1)) return 1;   // ungültige Werte (Rettungsnetz in core.js)
-    b.n++; b.summe += k; b.hoechst = Math.max(b.hoechst, k); return k;
+  sys.zaeh = function (d, wache) {
+    const S = G.S, b = S.band, B = b && S.L.band ? Object.assign({}, SP.BAND, S.L.band) : SP.BAND, p = S.p; if (!b || S.boss || ding(d) || (wache && B.wache === 0)) return 1;
+    const f = cap(Math.pow(b.a / b.z / (B.ref * S.L.hpMul), B.hoch), 1, B.max), grund = wache ? 1 : B.grund || 1, heil = cap(((p.hull + p.shield) / (S.st.hull + S.maxShield) - B.heil[0]) / (B.heil[1] - B.heil[0]), 0, 1), k = 1 + (f - 1) * heil;
+    if (!(k >= 1)) return grund;   // ungültige Werte (Rettungsnetz in core.js)
+    b.n++; b.summe += k; b.hoechst = Math.max(b.hoechst, k); return k * grund;
   };
 })();

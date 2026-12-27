@@ -32,9 +32,9 @@
   const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.4, 0.18], overheat: [0.45, 0.35], energyEmpty: [0.55, 0.25], powerLow: [0.6, 0.3], powerDown: [0.25, 1.4], bossWarn: [0.4, 1.2], shieldHit: [0.45, 0.15], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
   const EIGEN = { shieldHit: 1, hullHit: 1, waffeAus: 1, bumm: 1, wkStun: 1, wkSlow: 1, wkJam: 1, wkShort: 1, wkHook: 1 };
   /* Nach einem harten Treffer (js/game/moment.js), Zeiten in s: hz = Tiefpass, rest = Pegel der Umgebung, halt = so lange, auf = danach weich zurück.
-     kurz: dumpfer Augenblick, höchstens etwa 1 s. voll: Schlag, fast Stille, dann leises Pfeifen im Ohr, das ausklingt, während die Umgebung zurückkommt; zusammen unter 2 s.
-     piep: Tonhöhe, Pegel (leise; hängt am Regler der Effekte), ab = Beginn, ein = Einblenden, bis = Ende */
-  const SCHOCK = { kurz: { hz: 520, rest: 0.8, halt: 0.25, auf: 0.5 }, voll: { hz: 170, rest: 0.04, halt: 0.5, auf: 1.1 }, piep: { hz: 4700, vol: 0.022, ab: 0.4, ein: 0.25, bis: 1.9 } };
+     kurz: dumpfer Augenblick, höchstens etwa 1 s. voll: Schlag, fast Stille, dann leises Pfeifen im Ohr, das ausklingt, während die Umgebung zurückkommt; rund 2 s still, dann 4 bis 5 s Pfeifen (Wunsch vom 27.12.2026).
+     piep: Tonhöhe, Pegel (leise; hängt am Regler der Effekte), ab = Beginn, ein = Einblenden, bis = Ende, aus = so lange klingt es davor aus */
+  const SCHOCK = { kurz: { hz: 520, rest: 0.8, halt: 0.25, auf: 0.5 }, voll: { hz: 170, rest: 0.04, halt: 2, auf: 3 }, piep: { hz: 4700, vol: 0.022, ab: 1.9, ein: 0.3, bis: 6.7, aus: 2 } };
   /* laut = Verstärkung der Treffer gegenüber den übrigen Effekten. Absenkung der übrigen Effekte bei einem Treffer: Pegel [leicht, schwer], Haltezeit in s [leicht, schwer]; dicht = ab so vielen ms Abstand klingt der nächste Treffer wieder voll */
   const SCHLAG = { laut: 1.4, pegel: [0.5, 0.25], halt: [0.08, 0.24], dicht: 900 };
   const MU = SP.music && SP.music.ok ? SP.music : null, LAGE = SP.lage ? SP.lage.make() : null;
@@ -289,7 +289,7 @@
     e.dumpfBis = b; e.voll = voll;
     if (!voll) return;
     const P = SCHOCK.piep, o = e.ctx.createOscillator(), g = e.ctx.createGain(); o.frequency.value = P.hz; g.gain.setValueAtTime(0, t); g.gain.setValueAtTime(0, t + P.ab);
-    g.gain.linearRampToValueAtTime(P.vol, t + P.ab + P.ein); g.gain.setValueAtTime(P.vol, t + P.ab + P.ein + 0.25); g.gain.exponentialRampToValueAtTime(0.0002, t + P.bis - 0.04); g.gain.linearRampToValueAtTime(0, t + P.bis);
+    g.gain.linearRampToValueAtTime(P.vol, t + P.ab + P.ein); g.gain.setValueAtTime(P.vol, t + P.bis - P.aus); g.gain.exponentialRampToValueAtTime(0.0002, t + P.bis - 0.04); g.gain.linearRampToValueAtTime(0, t + P.bis);
     o.connect(g); g.connect(e.eig); o.start(t); o.stop(t + P.bis + 0.05); e.piep = { o: o, g: g.gain, bis: t + P.bis };
   }
   /* voll: die ganze Folge mit Stille und Pfeifen (nur zum großen Moment, js/game/moment.js); sonst Schlag und kurz dumpf, mindestens sek lang */
@@ -338,7 +338,7 @@
      des Missionsstücks (SP.runLive: js/model/run.js). */
   function playOf(i) { const p = SP.songs.play; return p[i % p.length]; }
   function pick() {
-    if (wantMood === 'menu') { const i = SP.runLive ? SP.runLive() : -1; return i < 0 ? [SP.songs.menu, true, 0] : [playOf(SP.stufe(i) - 1).song, true, -1]; }
+    if (wantMood === 'menu') { const i = SP.runLive ? SP.runLive() : -1; return i < 0 ? [SP.songs.menu, true, 0] : [playOf(SP.kampfStufe(i) - 1).song, true, -1]; }
     if (wantMood === 'boss') return [playOf(mission).boss || SP.songs.boss, false, LAGE.level];
     return wantMood === 'mission' ? [playOf(mission).song, false, LAGE.level, playOf(mission).boss] : [null, false, 0];
   }

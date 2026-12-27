@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const SP = window.SP;
-  (SP.selftests = SP.selftests || []).push(function (t) {
+  (SP.selftests = SP.selftests || []).push(function szenarien(t) {
     const ok = t.ok, tap = t.tap, G = SP.game, UI = SP.ui, P = SP.pruefstand, Z = SP.szenario, A = UI.actions, L = SP.SZENARIEN, keep = SP.exportSave(), ro = SP.saveReadonly, KEY = SP.META.saveKey, kept = localStorage.getItem(KEY);
     const q = function (s) { return document.querySelector(s); }, laufe = function (s) { for (let i = 0; i < s * 60 && G.S && !G.S.ended; i++) G.dev().update(1 / 60); };
     const siege = function () { G.S.over = 'win'; G.S.overT = 0.05; laufe(1); }, stirb = function () { const S = G.S; S.t = 9; S.p.shield = 0; S.p.hull = 1; S.p.inv = 0; G.sys.hurt(99, null, 0, 1); laufe(4); };
@@ -36,23 +36,23 @@
     SP.save.dev = true; SP.persist(); const echt = SP.save, stand = SP.exportSave(), disk = localStorage.getItem(KEY);
     const heil = function () { return SP.save === echt && !SP.saveReadonly && !P.an() && !Z.an() && SP.exportSave() === stand && localStorage.getItem(KEY) === disk; };
     UI.show('pruefstand'); P.setze(P.norm({ schiff: 'igel', waffen: ['blase_streu:2'] })); UI.render(); const eigen = JSON.stringify(P.jetzt());
-    const z1 = tap('[data-act="nav"][data-arg="szenarien"]') && UI.view() === 'szenarien' && document.querySelectorAll('.sz-a').length === 30 && document.querySelectorAll('.sz-z').length === 1 + SP.PROBEN.length + SP.EINSAETZE.length && tap('[data-act="szOffen"][data-arg="m11-stark"]'), hoch = Array.from(document.querySelectorAll('.sz button')).every(function (b) { return b.offsetHeight >= 44; });
+    const z1 = tap('[data-act="nav"][data-arg="szenarien"]') && UI.view() === 'szenarien' && document.querySelectorAll('.sz-a').length === 30 && document.querySelectorAll('.sz-z').length === 1 + SP.PROBEN.length + SP.EINSAETZE.length && tap('[data-act="szOffen"][data-arg="m10-stark"]'), hoch = Array.from(document.querySelectorAll('.sz button')).every(function (b) { return b.offsetHeight >= 44; });
     ok('Z Liste über den Prüfstand, alle Tippflächen mindestens 44 px', z1 && hoch);
 
     /* Flug: geliehene Ausrüstung, gedrosselt; ganze Mission mit Sieg, Etappe, Niederlage und Urteil */
-    const s = Z.von('m11-stark'); tap('[data-act="szStart"][data-arg="m11-stark|mission"]'); let S = G.S; const st = SP.shipStats('aegis'), h = SP.heatInfo(SP.shipLoadout(st), st);
-    const f1 = Z.an() && SP.LEVELS[S.idx].id === 'herzwerk' && S.stage === 0 && S.shipId === 'aegis' && S.weapons.length === 6 && !!S.ber && h.gen <= h.cool && SP.save.slots.slice(0, 5).every(function (k, i) { const a = SP.parseKey(k), b = SP.parseKey(s.waffen[i]); return a.id === b.id && a.lvl === b.lvl && a.rate === b.rate && a.crit === b.crit; });
+    const s = Z.von('m10-stark'); tap('[data-act="szStart"][data-arg="m10-stark|mission"]'); let S = G.S; const st = SP.shipStats('aegis'), h = SP.heatInfo(SP.shipLoadout(st), st);
+    const f1 = Z.an() && SP.LEVELS[S.idx].id === s.mis && S.stage === 0 && S.shipId === 'aegis' && S.weapons.length === 6 && !!S.ber && h.gen <= h.cool && SP.save.slots.slice(0, 5).every(function (k, i) { const a = SP.parseKey(k), b = SP.parseKey(s.waffen[i]); return a.id === b.id && a.lvl === b.lvl && a.rate === b.rate && a.crit === b.crit; });
     ok('Z der Flug startet mit genau der geliehenen Ausrüstung, gedrosselt auf Dauerfeuer', f1);
     S.credits = 5000; G.sys.applyPickup('rate'); S.p.inv = 1e9; laufe(12); const mitten = localStorage.getItem(KEY) === disk; siege();
     const g1 = !!q('#overlay [data-act="szWeiter"]') && Z.alle().length === 1 && Z.alle()[0].fluege.length === 1 && Z.alle()[0].urteil === null;
     const g2 = tap('#overlay [data-act="szWeiter"]') && G.S.stage === 1 && SP.save.credits === 0 && !SP.save.ups.rate; stirb();
     const drei = Array.from(document.querySelectorAll('#overlay [data-act="szUrteil"]')), g3 = drei.length === 3 && drei.every(function (b) { return b.offsetHeight >= 44; });
     const g4 = tap('#overlay [data-act="retry"]') && G.S.stage === 1; siege(); tap('#overlay [data-act="szWeiter"]'); siege();
-    const g5 = !q('#overlay [data-act="szWeiter"]') && tap('#overlay [data-act="szUrteil"][data-arg="schwer"]') && Z.urteil('m11-stark') === 'schwer' && tap('#overlay [data-act="szUrteil"][data-arg="leicht"]') && Z.urteil('m11-stark') === 'leicht' && !!q('#overlay .leicht.on') && !q('#overlay .schwer.on');
+    const g5 = !q('#overlay [data-act="szWeiter"]') && tap('#overlay [data-act="szUrteil"][data-arg="schwer"]') && Z.urteil('m10-stark') === 'schwer' && tap('#overlay [data-act="szUrteil"][data-arg="leicht"]') && Z.urteil('m10-stark') === 'leicht' && !!q('#overlay .leicht.on') && !q('#overlay .schwer.on');
     const l = Z.alle(), F = l[0].fluege;
     ok('Z Mission am Stück: Etappen, Niederlage und Wiederholung ergeben einen Eintrag mit änderbarem Urteil', g1 && g2 && g3 && g4 && g5 && l.length === 1 && F.map(function (v) { return v.aus + v.e; }).join() === 'etappe1,verloren2,etappe2,sieg3' && F[1].rest === 0 && !('geld' in F[0]) && !('waffen' in F[0]));
     ok('Z Szenarioflüge stehen nicht unter den gewöhnlichen Versuchen', SP.bericht.alle().length === 0);
-    const w = Z.naechstes('m11-stark'), w1 = w.id === 'm1-knapp' && tap('#overlay [data-act="szNaechstes"]') && Z.jetzt().s.id === 'm1-knapp' && G.S.idx === 0 && G.S.shipId === 'vanguard' && Z.alle().length === 1;
+    const w = Z.naechstes('m11-stark'), w1 = w.id === 'm1-knapp' && Z.naechstes('m10-stark').id === 'm11-knapp' && tap('#overlay [data-act="szNaechstes"]') && Z.jetzt().s.id === 'm11-knapp' && G.S.idx === 10 && G.S.shipId === 'aegis' && Z.alle().length === 1;
     ok('Z nach dem Urteil startet ein Tipp das nächste Szenario ohne Urteil', w1); G.S.t = 9; G.stop(); Z.roh(JSON.stringify(Z.alle().slice(0, 1)));
     UI.show('szenarien'); const h1 = UI.view() === 'szenarien' && P.an() && !G.S && !!q('.sz-a i.leicht'); UI.show('menu');
     ok('Z danach ist der Spielstand unverändert', h1 && heil()); ok('Z mitten im Flug steht im Speicher der unveränderte Spielstand (Absturz, Neuladen)', mitten);
@@ -69,7 +69,7 @@
     ok('Z jedes Szenario startet als ganze Mission und an der Bossetappe' + (bad.length ? ': ' + bad.join(', ') : ''), !bad.length); UI.show('menu');
 
     /* Export, Import, Deckel, Unlesbares, Löschen */
-    const o = JSON.parse(SP.exportText()), vor = SP.exportSave(), e1 = o.szenarien.v === 1 && o.szenarien.eintraege[0].sz === 'm11-stark' && o.szenarien.eintraege[0].urteil === 'leicht' && o.credits === 777;
+    const o = JSON.parse(SP.exportText()), vor = SP.exportSave(), e1 = o.szenarien.v === 1 && o.szenarien.eintraege[0].sz === 'm10-stark' && o.szenarien.eintraege[0].urteil === 'leicht' && o.credits === 777;
     ok('Z Urteil und Flugbericht stehen im Exporttext, der Import übergeht sie', e1 && SP.importSave(SP.exportText()) && SP.exportSave() === vor && !('szenarien' in SP.save));
     const viele = []; for (let i = 0; i < 90; i++) viele.push({ sz: 'm1-knapp', urteil: i % 2 ? 'richtig' : null, teil: 'boss', fluege: [F[0], F[1], F[2]] }); Z.roh(JSON.stringify(viele));
     SP.save.dev = true; UI.show('szenarien'); A.szStart('m1-stark|boss'); stirb(); A.szUrteil('schwer'); UI.show('menu'); const v = Z.alle();
